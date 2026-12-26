@@ -323,8 +323,11 @@ function bindRotation() {
     }
     rotate(drag.yaw+dx*drag.scale,drag.pitch+dy*0.006);
   };
-  host.onpointerup = host.onpointercancel = host.onlostpointercapture = () => { drag=null; };
-  host.onpointerleave = e => { if (!host.hasPointerCapture(e.pointerId)) drag=null; };
+  const stop = e => { if (e.pointerId===drag?.id) drag=null; };
+  host.onpointerup = host.onpointercancel = stop;
+  // Khi chạm, SVG con tự bắt con trỏ trước khi chuyển cho khung xoay.
+  host.onlostpointercapture = e => { if (e.target===host) stop(e); };
+  host.onpointerleave = e => { if (!host.hasPointerCapture(e.pointerId)) stop(e); };
 }
 
 // Đánh dấu hai cạnh gần người xem. Số luôn nằm ngang trong hệ tọa độ màn hình.
