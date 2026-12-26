@@ -197,17 +197,10 @@ function surface(fn, x0, x1, n, selectedX, lambda, xname, zname, discrete = fals
   const ys = pair ? [-2,-1,0,1,2] : [0,0.5,1];
   const divisions = (hi-lo)%3 === 0 ? 3 : 2;
   function draw() {
-    const {yaw,pitch:p} = state.surfaceView ?? defaultView;
-    const cos=Math.cos(yaw), sin=Math.sin(yaw);
-    function project(x, y, z) {
-      const xx = ((x - x0) / (x1 - x0)) * 340 - 170,
-        yy = (y - 0.5) * 230,
-        d = xx * sin + yy * cos;
-      return [
-        316 + xx * cos - yy * sin,
-        222 + d * Math.sin(p) - ((z - lo) / (hi - lo)) * 169 * Math.cos(p) + 75 * Math.cos(p),
-        d,
-      ];
+    const view=state.surfaceView ?? defaultView;
+    const transform=camera(view,290,260);
+    function project(x,y,z) {
+      return transform(((x-x0)/(x1-x0)-0.5)*340,(y-0.5)*230,((z-lo)/(hi-lo)-0.5)*169);
     }
     const segment = (a, b, c, w = 1, d = "") => line(a[0], a[1], b[0], b[1], c, w, d);
     const point = (i, j) => project(u(i), j / m, heights[i][j]);
@@ -225,6 +218,13 @@ function surface(fn, x0, x1, n, selectedX, lambda, xname, zname, discrete = fals
           `<polygon points="${vertices.map((t) => t[0] + "," + t[1]).join(" ")}" fill="hsl(${211 + 24 * v} 49% ${77 - 32 * v}%)" stroke="${"#284399"}" stroke-width="0.65"/>`,
         ]);
       }
+    const axisPoint = (x,y,z) => project(x,pair ? (y+2)/4 : y,z);
+    const zs=Array.from({length:divisions+1},(_,i)=>lo+(hi-lo)*i/divisions);
+    const axes=axes3D(axisPoint,ticks,ys,lo,hi,zs,xc,yc);
+    const below=Math.sin(view.pitch)<0;
+    const axesInFront=below || (Math.sin(view.yaw)<0 && Math.cos(view.yaw)>0);
+    const grid=g;
+    g=(below ? "" : grid)+(axesInFront ? "" : axes);
     g += faces
       .sort((a, b) => a[0] - b[0])
       .map((t) => t[1])
@@ -232,47 +232,41 @@ function surface(fn, x0, x1, n, selectedX, lambda, xname, zname, discrete = fals
     const here = project(selectedX, lambda, fn(selectedX, lambda));
     if (pair) {
       const foot = project(selectedX,lambda,lo);
-      g += segment(foot,project(selectedX,cos>0 ? 1 : 0,lo),xc,2.5,"5 3")
-         + segment(foot,project(sin>0 ? x1 : x0,lambda,lo),yc,2.5,"5 3");
+      g += segment(foot,project(selectedX,0,lo),xc,2.5,"5 3")
+         + segment(foot,project(x0,lambda,lo),yc,2.5,"5 3");
     } else {
       const trace = Array.from({length:n+1},(_,i) => project(u(i),lambda,fn(u(i),lambda)));
       g += `<polyline fill="none" points="${trace.map(t => t[0]+","+t[1]).join(" ")}" stroke="#f79639" stroke-width="4"/>`;
       if (discrete) g += trace.map(t => dot(t[0],t[1],orange,4)).join("");
     }
     g += segment(here,project(selectedX,lambda,lo),ink,2,"4 4") + dot(here[0],here[1],ink,8);
-    const axisPoint = (x,y,z) => project(x,pair ? (y+2)/4 : y,z);
-    g+=floorAxes(axisPoint,ticks,ys,lo,yaw,xc,yc);
-    const level = z => project((x0+x1)/2,0.5,z)[1];
-    const corner=project(cos>0 ? x0 : x1,sin>0 ? 1 : 0,lo);
-    g+=line(60,level(lo),60,level(hi),ink,2)
-      +line(60,level(lo),corner[0],corner[1],gray,1.5,"4 4");
-    for (let i=0;i<=divisions;i++) {
-      const z=lo+(hi-lo)*i/divisions, y=level(z);
-      g+=line(54,y,60,y,ink,2)+text(48,y+6,fmt(z,2),ink,"end",17);
-    }
-    return g+text(60,level(hi)-14,"Z",ink,"middle",18);
+    return g+(below ? grid : "")+(axesInFront ? axes : "");
   }
   const yname = pair ? "Điểm lá phải" : "Hệ số phạt λ";
   return (
     `<div class="axisKey"><b style="color:${xc}">X · ${xname}</b><b style="color:${yc}">Y · ${yname}</b><b>Z · ${zname}</b></div>` +
-    orbitChart(580,466,`${zname} theo ${xname} và ${yname}`,"mesh",draw) +
+    orbitChart(580,520,`${zname} theo ${xname} và ${yname}`,"mesh",draw) +
     (pair ? `<p class="caption"><b>● Đáy</b> · X = ${signed(selectedX)} &nbsp; Y = ${signed(lambda*4-2)}</p>` :
       legend(["Lát cắt tại λ = " + fmt(lambda), orange, "line"], ["Điểm đang chọn", ink, "dot"])) +
     (discrete ? '<p class="caption">Chỉ các ngưỡng nguyên có ý nghĩa.</p>' : "")
   );
 }
 // Chỉ chiếu lại hình học. Tên trục và các nút giữ nguyên vị trí khi xoay.
-const defaultView = { yaw: -0.63, pitch: 0.53 };
-const planeView = { yaw: 0.49, pitch: 0.36 };
+const defaultView = { yaw: -0.63, pitch: 0.63, roll: 0 };
+const planeView = { yaw: 0.49, pitch: 0.36, roll: 0 };
 let drawScene;
 function orbitChart(width,height,label,cls,draw) {
   drawScene = draw;
-  return `<div class="orbit" role="group" tabindex="0" aria-label="${label}. Kéo hoặc dùng phím mũi tên để xoay, Home để đặt lại.">
+  return `<div class="orbit" role="group" tabindex="0" aria-label="${label}. Kéo hoặc dùng phím mũi tên để xoay. Q và E để xoay quanh hướng nhìn. Home để đặt lại.">
     ${svg(width,height,label,draw(),"surface "+cls)}
     </div><div class="orbitTools">
-      <button data-turn="-1" aria-label="Xoay trái 15 độ">↶</button>
+      <button data-turn="-1" aria-label="Xoay trái 15 độ">←</button>
+      <button data-tilt="1" aria-label="Xoay lên 15 độ">↑</button>
+      <button data-roll="-1" aria-label="Xoay ngược chiều kim đồng hồ 15 độ">↶</button>
       <button data-turn="0">Góc ban đầu</button>
-      <button data-turn="1" aria-label="Xoay phải 15 độ">↷</button>
+      <button data-roll="1" aria-label="Xoay theo chiều kim đồng hồ 15 độ">↷</button>
+      <button data-tilt="-1" aria-label="Xoay xuống 15 độ">↓</button>
+      <button data-turn="1" aria-label="Xoay phải 15 độ">→</button>
     </div>`;
 }
 function bindRotation() {
@@ -285,33 +279,37 @@ function bindRotation() {
   const draw = drawScene;
   drawScene = null;
   let frame, drag;
-  function rotate(yaw,pitch) {
-    state[key] = {
-      yaw: yaw % (2*Math.PI),
-      pitch: Math.max(state.classify ? 0.28 : 0.43, Math.min(state.classify ? 0.85 : 0.98,pitch))
-    };
+  function rotate(yaw,pitch,roll) {
+    const full=2*Math.PI;
+    state[key] = {yaw:yaw%full, pitch:pitch%full, roll:roll%full};
     if (!frame) frame = requestAnimationFrame(() => {
       frame = null;
       if (scene.isConnected) scene.innerHTML = draw();
     });
   }
-  const reset = () => rotate(start.yaw,start.pitch);
-  const turn = dir => rotate(view().yaw + dir*Math.PI/12,view().pitch);
+  const reset = () => rotate(start.yaw,start.pitch,start.roll);
+  function turn(horizontal,vertical,roll=0) {
+    const v=view(), step=Math.PI/12;
+    rotate(v.yaw+step*horizontal,v.pitch+step*vertical,v.roll+step*roll);
+  }
   host.nextElementSibling.querySelectorAll("button").forEach(btn => {
-    const dir = +btn.dataset.turn;
-    btn.onclick = dir ? () => turn(dir) : reset;
+    const x=Number(btn.dataset.turn ?? 0), y=Number(btn.dataset.tilt ?? 0);
+    const roll=Number(btn.dataset.roll ?? 0);
+    btn.title=btn.getAttribute("aria-label") || "Đặt lại góc nhìn";
+    btn.onclick = x || y || roll ? () => turn(x,y,roll) : reset;
   });
+  const keys = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1],q:[0,0,-1],e:[0,0,1]};
   host.onkeydown = e => {
-    if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home"].includes(e.key)) return;
-    e.preventDefault();
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
     if (e.key==="Home") reset();
-    else if (e.key==="ArrowLeft" || e.key==="ArrowRight") turn(e.key==="ArrowLeft" ? -1 : 1);
-    else rotate(view().yaw,view().pitch + (e.key==="ArrowUp" ? 0.08 : -0.08));
+    else if (Object.hasOwn(keys,e.key)) turn(...keys[e.key]);
+    else return;
+    e.preventDefault();
   };
   host.ondblclick = reset;
   host.onpointerdown = e => {
     if (!e.isPrimary || e.button!==0) return;
-    drag = {id:e.pointerId,x:e.clientX,y:e.clientY,...view(),scale:2*Math.PI/scene.clientWidth};
+    drag = {id:e.pointerId,x:e.clientX,y:e.clientY,...view(),spin:e.shiftKey,sx:2*Math.PI/scene.clientWidth,sy:2*Math.PI/scene.clientHeight};
   };
   host.onpointermove = e => {
     if (e.pointerId!==drag?.id) return;
@@ -321,7 +319,8 @@ function bindRotation() {
       if (Math.hypot(dx,dy)<4) return;
       host.setPointerCapture(e.pointerId);
     }
-    rotate(drag.yaw+dx*drag.scale,drag.pitch+dy*0.006);
+    if (drag.spin) rotate(drag.yaw,drag.pitch,drag.roll+dx*drag.sx);
+    else rotate(drag.yaw+dx*drag.sx,drag.pitch+dy*drag.sy,drag.roll);
   };
   const stop = e => { if (e.pointerId===drag?.id) drag=null; };
   host.onpointerup = host.onpointercancel = stop;
@@ -330,33 +329,57 @@ function bindRotation() {
   host.onpointerleave = e => { if (!host.hasPointerCapture(e.pointerId)) stop(e); };
 }
 
-// Đánh dấu hai cạnh gần người xem. Số luôn nằm ngang trong hệ tọa độ màn hình.
-function floorAxes(project,xs,ys,z,yaw,xc,yc) {
-  const frontX = Math.sin(yaw)>0 ? xs.at(-1) : xs[0];
-  const frontY = Math.cos(yaw)>0 ? ys.at(-1) : ys[0];
-  const center = project((xs[0]+xs.at(-1))/2,(ys[0]+ys.at(-1))/2,z);
+// Một hệ tọa độ cố định cho mặt, điểm, trục và các đường dóng.
+// Giá trị thứ ba là độ sâu theo hướng nhìn, dùng để vẽ từ xa đến gần.
+function camera({yaw,pitch,roll=0},cx,cy) {
+  const ca=Math.cos(yaw), sa=Math.sin(yaw);
+  const cp=Math.cos(pitch), sp=Math.sin(pitch);
+  const cr=Math.cos(roll), sr=Math.sin(roll);
+  return (x,y,z) => {
+    const u=x*ca+y*sa, depth=x*sa-y*ca;
+    const v=depth*sp-z*cp;
+    return [cx+u*cr-v*sr,cy+u*sr+v*cr,depth*cp+z*sp];
+  };
+}
+
+// Giữ nguyên góc (x nhỏ nhất, y nhỏ nhất, đáy) ở mọi hướng nhìn.
+function axes3D(project,xs,ys,lo,hi,zs,xc,yc,zColor=()=>ink) {
+  const x0=xs[0], y0=ys[0], origin=project(x0,y0,lo);
   const labels=[];
-  function edge(values,at,color) {
-    const [x,y]=at(values[0]), [u,v]=at(values.at(-1));
-    const dx=u-x, dy=v-y;
-    const scale=Math.sign(dy*(x-center[0])-dx*(y-center[1]))/Math.hypot(dx,dy);
-    const nx=dy*scale, ny=-dx*scale;
-    let ticks=line(x,y,u,v,color,2);
-    // Khi nhìn gần dọc trục, giữ hai đầu và mốc chia trước các mốc phụ.
-    const middle=values[Math.floor((values.length-1)/2)];
-    const order=[values[0],values.at(-1),middle,...values.slice(1,-1).filter(v=>v!==middle)];
-    for (const t of order) {
-      const [a,b]=at(t), label=fmt(t,2);
-      const tx=a+nx*24+(Math.abs(nx)>0.01 ? Math.sign(nx)*8 : 0), ty=b+ny*21+5;
-      const half=label.length*4.8;
-      ticks+=line(a,b,a+nx*6,b+ny*6,color,1.5);
-      if (labels.some(([cx,cy,w])=>Math.abs(tx-cx)<half+w+4 && Math.abs(ty-cy)<19)) continue;
-      labels.push([tx,ty,half]);
-      ticks+=text(tx,ty,label,color,"middle",16);
+  function axis(name,at,end,values,color,offset) {
+    const [x,y]=origin, [u,v]=at(end);
+    let g=line(x,y,u,v,color,2);
+    const length=Math.hypot(u-x,v-y);
+    if (length>36) {
+      g+=text(u+17*(u-x)/length,v+17*(v-y)/length+5,name,color,"middle",17);
     }
-    return ticks;
+    for(const t of values) {
+      const [a,b]=at(t), label=fmt(t,2), c=name==="Z" ? zColor(t) : color;
+      const [dx,dy]=offset;
+      g+=line(a,b,a+dx*0.26,b+dy*0.26,c,1.5);
+      if(length<28) continue;
+      const half=label.length*4.7;
+      const tx=a+dx, ty=b+dy;
+      // Tách hai nhãn có điểm số rất gần nhau.
+      const shifts=name==="Z" ? [0,12,-12,22,-22] : [0];
+      const shift=shifts.find(d=>labels.every(([cx,cy,w])=>
+        Math.abs(tx-cx)>=half+w+3 || Math.abs(ty+d-cy)>=19));
+      if(shift===undefined) continue;
+      labels.push([tx,ty+shift,half]);
+      if(shift) g+=line(a,b,a+dx*.5,b+dy*.5+shift,c,1);
+      g+=text(tx,ty+shift+5,label,c,"middle",16);
+    }
+    return `<g data-axis="${name}">${g}</g>`;
   }
-  return `<g class="axis">${edge(xs,t=>project(t,frontY,z),xc)}${edge(ys,t=>project(frontX,t,z),yc)}</g>`;
+  const x=t=>project(t,y0,lo), y=t=>project(x0,t,lo), z=t=>project(x0,y0,t);
+  // Vạch chia theo hướng trục còn lại, chữ luôn đọc ngang.
+  function outward(at,end) {
+    const [a,b]=at(end), dx=origin[0]-a, dy=origin[1]-b;
+    const scale=1/Math.max(18,Math.hypot(dx,dy));
+    return [dx*scale*27,dy*scale*29];
+  }
+  const xOffset=outward(y,ys.at(-1)), yOffset=outward(x,xs.at(-1));
+  return `<g class="axis">${axis("Z",z,hi,zs,ink,[-34,0])}${axis("X",x,xs.at(-1),xs,xc,xOffset)}${axis("Y",y,ys.at(-1),ys,yc,yOffset)}</g>`;
 }
 
 const navy = "#000052", positiveBlue = "#2948c5";
@@ -533,31 +556,23 @@ function scorePlanes(cutZ) {
   regions.sort((a,b)=>a.z-b.z);
   const color=z=>z>=cutZ ? positiveBlue : amber;
   function draw() {
-    const {yaw,pitch}=state.planesView ?? planeView;
-    const cos=Math.cos(yaw), sin=Math.sin(yaw);
-    const height=z=>257-50*z*Math.cos(pitch);
-    function project(x,r,z) {
-      const u=38*(x-5), v=44*(r-4.5);
-      return [341+u*cos-v*sin,height(z)+(u*sin+v*cos)*Math.sin(pitch)];
-    }
+    const view=state.planesView ?? planeView;
+    const transform=camera(view,310,289);
+    const project=(x,r,z)=>transform(38*(x-5),44*(r-4.5),50*z).slice(0,2);
     const path=(a,b,c=gray,w=1,d="")=>line(...project(...a),...project(...b),c,w,d);
-    let g=line(64,height(floor),64,height(2.9),navy,1.5)+text(64,height(2.9)-12,"Z");
-    let lastY=0;
-    for(const z of levels) {
-      const y=height(z);
-      lastY=Math.max(lastY+19,y+5);
-      g+=text(49,lastY,fmt(z,2),color(z),"end",16)+line(53,lastY-5,64,y,color(z))+dot(64,y,color(z),4);
-    }
+    const below=Math.sin(view.pitch)<0;
+    let g="";
     for(const x of xs) g+=path([x,6.5,floor],[x,2.5,floor]);
     for(const r of ys) g+=path([0,r,floor],[10,r,floor]);
-    for(const {x1,x2,r1,r2,z,limit} of regions) {
+    const grid=g+axes3D(project,xs,ys,floor,2.95,levels,positiveBlue,amber,color);
+    g=below ? "" : grid;
+    for(const {x1,x2,r1,r2,z,limit} of (below ? [...regions].reverse() : regions)) {
       const c=limit ? navy : color(z);
       const points=[[x1,r1],[x1,r2],[x2,r2],[x2,r1]].map(([x,r])=>project(x,r,z));
-      const left=points.reduce((a,b)=>a[0]<b[0] ? a : b);
-      g+=line(64,height(z),...left,c,1.1,"3 5")
+      g+=path([0,dr[0],z],[x1,r1,z],c,1.1,"3 5")
         +`<polygon points="${points.join(" ")}" stroke="${c}" stroke-width="1.6" fill="${c}" fill-opacity="${limit ? .06 : .21}" stroke-dasharray="${limit ? '6 5' : ''}"/>`;
     }
-    g+=floorAxes(project,xs,ys,floor,yaw,positiveBlue,amber);
+    if (below) g+=grid;
     const points=[];
     homes.forEach(({x,rent},i)=>{
       if (rent==null) return;
@@ -570,14 +585,14 @@ function scorePlanes(cutZ) {
     const occupied=points.map(({pt})=>[...pt,20]);
     const offsets=[[0,-25],[24,-16],[-24,-16],[27,0],[-27,0],[0,27],[26,20],[-26,20],[0,-50],[0,50]];
     for(const {i,c,pt:[x,y]} of points) {
-      const [dx,dy]=offsets.find(([u,v])=>y+v>14 && occupied.every(([a,b,r])=>Math.hypot(x+u-a,y+v-b)>=r)) ?? offsets[0];
+      const [dx,dy]=offsets.find(([u,v])=>y+v>14 && y+v<564 && occupied.every(([a,b,r])=>Math.hypot(x+u-a,y+v-b)>=r)) ?? offsets[0];
       occupied.push([x+dx,y+dy,27]);
       g+=marker(i,x,y,c,dx,dy);
     }
     return g;
   }
   return `<div class="axisKey"><b style="color:${positiveBlue}">X · Khoảng cách (km)</b><b style="color:${amber}">Y · Giá (triệu/tháng)</b><b>Z · Tổng điểm</b></div>`
-    +orbitChart(620,538,"Điểm sau hai cây theo khoảng cách và giá thuê. Mặt nét đứt là ngưỡng phân loại.","graph planes",draw);
+    +orbitChart(620,578,"Điểm sau hai cây theo khoảng cách và giá thuê. Mặt nét đứt là ngưỡng phân loại.","graph planes",draw);
 }
 function classification() {
   const threshold=V("threshold",50)/100, cutZ=Math.log(threshold/(1-threshold));

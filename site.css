@@ -109,9 +109,14 @@ output{background:#e1ebff;color:#183ebc;border-radius:.45rem;font-weight:700;pad
 .figure svg.graph{max-block-size:none;max-height:360px}
 .figure svg.surface{max-block-size:26rem;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .figure svg.surface:active{cursor:grabbing}
-.orbitTools{display:flex;gap:.4rem;justify-content:center;margin-block:.35rem}
+.orbitTools{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin-block:.35rem}
 .orbitTools button{min-inline-size:2.2rem;min-block-size:2.2rem;font-size:.83rem;padding:.3rem .6rem}
-.orbitTools button:not([data-turn="0"]){font:1.25rem/1 sans-serif}
+.orbitTools button:not([data-turn="0"]){font:1.25rem/1 sans-serif;padding-inline:.3rem}
+.bridge>div:first-child,.labPlot section{container-type:inline-size}
+@container (width < 24rem){
+ .orbitTools{display:grid;grid-template-columns:repeat(6,2.2rem);gap:.3rem}
+ .orbitTools button[data-turn="0"]{order:1;grid-column:1/-1}
+}
 .orbit .axis text{paint-order:stroke;stroke:white;stroke-width:3px;stroke-linejoin:round}
 .focus .figure svg.plot{max-block-size:none}
 .focus .intro{display:none}
