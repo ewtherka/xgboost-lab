@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" fill="none">
+ <defs>
+  <linearGradient id="front" x2="1" y2="1">
+   <stop stop-color="#97bcff"/><stop offset=".5" stop-color="#5170ff"/><stop offset="1" stop-color="#2543e8"/>
+  </linearGradient>
+  <linearGradient id="side">
+   <stop stop-color="#3854f8"/><stop offset=".48" stop-color="#253bdd"/><stop offset=".52" stop-color="#0e1fa9"/><stop offset="1" stop-color="#314ce3"/>
+  </linearGradient>
+  <linearGradient id="ice" x2=".85" y2="1">
+   <stop stop-color="white"/><stop offset="1" stop-color="#c4dfff"/>
+  </linearGradient>
+  <filter id="shadow" x="-50%" y="-50%" width="200%" height="240%"><feGaussianBlur stdDeviation="8"/></filter>
+  <path id="face" d="M-60 -6 Q-70 0 -60 6 L-10 32 Q0 37 10 32 L60 6 Q70 0 60 -6 L10 -32 Q0 -37 -10 -32Z"/>
+  <path id="wall" d="M-65 0V16Q-65 20 -60 23L-10 49Q0 54 10 49L60 23Q65 20 65 16V0Z"/>
+  <g id="tile">
+    <use href="#face" transform="translate(0 33)" fill="#2845d6" opacity=".3" filter="url(#shadow)"/>
+    <use href="#wall" y="11" fill="#b4cbff" stroke="#89aaff"/>
+    <use href="#face" y="11" fill="white" stroke="#a8c3ff"/>
+    <use href="#wall" fill="url(#side)"/>
+    <use href="#face" fill="url(#front)" stroke="#f7faff" stroke-width="1.6"/>
+    <path d="M-52 15l13 7" stroke="#9dd5ff" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g id="branch">
+    <use href="#tile"/>
+    <path d="M0 -11V0L-19 10M0 0L19 10" stroke="white" stroke-width="4" stroke-linecap="round"/>
+    <g fill="white"><ellipse cy="-11" rx="8" ry="4.5"/><ellipse cx="-19" cy="10" rx="7" ry="4"/><ellipse cx="19" cy="10" rx="7" ry="4"/></g>
+  </g>
+  <g id="leaf">
+    <use href="#face" y="26" filter="url(#shadow)" fill="#365dee" opacity=".36"/>
+    <use href="#wall" fill="#96b8ff" stroke="#7399f8"/>
+    <use href="#face" fill="url(#ice)" stroke="#fff" stroke-width="2"/>
+    <path d="M0 -27L52 0 0 27 -52 0Z" stroke="#a8c5ff"/>
+    <ellipse rx="14" ry="8" fill="#5170ff"/>
+  </g>
+  <pattern id="grid" width="104" height="54" patternUnits="userSpaceOnUse">
+   <path d="M0 27L52 0 104 27 52 54Z" stroke="#a5c6ff" opacity=".48"/>
+   <circle cy="27" r="2.4" fill="#83a7ff"/>
+  </pattern>
+  <radialGradient id="fade"><stop offset=".52" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+  <mask id="soft"><ellipse cx="302" cy="197" rx="358" ry="210" fill="url(#fade)"/></mask>
+  <path id="links" d="M300 78L171 145V175M300 78L429 145V175M171 186L91 228V267M171 186L247 226V267M429 186L353 226V267M429 186L509 228V267"/>
+ </defs>
+ <rect width="600" height="360" fill="url(#grid)" mask="url(#soft)"/>
+ <g stroke="#92b6ff" stroke-width="1.5" stroke-dasharray="5 5"><path d="M16 170L205 72V23M377 43L576 147V211M200 326L302 272 410 330"/></g>
+ <g stroke="#5170ff" stroke-width="2"><path d="M93 96h14m-7-7v14M495 77h18m-9-9v18M297 305h12m-6-6v12"/></g>
+ <use href="#links" stroke="white" stroke-width="9" stroke-linejoin="round"/>
+ <use href="#links" stroke="#5170ff" stroke-width="4" stroke-linejoin="round"/>
+ <g fill="white" stroke="#3958f9" stroke-width="3"><circle cx="209" cy="125" r="5"/><circle cx="391" cy="125" r="5"/><circle cx="91" cy="229" r="5"/><circle cx="509" cy="229" r="5"/></g>
+ <use href="#branch" transform="translate(300 60) scale(1.16)"/>
+ <use href="#branch" transform="translate(171 164) scale(.86)"/>
+ <use href="#branch" transform="translate(429 164) scale(.86)"/>
+ <use href="#leaf" transform="translate(91 270) scale(.72)"/>
+ <use href="#leaf" transform="translate(247 270) scale(.72)"/>
+ <use href="#leaf" transform="translate(353 270) scale(.72)"/>
+ <use href="#leaf" transform="translate(509 270) scale(.72)"/>
+</svg>

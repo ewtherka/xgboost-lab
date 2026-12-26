@@ -1,27 +1,48 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XGBoost Lab · 12 thí nghiệm</title>
-<style>
-body{margin:0 auto;max-width:46rem;padding:clamp(16px,4vw,48px) 16px;
-font:1rem/1.45 system-ui,sans-serif;background:#f1f5f5;color:#10383e}
-h1{margin:0;letter-spacing:-.04em}p{margin:.4rem 0 1.4rem}
-a{display:flex;align-items:center;gap:1rem;color:inherit;font-weight:600;
-padding:.85rem 1rem;background:white;border-bottom:1px solid #cfdddb;text-decoration:none}
-b{color:#12665b;font-variant-numeric:tabular-nums}
-a:hover,a:focus-visible{background:#dbf5ee;text-decoration:underline}
-</style></head>
-<body><main><h1>XGBoost Lab</h1>
-<p>Chọn một thí nghiệm hoặc sao chép địa chỉ liên kết của mục đó.</p>
-<nav aria-label="12 thí nghiệm"><a href="01.html"><b>01</b>Boosting · Cây sau sửa dự đoán thế nào?</a>
-<a href="02.html"><b>02</b>Lỗi và số hạng phạt</a>
-<a href="03.html"><b>03</b>Cộng thêm điểm có giúp dự đoán tốt hơn?</a>
-<a href="04.html"><b>04</b>Điểm lá tối ưu</a>
-<a href="05.html"><b>05</b>Tìm ngưỡng chia</a>
-<a href="06.html"><b>06</b>Tốc độ học · Mỗi cây sửa bao nhiêu?</a>
-<a href="07.html"><b>07</b>Điểm chia xấp xỉ</a>
-<a href="08.html"><b>08</b>Phân vị có trọng số</a>
-<a href="09.html"><b>09</b>Gộp và rút gọn</a>
-<a href="10.html"><b>10</b>Khi tin đăng thiếu giá</a>
-<a href="11.html"><b>11</b>Đọc dữ liệu theo khối</a>
-<a href="12.html"><b>12</b>Đánh giá kết quả</a></nav></main></body></html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 thí nghiệm tương tác · XGBoost Lab</title><link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="site.css">
+<script defer src="site.js"></script></head>
+<body data-lab="0">
+<a class="skip" href="#main">Đến nội dung chính</a>
+<header><div class="container top">
+<a class="brand" href="index.html"><img width="34" height="34" src="assets/logo.svg" alt="">XGBoost <span>Lab</span></a>
+<span class="course">CS115</span>
+<div class="tools">
+<a class="browse" href="#labs">Thí nghiệm</a>
+<button id="dataLink" aria-label="Dữ liệu 9 phòng" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 14.5h18M9 9v11"/></svg> Dữ liệu<span> 9 phòng</span></button>
+
+</div></div></header>
+<dialog id="dialog" aria-labelledby="dataTitle"><button id="dismiss" aria-label="Đóng"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+<h2 id="dataTitle">Dữ liệu 9 phòng trọ</h2><p>Chín tin đăng giả lập. Nhãn 1 nghĩa là phòng đã có người thuê sau 7 ngày, nhãn 0 nghĩa là phòng còn trống.</p><div id="records"></div>
+<p class="note">Chọn tên phòng để theo dõi trong bài Boosting.</p></dialog>
+<main id="main"><section class="cover"><div class="container lead">
+<div><div class="kicker">Phòng thí nghiệm máy học</div>
+<h1>Khám phá <em>XGBoost</em></h1>
+<p>Liệu một phòng trọ có được thuê sau 7 ngày? Cùng thử trên 9 tin đăng để hiểu cách từng cây cải thiện dự đoán.</p>
+<a class="cta" href="01.html">Bắt đầu thí nghiệm <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<img src="assets/tree.svg" alt="" width="600" height="360"></div></section>
+<section id="labs" class="container"><div class="overview"><h2>Thí nghiệm <span aria-live="polite">12</span></h2><div class="filters" role="group" aria-label="Lọc theo chủ đề"><button data-filter="-1" aria-pressed="true">Tất cả</button><button data-filter="0" aria-pressed="false">Cơ sở toán học</button><button data-filter="1" aria-pressed="false">Xây dựng cây</button><button data-filter="2" aria-pressed="false">Dữ liệu và đánh giá</button></div></div><div class="grid"><a class="preview" data-topic="0" href="01.html">
+<div class="art"><span>01</span><svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M60 10v19H30v19m30-19h30v19"/><g fill="white"><circle cx="60" cy="10" r="7"/><rect x="20" y="44" width="20" height="13" rx="3"/><rect x="80" y="44" width="20" height="13" rx="3"/></g></svg></div>
+<div class="copy"><h3>Boosting<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>Theo dõi cách cây thứ hai sửa dự đoán của cây thứ nhất.</p></div></a><a class="preview" data-topic="0" href="02.html">
+<div class="art"><span>02</span><svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M10 17h60m-60 27h39" stroke-width="13"/><path d="M72 17h25M51 44h37" stroke="#a8c4ff" stroke-width="13"/></svg></div>
+<div class="copy"><h3>Lỗi và số hạng phạt<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>So sánh hai cây khi thay đổi mức phạt cho mỗi lá.</p></div></a><a class="preview" data-topic="0" href="03.html">
+<div class="art"><span>03</span><svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M5 9Q50 88 116 6"/><path stroke-dasharray="5 4" d="M6 58L110 32"/><circle fill="currentColor" cx="65" cy="43" r="4"/></svg></div>
+<div class="copy"><h3>Xấp xỉ Taylor<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>Dùng đường thẳng và đường cong để ước lượng lỗi.</p></div></a><a class="preview" data-topic="0" href="04.html">
+<div class="art"><span>04</span><svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M6 6Q55 107 114 6"/><path d="M60 6V56" stroke-dasharray="3 4"/><circle cx="60" cy="56" r="4" fill="currentColor"/></svg></div>
+<div class="copy"><h3>Điểm lá tối ưu<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>Tìm điểm giúp hàm mục tiêu đạt giá trị nhỏ nhất.</p></div></a><a class="preview" data-topic="1" href="05.html">
+<div class="art"><span>05</span><svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M48 2V61" stroke-dasharray="4 4"/><rect x="7" y="38" width="8" height="20" rx="2" fill="#acc8ff" stroke="none"/><rect x="19" y="25" width="8" height="33" rx="2" fill="#acc8ff" stroke="none"/><rect x="31" y="8" width="8" height="50" rx="2" fill="#5170ff" stroke="none"/><rect x="43" y="42" width="8" height="16" rx="2" fill="#acc8ff" stroke="none"/><rect x="55" y="34" width="8" height="24" rx="2" fill="#acc8ff" stroke="none"/><rect x="67" y="28" width="8" height="30" rx="2" fill="#acc8ff" stroke="none"/><rect x="79" y="44" width="8" height="14" rx="2" fill="#acc8ff" stroke="none"/><rect x="91" y="36" width="8" height="22" rx="2" fill="#acc8ff" stroke="none"/><rect x="103" y="49" width="8" height="9" rx="2" fill="#acc8ff" stroke="none"/></svg></div>
+<div class="copy"><h3>Tìm ngưỡng chia<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>So sánh lợi ích của tám cách chia theo khoảng cách.</p></div></a><a class="preview" data-topic="1" href="06.html">
+<div class="art"><span>06</span><svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M5 57h19V35h22V19h30V9h39"/><path stroke="#9dbdff" d="M5 57h22V48h20V37h30V25h38"/></svg></div>
+<div class="copy"><h3>Tốc độ học<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>Thử thay đổi mức đóng góp của mỗi cây vào dự đoán.</p></div></a><a class="preview" data-topic="1" href="07.html">
+<div class="art"><span>07</span><svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M30 4V60M72 4V60M100 4V60" stroke-dasharray="4 3"/><rect x="7" y="42" width="8" height="16" rx="2" fill="#5170ff" stroke="none"/><rect x="19" y="30" width="8" height="28" rx="2" fill="#5170ff" stroke="none"/><rect x="31" y="16" width="8" height="42" rx="2" fill="#5170ff" stroke="none"/><rect x="43" y="25" width="8" height="33" rx="2" fill="#acc8ff" stroke="none"/><rect x="55" y="13" width="8" height="45" rx="2" fill="#5170ff" stroke="none"/><rect x="67" y="29" width="8" height="29" rx="2" fill="#acc8ff" stroke="none"/><rect x="79" y="11" width="8" height="47" rx="2" fill="#5170ff" stroke="none"/><rect x="91" y="35" width="8" height="23" rx="2" fill="#5170ff" stroke="none"/><rect x="103" y="38" width="8" height="20" rx="2" fill="#acc8ff" stroke="none"/></svg></div>
+<div class="copy"><h3>Điểm chia xấp xỉ<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>Chọn vài mốc đại diện thay vì thử mọi ngưỡng.</p></div></a><a class="preview" data-topic="1" href="08.html">
+<div class="art"><span>08</span><svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M5 30h110" stroke-width="16" stroke="#a8c4ff"/><path d="M34 30h42" stroke-width="16"/><path d="M59 8v46" stroke="#000052" stroke-dasharray="4 3"/></svg></div>
+<div class="copy"><h3>Phân vị có trọng số<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>Xem trung vị dịch chuyển khi tăng trọng số của phòng C.</p></div></a><a class="preview" data-topic="1" href="09.html">
+<div class="art"><span>09</span><svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h100M5 30h100M5 50h100" stroke="#c4dfff" stroke-width="8" stroke-dasharray="7 7"/><path d="M5 50h100" stroke-width="8" stroke-dasharray="7 21"/></svg></div>
+<div class="copy"><h3>Gộp và rút gọn<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>Gộp hai bảng dữ liệu và giới hạn số mốc cần giữ.</p></div></a><a class="preview" data-topic="2" href="10.html">
+<div class="art"><span>10</span><svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M60 7v16L25 52M60 23l35 29"/><circle cx="25" cy="52" r="6" fill="currentColor"/><circle cx="95" cy="52" r="6" fill="white"/><text x="78" y="22" stroke="none" fill="currentColor" font-weight="700" font-size="23">?</text></svg></div>
+<div class="copy"><h3>Giá trị bị thiếu<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>Tìm nhánh phù hợp cho phòng B khi thiếu giá thuê.</p></div></a><a class="preview" data-topic="2" href="11.html">
+<div class="art"><span>11</span><svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="11" width="27" height="9" rx="2" fill="#d9eaff"/><rect x="8" y="26" width="27" height="9" rx="2" fill="#d9eaff"/><rect x="8" y="41" width="27" height="9" rx="2" fill="#d9eaff"/><rect x="47" y="11" width="27" height="9" rx="2" fill="#5170ff"/><rect x="47" y="26" width="27" height="9" rx="2" fill="#5170ff"/><rect x="47" y="41" width="27" height="9" rx="2" fill="#5170ff"/><rect x="86" y="11" width="27" height="9" rx="2" fill="#d9eaff"/><rect x="86" y="26" width="27" height="9" rx="2" fill="#d9eaff"/><rect x="86" y="41" width="27" height="9" rx="2" fill="#d9eaff"/></svg></div>
+<div class="copy"><h3>Đọc dữ liệu theo khối<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>Theo dõi các khối dữ liệu từ bộ nhớ đến bộ xử lý.</p></div></a><a class="preview" data-topic="2" href="12.html">
+<div class="art"><span>12</span><svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="14" width="8" height="44" rx="2" fill="#5170ff" stroke="none"/><rect x="19" y="14" width="8" height="44" rx="2" fill="#5170ff" stroke="none"/><rect x="31" y="22" width="8" height="36" rx="2" fill="#5170ff" stroke="none"/><rect x="43" y="44" width="8" height="14" rx="2" fill="#acc8ff" stroke="none"/><rect x="55" y="27" width="8" height="31" rx="2" fill="#5170ff" stroke="none"/><rect x="67" y="44" width="8" height="14" rx="2" fill="#acc8ff" stroke="none"/><rect x="79" y="27" width="8" height="31" rx="2" fill="#5170ff" stroke="none"/><rect x="91" y="27" width="8" height="31" rx="2" fill="#5170ff" stroke="none"/><rect x="103" y="44" width="8" height="14" rx="2" fill="#acc8ff" stroke="none"/></svg></div>
+<div class="copy"><h3>Đánh giá kết quả<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>So sánh dự đoán khi thay đổi số cây và đặc trưng.</p></div></a></div></section></main><footer class="container">CS115 &nbsp; / &nbsp; XGBoost Lab</footer></body></html>
