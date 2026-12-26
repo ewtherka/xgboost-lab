@@ -107,8 +107,12 @@ output{background:#e1ebff;color:#183ebc;border-radius:.45rem;font-weight:700;pad
 .figure svg{display:block;inline-size:100%;block-size:auto;max-block-size:20rem;margin:auto;font-family:inherit}
 .figure svg.plot{max-block-size:26rem}
 .figure svg.graph{max-block-size:none;max-height:360px}
-.figure svg.surface{max-block-size:26rem;touch-action:none;cursor:grab;user-select:none}
+.figure svg.surface{max-block-size:26rem;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .figure svg.surface:active{cursor:grabbing}
+.orbitTools{display:flex;gap:.4rem;justify-content:center;margin-block:.35rem}
+.orbitTools button{min-inline-size:2.2rem;min-block-size:2.2rem;font-size:.83rem;padding:.3rem .6rem}
+.orbitTools button:not([data-turn="0"]){font:1.25rem/1 sans-serif}
+.orbit .axis text{paint-order:stroke;stroke:white;stroke-width:3px;stroke-linejoin:round}
 .focus .figure svg.plot{max-block-size:none}
 .focus .intro{display:none}
 .result{background:var(--pale);border-inline-start:4px solid var(--accent);padding:1rem 1.2rem;font-weight:700;line-height:1.6;border-radius:0 .65rem .65rem 0}
@@ -170,18 +174,14 @@ summary:hover{color:var(--blue)}
 .labPlot aside {background:white;padding:14px;border-radius:9px;font-size:.95rem}
 .labPlot .tree svg {max-height:132px}
 .labPlot svg.graph {max-height:360px;user-select:none}
-.labPlot svg.planes {max-height:390px}
+.labPlot svg.planes {max-height:440px}
 .graph [data-pick] {cursor:pointer}
-.graph [data-pick]:hover circle:last-of-type {stroke:#132f39;stroke-width:3}
-.graph text {font-weight:550}
-.graph .splitTick text,.graph .grade text,.graph .plotNumber text {font-weight:850}
-.graph .plotNumber text {paint-order:stroke;stroke:#f6f9f9;stroke-width:6px}
-.graph .grade:hover circle:last-of-type {stroke:#000}
+.graph [data-pick]:hover circle:last-of-type {stroke-width:3}
+.graph .plotNumber text {paint-order:stroke;stroke:white;stroke-width:4px}
 .chartModes {display:inline-flex;gap:3px;padding:3px;background:var(--pale);border-radius:8px}
 .chartModes button {border:0;background:transparent;min-width:48px}
 .chartModes button[aria-pressed=true] {color:white;background:var(--navy)}
 .labPlot .caption b {font-weight:700}
-.labPlot .missingB[aria-pressed=true] {background:white;outline:2px solid var(--navy)}
 .labPlot h3 {font-size:1.13rem}
 .labPlot .value {font-size:clamp(1.05rem,2.1cqi,1.38rem);line-height:1.25;font-weight:720}
 .labPlot .calc {border-top:1px solid var(--line);padding-top:9px;margin-top:9px}
@@ -263,10 +263,10 @@ summary:hover{color:var(--blue)}
 .labPlot .bucket{background:white}
 .labPlot .bucket.current{background:var(--pale)}
 .labPlot .caption{color:var(--muted);margin-block:.3rem}
-.labPlot .missingB[aria-pressed=true]{background:white;outline:2px solid var(--navy)}
+.labPlot .missingB[aria-pressed=true]{background:white;outline:2px solid currentColor}
 .labPlot section h3{margin-block-end:.8rem}
 .graph text{font-weight:400}
-.graph [data-pick] text,.graph .splitTick text,.graph .plotNumber text{font-weight:700}
+.graph [data-pick] text,.graph .splitTick text{font-weight:700}
 #body:has(.lesson) .controls{background:none;border:none;padding:0}
 .lesson button[aria-pressed=true]{color:var(--blue)}
 .chartModes button{min-block-size:2rem}
