@@ -918,31 +918,49 @@ function stepPlot(k,groups) {
   return svg(596,390,"Điểm lá theo từng phòng. Tên xanh khi đúng, đỏ khi sai.",g,"graph");
 }
 
-function scoreScatter(cutZ) {
-  const left=78, right=580, top=32, bottom=337;
-  const X=x=>left+(right-left)*x/10, Y=z=>bottom-(z+2.6)*(bottom-top)/6.1;
-  const limit=Y(cutZ);
-  let g=text(10,20,"Tổng điểm z",navy,"start",17)+
-    `<rect x="${left}" y="${top}" width="${right-left}" height="${limit-top}" fill="#ddecff"/>
-     <rect x="${left}" y="${limit}" width="${right-left}" height="${bottom-limit}" fill="#ffeadc"/>`;
-  for(const t of [-2,-1,0,1,2,3]) {
-    g+=line(left,Y(t),right,Y(t),"#000",.45);
-    if(Math.abs(limit-Y(t))>17) g+=text(left-10,Y(t)+5,fmt(t),navy,"end",16);
+function featureMap(cutZ) {
+  const dx=[0,rounds[0].tree.split_condition,10];
+  const dr=[2.5,rounds[1].tree.split_condition,6.5];
+  const X=d=>56+54*d, Y=r=>360-76*(r-2.5);
+  const left=X(dx[0]), right=X(dx[2]), top=Y(dr[2]), bottom=Y(dr[0]);
+  const priceLeaves=leafGroups(1);
+  let g=text(10,21,"Giá thuê (triệu đồng/tháng)",navy,"start",17);
+  let labels="";
+  for (const [i,a] of leafGroups(0).entries()) {
+    for (const [j,b] of priceLeaves.entries()) {
+      const z=a.weight+b.weight, positive=z>=cutZ;
+      const x=X(dx[i]), y=Y(dr[j+1]), w=X(dx[i+1])-x, h=Y(dr[j])-y;
+      g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${positive ? "#ddecff" : "#ffeadc"}"/>`;
+      const tx=i ? x+w/2 : x+54, ty=j ? y+26 : bottom-16;
+      labels+=`<g class="splitTick">${text(tx,ty,positive ? "Positive" : "Negative",positive ? positiveBlue : amber,"middle",17)}</g>`;
+    }
   }
-  g+=line(left,top,left,bottom,"#000",1.6)+line(left,bottom,right,bottom,"#000",1.6);
-  for(let t=0;t<=10;t++) g+=line(X(t),bottom,X(t),bottom+6,"#000",1.5)+text(X(t),bottom+24,t,navy,"middle",16);
-  g+=text(328,391,"Khoảng cách đến trường (km)",navy,"middle",18)
-    +text(right-10,top+23,"Positive",positiveBlue,"end",18)
-    +text(right-10,bottom-10,"Negative",amber,"end",18)
-    +line(left,limit,right,limit,"#000",2.5)
-    +`<g class="splitTick">${text(left-10,limit+6,fmt(cutZ,2),"#000","end",17)}</g>`;
-  homes.forEach(({x,rent},i)=>{
-    const z=rounds[1].z[i], px=X(x), py=Y(z), color=z>=cutZ ? positiveBlue : amber;
-    const missing=rent==null;
-    g+=line(px,py,px,bottom,missing ? ink : "#809a99",missing ? 2.4 : .9,missing ? "7 5" : "")
-      +marker(i,px,py,color,0,py>=limit && py-limit<36 ? 25 : -25);
+  for(let t=0;t<=10;t++){
+    g+=line(X(t),top,X(t),bottom,"#000",.35)+line(X(t),bottom,X(t),bottom+5,"#000",1.5)
+      +text(X(t),bottom+23,t,navy,"middle",16);
+  }
+  for(let t=dr[0];t<=dr[2];t+=.5){
+    const split=t===dr[1];
+    g+=line(left-6,Y(t),right,Y(t),"#000",split ? 2.5 : .4)
+      +`<g class="${split ? "splitTick" : ""}">${text(left-11,Y(t)+6,fmt(t),"#000","end",split ? 19 : 16)}</g>`;
+  }
+  g+=line(left,top,left,bottom,"#000",1.8)+line(left,bottom,right,bottom,"#000",1.8)
+    +line(X(dx[1]),top,X(dx[1]),bottom+21,"#000",2.5)
+    +`<g class="splitTick">${text(X(dx[1]),bottom+40,fmt(dx[1]),"#000","middle",19)}</g>`
+    +text(326,424,"Khoảng cách đến trường (km)",navy,"middle",18)+labels;
+  homes.forEach((r,i)=>{
+    const x=X(r.x), color=rounds[1].z[i]>=cutZ ? positiveBlue : amber;
+    if(r.rent==null){
+      // Chỉ biết khoảng cách. Đặt tên ngoài khung để không gán giá cho B.
+      const c=selected===i ? navy : color;
+      g+=`<g data-pick="${i}"><title>${room(r)}</title>`+
+        line(x,top-5,x,bottom,"transparent",24)+line(x,top-5,x,bottom,c,selected===i ? 4 : 2.5,"7 5")+
+        text(x,top-12,r.id+" · thiếu giá",c,"middle",16)+"</g>";
+    } else {
+      g+=marker(i,x,Y(r.rent),color,0,r.rent>=dr[1] ? 21 : -21);
+    }
   });
-  return svg(604,404,"Tổng điểm theo khoảng cách. B thiếu giá nên có đường dóng nét đứt.",g,"graph scatter");
+  return svg(620,436,"Phân loại theo khoảng cách và giá thuê. Đường dọc nét đứt là phòng B thiếu giá.",g,"graph scatter");
 }
 
 // Chiếu bốn miền của hai cây lên cùng hệ trục. B không có tọa độ giá.
@@ -1011,15 +1029,15 @@ function classification() {
       <div class="chartModes" role="group" aria-label="Dạng đồ thị"><button id="flat">2D</button><button id="spatial">3D</button></div>
       ${range("threshold","Ngưỡng (%)",15,94,1,threshold*100)}<button id="half">Về 50%</button></div>`,
     `<div class="labPlot"><section><h3>Phân loại ở ngưỡng ${probLabel(threshold)}</h3>
-      ${spatial ? scorePlanes(cutZ) : scoreScatter(cutZ)}
-      <p class="caption"><b style="color:${spatial ? blue : navy}">${spatial ? "Mặt nét đứt" : "Đường đen"} · Threshold · z ≈ ${fmt(cutZ)}</b></p>
-      <p class="caption">${spatial ? "B thiếu giá nên không có vị trí trên trục giá. B vẫn được phân loại." : "Đường dóng nét đứt đánh dấu B vì phòng này thiếu giá thuê."}</p></section>
+      ${spatial ? scorePlanes(cutZ) : featureMap(cutZ)}
+      <p class="caption"><b style="color:${spatial ? blue : navy}">${spatial ? `Mặt nét đứt · Threshold · z ≈ ${fmt(cutZ)}` : `Hai đường đen chia theo ${fmt(rounds[0].tree.split_condition)} km và ${fmt(rounds[1].tree.split_condition)} triệu đồng/tháng.`}</b></p>
+      <p class="caption">${spatial ? "B thiếu giá nên không có vị trí trên trục giá. B vẫn được phân loại." : "B ở cách trường 2 km và thiếu giá. Cây 2 đưa B sang lá trái theo nhánh mặc định."}</p></section>
       <aside><div class="eyebrow">PHÒNG ${r.id} · SAU HAI CÂY</div>
       <p>z ≈ ${fmt(rounds[0].z[selected],5)} ${z[selected]<rounds[0].z[selected] ? "−" : "+"} ${fmt(Math.abs(z[selected]-rounds[0].z[selected]),5)} ≈ ${fmt(z[selected],5)}</p>
       <div class="value" style="color:${predicted ? positiveBlue : amber}">${probLabel(p[selected])}</div>
       <p>Thực tế · ${r.y ? "Đã thuê" : "Còn trống"}</p>${lists}</aside></div>`,
     `Dự đoán đúng ${correct}/9 phòng đã dùng để học. ${r.id} được dự đoán ${predicted ? "đã thuê" : "còn trống"}, ${predicted===!!r.y ? "đúng với" : "khác"} thực tế.`,
-    `Điểm khởi đầu là 0. Mỗi điểm trong hình 2D là một phòng. Trong hình 3D, mỗi mặt màu ứng với một cặp lá, mỗi lá đóng góp một điểm. Với ngưỡng xác suất t, ta dự đoán đã thuê khi p ≥ t, tương đương z ≥ ln(t / (1 − t)). Ở 50%, ngưỡng điểm bằng 0. B đi sang trái ở cây 2 theo hướng mặc định nên vẫn có dự đoán.
+    `Điểm khởi đầu là 0. Trong hình 2D, mỗi phòng có giá thuê được đặt theo khoảng cách và giá. Hai đường chia cố định tạo bốn vùng. Kéo ngưỡng xác suất chỉ đổi cách phân loại từng vùng. Trong hình 3D, mỗi mặt màu ứng với một cặp lá, mỗi lá đóng góp một điểm. Với ngưỡng xác suất t, ta dự đoán đã thuê khi p ≥ t, tương đương z ≥ ln(t / (1 − t)). Ở 50%, ngưỡng điểm bằng 0. B đi sang trái ở cây 2 theo hướng mặc định nên vẫn có dự đoán.
      ${table(["Phòng","Cây 1","Cây 2","Tổng z","p","Dự đoán","Thực tế"],homes.map((h,i)=>[h.id,fmt(rounds[0].z[i]),fmt(z[i]-rounds[0].z[i],5),fmt(z[i],5),probLabel(p[i]),Number(p[i]>=threshold),h.y]))}`
   );
   updateRooms();
