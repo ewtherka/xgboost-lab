@@ -192,9 +192,20 @@ summary:hover{color:var(--blue)}
 .labPlot .calc {border-top:1px solid var(--line);padding-top:9px;margin-top:9px}
 .labPlot .caption {font-size:.9rem;margin:4px 0}
 .labPlot aside p {margin:5px 0}
-.labPlot .bucket {display:flex;justify-content:space-between;gap:4px;padding:5px 7px;margin:4px 0;border-radius:5px;background:var(--soft)}
-.bucket.current {outline:2px solid currentColor}
-.labPlot .key {display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:50%;background:currentColor}
+.prediction table{margin:.8rem 0 .45rem;table-layout:fixed;background:white;border-radius:.5rem;overflow:hidden}
+.prediction :is(th,td){padding:.45rem .1rem;vertical-align:bottom;border:0}
+.prediction th{font-size:.79rem;line-height:1.35}
+.prediction th small{font-size:.73rem;color:var(--muted)}
+.prediction td{font-weight:700}
+.prediction .coords,.prediction .verdict p{font-size:.86rem;color:var(--muted)}
+.prediction .coords{text-align:center}
+.prediction dl{margin:1rem 0 .75rem}
+.prediction dl div{display:flex;justify-content:space-between;gap:.25rem;flex-wrap:wrap;padding-block:.3rem}
+.prediction dd{margin:0;font-weight:700}
+.prediction .total{border-block-start:1px solid var(--line);margin-block-start:.3rem;font-weight:700}
+.prediction .probability{border-radius:.6rem;padding:.7rem;background:white;text-align:center;font-size:.85rem}
+.prediction .probability strong{display:block;font-size:1.7rem;line-height:1.35;margin-block-start:.2rem}
+.prediction .verdict{margin-block-start:.9rem;font-size:.92rem}
 #body:has(.lesson) #result {font-size:1rem}
 @container(max-width:810px){
  .labPlot {grid-template-columns:minmax(0,1fr) 215px;gap:8px}
@@ -220,10 +231,6 @@ summary:hover{color:var(--blue)}
 }
 .missingB {height:auto;padding:4px 10px;font-size:.87rem;color:#93410e}
 .missingB[aria-pressed=true],.contributions .watched {background:var(--navy);color:white}
-.bucket span {font-size:.87em;align-self:center}
-@media(min-width:681px) and (max-width:810px) {
- .bucket span {display:none}
-}
 .sig math,.leafCards math {font-size:1.12em;margin:5px 0}
 .bridge {display:grid;grid-template-columns:55% 45%;align-items:center}
 .bridge>div {min-width:0}
@@ -265,8 +272,6 @@ summary:hover{color:var(--blue)}
 }
 .legend svg{inline-size:32px;block-size:17px;flex:none}
 .labPlot aside{background:var(--soft);border:1px solid var(--line)}
-.labPlot .bucket{background:white}
-.labPlot .bucket.current{background:var(--pale)}
 .labPlot .caption{color:var(--muted);margin-block:.3rem}
 .labPlot .missingB[aria-pressed=true]{background:white;outline:2px solid currentColor}
 .labPlot section h3{margin-block-end:.8rem}

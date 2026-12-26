@@ -183,6 +183,9 @@ function plot(xmin, xmax, xticks, xlabel, ylabel, curves, points, guide = null, 
   for (const [x, y, c, r] of points) g += dot(X(x), Y(y), c, r);
   return svg(width, height, xlabel + " và " + ylabel, g, "plot");
 }
+const normalizedTicks = [0,1,2,3];
+const normalize = (value,min,max) => 3*(value-min)/(max-min);
+
 // Chiếu các điểm (đầu vào, λ, giá trị) sau khi xoay quanh trục đứng và nâng góc nhìn.
 function surface(fn, x0, x1, n, selectedX, lambda, xname, zname, discrete = false, pair = false) {
   const m = 16,
@@ -193,8 +196,8 @@ function surface(fn, x0, x1, n, selectedX, lambda, xname, zname, discrete = fals
   const lo = Math.floor(Math.min(0, ...heights.flat())),
     hi = Math.ceil(Math.max(...heights.flat()));
   const xc = pair ? "#2948c5" : "#9c4808", yc = pair ? "#000052" : "#4347a1";
-  const ticks = Array.from({length:discrete ? n+1 : 5}, (_,i) => u(discrete ? i : i*n/4));
-  const ys = pair ? [-2,-1,0,1,2] : [0,0.5,1];
+  const ticks = pair ? normalizedTicks : Array.from({length:discrete ? n+1 : 5}, (_,i) => u(discrete ? i : i*n/4));
+  const ys = pair ? normalizedTicks : [0,0.5,1];
   const divisions = (hi-lo)%3 === 0 ? 3 : 2;
   function draw() {
     const view=state.surfaceView ?? defaultView;
@@ -202,13 +205,21 @@ function surface(fn, x0, x1, n, selectedX, lambda, xname, zname, discrete = fals
     function project(x,y,z) {
       return transform(((x-x0)/(x1-x0)-0.5)*340,(y-0.5)*230,((z-lo)/(hi-lo)-0.5)*169);
     }
-    const segment = (a, b, c, w = 1, d = "") => line(a[0], a[1], b[0], b[1], c, w, d);
+    // Đo nét đứt trong không gian 3D để từng nét co ngắn cùng đường dóng khi xoay.
+    function segment(a,b,c,w=1,d="") {
+      if (!d) return line(a[0],a[1],b[0],b[1],c,w);
+      const length=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+      if (length<1e-6) return "";
+      return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" pathLength="${length}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${d}"/>`;
+    }
     const point = (i, j) => project(u(i), j / m, heights[i][j]);
     let g = "",
       faces = [];
-    for (let j = 0; j <= 4; j++) g += segment(project(x0, j / 4, lo), project(x1, j / 4, lo), gray);
-    for (let i = 0; i <= n; i += discrete ? 1 : 4)
-      g += segment(project(u(i), 0, lo), project(u(i), 1, lo), gray);
+    const axisPoint = pair ? (x,y,z) => project(x0+(x1-x0)*x/3,y/3,z) : project;
+    const gridX=pair || discrete ? ticks : Array.from({length:n/4+1},(_,i)=>u(i*4));
+    const gridY=pair ? ys : [0,.25,.5,.75,1];
+    for(const y of gridY) g+=segment(axisPoint(ticks[0],y,lo),axisPoint(ticks.at(-1),y,lo),gray);
+    for(const x of gridX) g+=segment(axisPoint(x,ys[0],lo),axisPoint(x,ys.at(-1),lo),gray);
     for (let i = 0; i < n; i++)
       for (let j = 0; j < m; j++) {
         const vertices = [point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1)],
@@ -218,7 +229,6 @@ function surface(fn, x0, x1, n, selectedX, lambda, xname, zname, discrete = fals
           `<polygon points="${vertices.map((t) => t[0] + "," + t[1]).join(" ")}" fill="hsl(${211 + 24 * v} 49% ${77 - 32 * v}%)" stroke="${"#284399"}" stroke-width="0.65"/>`,
         ]);
       }
-    const axisPoint = (x,y,z) => project(x,pair ? (y+2)/4 : y,z);
     const zs=Array.from({length:divisions+1},(_,i)=>lo+(hi-lo)*i/divisions);
     const axes=axes3D(axisPoint,ticks,ys,lo,hi,zs,xc,yc);
     const below=Math.sin(view.pitch)<0;
@@ -246,14 +256,14 @@ function surface(fn, x0, x1, n, selectedX, lambda, xname, zname, discrete = fals
   return (
     `<div class="axisKey"><b style="color:${xc}">X · ${xname}</b><b style="color:${yc}">Y · ${yname}</b><b>Z · ${zname}</b></div>` +
     orbitChart(580,520,`${zname} theo ${xname} và ${yname}`,"mesh",draw) +
-    (pair ? `<p class="caption"><b>● Đáy</b> · X = ${signed(selectedX)} &nbsp; Y = ${signed(lambda*4-2)}</p>` :
+    (pair ? `<p class="caption"><b>● Đáy</b> · X = ${fmt(normalize(selectedX,x0,x1))} &nbsp; Y = ${fmt(lambda*3)}<br>Điểm lá từ −2 đến 2 được đưa về thang 0–3.</p>` :
       legend(["Lát cắt tại λ = " + fmt(lambda), orange, "line"], ["Điểm đang chọn", ink, "dot"])) +
     (discrete ? '<p class="caption">Chỉ các ngưỡng nguyên có ý nghĩa.</p>' : "")
   );
 }
 // Chỉ chiếu lại hình học. Tên trục và các nút giữ nguyên vị trí khi xoay.
 const defaultView = { yaw: -0.63, pitch: 0.63, roll: 0 };
-const planeView = { yaw: 0.49, pitch: 0.36, roll: 0 };
+const planeView = { yaw: 0.48, pitch: 0.21, roll: 0 };
 let drawScene;
 function orbitChart(width,height,label,cls,draw) {
   drawScene = draw;
@@ -343,8 +353,9 @@ function camera({yaw,pitch,roll=0},cx,cy) {
 }
 
 // Giữ nguyên góc (x nhỏ nhất, y nhỏ nhất, đáy) ở mọi hướng nhìn.
-function axes3D(project,xs,ys,lo,hi,zs,xc,yc,zColor=()=>ink) {
+function axes3D(project,xs,ys,lo,hi,zs,xc,yc) {
   const x0=xs[0], y0=ys[0], origin=project(x0,y0,lo);
+  const [cx,cy]=project((x0+xs.at(-1))/2,(y0+ys.at(-1))/2,(lo+hi)/2);
   const labels=[];
   function axis(name,at,end,values,color,offset) {
     const [x,y]=origin, [u,v]=at(end);
@@ -354,20 +365,20 @@ function axes3D(project,xs,ys,lo,hi,zs,xc,yc,zColor=()=>ink) {
       g+=text(u+17*(u-x)/length,v+17*(v-y)/length+5,name,color,"middle",17);
     }
     for(const t of values) {
-      const [a,b]=at(t), label=fmt(t,2), c=name==="Z" ? zColor(t) : color;
+      const [a,b]=at(t), label=fmt(t,2);
       const [dx,dy]=offset;
-      g+=line(a,b,a+dx*0.26,b+dy*0.26,c,1.5);
+      g+=line(a,b,a+dx*0.26,b+dy*0.26,color,1.5);
       if(length<28) continue;
       const half=label.length*4.7;
-      const tx=a+dx, ty=b+dy;
+      const tx=Math.max(half+4,Math.min(cx*2-half-4,a+dx)), ty=Math.max(14,Math.min(cy*2-14,b+dy));
       // Tách hai nhãn có điểm số rất gần nhau.
-      const shifts=name==="Z" ? [0,12,-12,22,-22] : [0];
-      const shift=shifts.find(d=>labels.every(([cx,cy,w])=>
-        Math.abs(tx-cx)>=half+w+3 || Math.abs(ty+d-cy)>=19));
+      const shifts=name==="Z" || t===0 ? [0,12,-12,22,-22] : [0];
+      const shift=shifts.find(d=>ty+d>12 && ty+d<cy*2-12 && labels.every(([lx,ly,w])=>
+        Math.abs(tx-lx)>=half+w+3 || Math.abs(ty+d-ly)>=19));
       if(shift===undefined) continue;
       labels.push([tx,ty+shift,half]);
-      if(shift) g+=line(a,b,a+dx*.5,b+dy*.5+shift,c,1);
-      g+=text(tx,ty+shift+5,label,c,"middle",16);
+      if(shift) g+=line(a,b,a+dx*.5,b+dy*.5+shift,color,1);
+      g+=text(tx,ty+shift+5,label,color,"middle",16);
     }
     return `<g data-axis="${name}">${g}</g>`;
   }
@@ -445,15 +456,6 @@ function changeStage(stage) {
   fresh = true;
   render();
 }
-function marker(i,x,y,color,dx,dy) {
-  const active = selected===i, cx=x+dx, cy=y+dy;
-  return `<g data-pick="${i}"><title>${room(homes[i])}</title>` +
-    line(x,y,cx,cy,"transparent",15) +
-    line(x,y,cx,cy,active ? navy : color,active ? 2.6 : 1.4) +
-    dot(x,y,active ? navy : color,active ? 7 : 5) +
-    `<circle cx="${cx}" cy="${cy}" r="12" stroke="${active ? navy : color}" stroke-width="1.6" fill="${active ? navy : "white"}"/>` +
-    text(cx,cy+5,homes[i].id,active ? "white" : color,"middle",15)+"</g>";
-}
 const correctColor = "#087637", wrongColor = "#c21f30";
 const rightAt = (k,i) => Number(rounds[k].p[i]>=0.5)===homes[i].y;
 const gradeColor = (k,i) => rightAt(k,i) ? correctColor : wrongColor;
@@ -497,115 +499,108 @@ function stepPlot(k,groups) {
   return svg(596,390,"Điểm lá theo từng phòng. Tên xanh khi đúng, đỏ khi sai.",g,"graph");
 }
 
-function featureMap(cutZ) {
-  const dx=[0,rounds[0].tree.split_condition,10];
-  const dr=[2.5,rounds[1].tree.split_condition,6.5];
-  const X=d=>56+54*d, Y=r=>360-76*(r-2.5);
-  const left=X(dx[0]), right=X(dx[2]), top=Y(dr[2]), bottom=Y(dr[0]);
-  const priceLeaves=leafGroups(1);
-  let g=text(10,21,"Giá thuê (triệu đồng/tháng)",navy,"start",17);
-  let labels="";
-  for (const [i,a] of leafGroups(0).entries()) {
-    for (const [j,b] of priceLeaves.entries()) {
-      const z=a.weight+b.weight, positive=z>=cutZ;
-      const x=X(dx[i]), y=Y(dr[j+1]), w=X(dx[i+1])-x, h=Y(dr[j])-y;
-      g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${positive ? "#ddecff" : "#ffeadc"}"/>`;
-      const tx=i ? x+w/2 : x+54, ty=j ? y+26 : bottom-16;
-      labels+=`<g class="splitTick">${text(tx,ty,positive ? "Positive" : "Negative",positive ? positiveBlue : amber,"middle",17)}</g>`;
-    }
-  }
-  for(let t=0;t<=10;t++){
-    g+=line(X(t),top,X(t),bottom,"#000",.35)+line(X(t),bottom,X(t),bottom+5,"#000",1.5)
-      +text(X(t),bottom+23,t,navy,"middle",16);
-  }
-  for(let t=dr[0];t<=dr[2];t+=.5){
-    const split=t===dr[1];
-    g+=line(left-6,Y(t),right,Y(t),"#000",split ? 2.5 : .4)
-      +text(left-11,Y(t)+6,fmt(t),"#000","end",16);
-  }
-  g+=line(left,top,left,bottom,"#000",1.8)+line(left,bottom,right,bottom,"#000",1.8)
-    +line(X(dx[1]),top,X(dx[1]),bottom+21,"#000",2.5)
-    +text(X(dx[1]),bottom+40,fmt(dx[1]),"#000","middle",16)
-    +text(326,424,"Khoảng cách đến trường (km)",navy,"middle",18)+labels;
-  homes.forEach((r,i)=>{
-    const x=X(r.x), color=rounds[1].z[i]>=cutZ ? positiveBlue : amber;
-    if(r.rent==null){
-      // Chỉ biết khoảng cách. Đặt tên ngoài khung để không gán giá cho B.
-      const c=selected===i ? navy : color;
-      g+=`<g data-pick="${i}"><title>${room(r)}</title>`+
-        line(x,top-5,x,bottom,"transparent",24)+line(x,top-5,x,bottom,c,selected===i ? 4 : 2.5,"7 5")+
-        text(x,top-12,r.id+" · thiếu giá",c,"middle",16)+"</g>";
-    } else {
-      g+=marker(i,x,Y(r.rent),color,0,r.rent>=dr[1] ? 21 : -21);
-    }
-  });
-  return svg(620,436,"Phân loại theo khoảng cách và giá thuê. Đường dọc nét đứt là phòng B thiếu giá.",g,"graph scatter");
+// Hai hình dùng chung tọa độ min–max của dữ liệu quan sát được.
+// Không đưa giá thiếu của B vào phép tính và không gán cho B một mức giá.
+const prices=homes.map(r=>r.rent).filter(v=>v!=null);
+const distanceCoord=d=>normalize(d,Math.min(...xs),Math.max(...xs));
+const priceCoord=r=>r==null ? null : normalize(r,Math.min(...prices),Math.max(...prices));
+const roomCoords=homes.map(r=>[distanceCoord(r.x),priceCoord(r.rent)]);
+const axisNames=`<div class="axisKey"><b style="color:${positiveBlue}">X · Khoảng cách (1–9 km)</b><b style="color:${amber}">Y · Giá (3–6 triệu/tháng)</b></div>`;
+
+function roomPoint(i,x,y,cutZ) {
+  const active=i===selected, color=rounds[1].z[i]>=cutZ ? positiveBlue : amber;
+  return `<g data-pick="${i}"><title>${room(homes[i])} · z ≈ ${fmt(rounds[1].z[i])}</title>
+    <circle cx="${x}" cy="${y}" r="15" fill="${active ? color : 'white'}" stroke="${color}" stroke-width="${active ? 3 : 2}"/>
+    ${text(x,y+6,homes[i].id,active ? "white" : color,"middle",17)}</g>`;
 }
 
-// Chiếu bốn miền của hai cây lên cùng hệ trục. B không có tọa độ giá.
-function scorePlanes(cutZ) {
-  const dx=[0,rounds[0].tree.split_condition,10], dr=[2.5,rounds[1].tree.split_condition,6.5];
-  const floor=-2.55;
-  const levels=[...new Set(rounds[1].z)].sort((a,b)=>b-a);
-  const xs=[0,2,dx[1],5,7,10], ys=[2.5,dr[1],6.5];
-  const regions=[];
-  for(const [i,a] of leafGroups(0).entries()) for(const [j,b] of leafGroups(1).entries()){
-    regions.push({x1:dx[i],x2:dx[i+1],r1:dr[j],r2:dr[j+1],z:a.weight+b.weight});
+function featureMap(cutZ) {
+  const X=t=>57+172*t, Y=t=>353-94*t;
+  const left=X(0),right=X(3),top=Y(3),bottom=Y(0);
+  const splitX=X(distanceCoord(rounds[0].tree.split_condition));
+  const splitY=Y(priceCoord(rounds[1].tree.split_condition));
+  const priceLeaves=leafGroups(1);
+  let g="";
+  for(const [i,a] of leafGroups(0).entries()) {
+    for(const [j,b] of priceLeaves.entries()) {
+      const positive=a.weight+b.weight>=cutZ;
+      const x=i ? splitX : left, y=j ? top : splitY;
+      const w=(i ? right : splitX)-x, h=(j ? splitY : bottom)-y;
+      g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${positive ? "#ddecff" : "#ffeadc"}"/>`;
+      g+=`<g class="splitTick">${text(i ? x+w*.82 : splitX-50,j ? y+26 : bottom-20,positive ? "Positive" : "Negative",positive ? positiveBlue : amber,"middle",17)}</g>`;
+    }
   }
-  regions.push({x1:0,x2:10,r1:2.5,r2:6.5,z:cutZ,limit:true});
-  regions.sort((a,b)=>a.z-b.z);
-  const color=z=>z>=cutZ ? positiveBlue : amber;
+  for(const t of normalizedTicks) {
+    g+=line(X(t),top,X(t),bottom+6,"#000",t===0 ? 1.6 : .45)
+      +text(X(t),bottom+27,t,navy,"middle",17)
+      +line(left-6,Y(t),right,Y(t),"#000",t===0 ? 1.6 : .45)
+      +text(left-24,Y(t)+6,t,navy,"end",17);
+  }
+  g+=line(splitX,top,splitX,bottom,"#000",2)+line(left,splitY,right,splitY,"#000",2)
+    +text(right+27,bottom+6,"X",positiveBlue,"middle",18)+text(left,top-22,"Y",amber,"middle",18);
+  roomCoords.forEach(([x,y],i)=>{
+    if(y!=null) g+=roomPoint(i,X(x),Y(y),cutZ);
+    else {
+      const c=rounds[1].z[i]>=cutZ ? positiveBlue : amber;
+      g+=`<g data-pick="${i}"><title>${room(homes[i])}</title>`+
+        line(X(x),top,X(x),bottom,"transparent",24)+line(X(x),top,X(x),bottom,c,selected===i ? 4 : 2,"7 5")+
+        text(X(x),top-12,homes[i].id,c,"middle",18)+"</g>";
+    }
+  });
+  return axisNames+svg(620,399,"Khoảng cách và giá thuê chuẩn hóa từ 0 đến 3. Phòng B thiếu giá.",g,"graph scatter");
+}
+
+function scoreCloud(cutZ) {
   function draw() {
     const view=state.planesView ?? planeView;
     const transform=camera(view,310,289);
-    const project=(x,r,z)=>transform(38*(x-5),44*(r-4.5),50*z).slice(0,2);
-    const path=(a,b,c=gray,w=1,d="")=>line(...project(...a),...project(...b),c,w,d);
-    const below=Math.sin(view.pitch)<0;
-    let g="";
-    for(const x of xs) g+=path([x,6.5,floor],[x,2.5,floor]);
-    for(const r of ys) g+=path([0,r,floor],[10,r,floor]);
-    const grid=g+axes3D(project,xs,ys,floor,2.95,levels,positiveBlue,amber,color);
-    g=below ? "" : grid;
-    for(const {x1,x2,r1,r2,z,limit} of (below ? [...regions].reverse() : regions)) {
-      const c=limit ? navy : color(z);
-      const points=[[x1,r1],[x1,r2],[x2,r2],[x2,r1]].map(([x,r])=>project(x,r,z));
-      g+=path([0,dr[0],z],[x1,r1,z],c,1.1,"3 5")
-        +`<polygon points="${points.join(" ")}" stroke="${c}" stroke-width="1.6" fill="${c}" fill-opacity="${limit ? .06 : .21}" stroke-dasharray="${limit ? '6 5' : ''}"/>`;
-    }
-    if (below) g+=grid;
+    const project=(x,y,z)=>transform(94*(x-1.5),94*(y-1.5),58*(z-.5));
+    const axes=axes3D(project,normalizedTicks,normalizedTicks,-2,3,[-2,-1,0,1,2,3],positiveBlue,amber);
+    const corners=[[0,0],[3,0],[3,3],[0,3]].map(([x,y])=>project(x,y,cutZ).slice(0,2));
+    const plane=`<polygon points="${corners.join(" ")}" fill="#5170ff" fill-opacity=".24" stroke="#3455e6" stroke-width="1.8"/>`;
     const points=[];
-    homes.forEach(({x,rent},i)=>{
-      if (rent==null) return;
-      const z=rounds[1].z[i], c=color(z);
-      g+=path([x,rent,floor],[x,rent,z],selected===i ? ink : "#879da5",selected===i ? 2 : 1,"4 4")
-        +dot(...project(x,rent,floor),c,3.4);
-      points.push({i,c,pt:project(x,rent,z)});
+    roomCoords.forEach(([x,y],i)=>{
+      if(y==null) return;
+      const [u,v,depth]=project(x,y,rounds[1].z[i]);
+      points.push({i,depth,shape:roomPoint(i,u,v,cutZ)});
     });
-    // Giữ chữ thẳng, ưu tiên phía trên và tránh che các điểm gần nhau.
-    const occupied=points.map(({pt})=>[...pt,20]);
-    const offsets=[[0,-25],[24,-16],[-24,-16],[27,0],[-27,0],[0,27],[26,20],[-26,20],[0,-50],[0,50]];
-    for(const {i,c,pt:[x,y]} of points) {
-      const [dx,dy]=offsets.find(([u,v])=>y+v>14 && y+v<564 && occupied.every(([a,b,r])=>Math.hypot(x+u-a,y+v-b)>=r)) ?? offsets[0];
-      occupied.push([x+dx,y+dy,27]);
-      g+=marker(i,x,y,c,dx,dy);
-    }
-    return g;
+    // Khi hai điểm trùng nhau theo hướng nhìn, ưu tiên hiển thị phòng đang chọn.
+    points.sort((a,b)=>Number(a.i===selected)-Number(b.i===selected) || a.depth-b.depth);
+    return plane+axes+points.map(point=>point.shape).join("");
   }
-  return `<div class="axisKey"><b style="color:${positiveBlue}">X · Khoảng cách (km)</b><b style="color:${amber}">Y · Giá (triệu/tháng)</b><b>Z · Tổng điểm</b></div>`
-    +orbitChart(620,578,"Điểm sau hai cây theo khoảng cách và giá thuê. Mặt nét đứt là ngưỡng phân loại.","graph planes",draw);
+  return axisNames+`<div class="axisKey"><b>Z · Tổng điểm (logit)</b></div>`
+    +orbitChart(620,578,"Khoảng cách và giá chuẩn hóa từ 0 đến 3. Độ cao là tổng điểm z. Mặt xanh là ngưỡng phân loại.","graph planes",draw);
 }
+
+function roomPrediction(r,threshold,cutZ) {
+  const [x,y]=roomCoords[selected], z=rounds[1].z[selected], p=rounds[1].p[selected];
+  const first=rounds[0].z[selected], positive=p>=threshold, correct=Number(positive)===r.y;
+  const color=positive ? positiveBlue : amber;
+  return `<aside class="prediction" aria-label="Dự đoán cho phòng ${r.id}">
+    <div class="eyebrow">Phòng ${r.id} · Sau hai cây</div>
+    <table aria-label="Dữ liệu gốc của phòng ${r.id}">
+      <thead><tr><th scope="col">Cách trường<small>km</small></th><th scope="col">Giá thuê<small>triệu/tháng</small></th><th scope="col">Nhãn thật<small>0 / 1</small></th></tr></thead>
+      <tbody><tr><td>${fmt(r.x)}</td><td>${r.rent==null ? "Thiếu" : fmt(r.rent)}</td><td>${r.y}</td></tr></tbody>
+    </table>
+    <p class="coords">X = ${fmt(x)} &nbsp;·&nbsp; Y ${y==null ? "thiếu" : "= "+fmt(y)}</p>
+    <dl>
+      <div><dt>Điểm cây 1</dt><dd>${signedScore(first)}</dd></div>
+      <div><dt>Điểm cây 2</dt><dd>${signedScore(z-first)}</dd></div>
+      <div class="total"><dt>Tổng z (logit)</dt><dd>${fmt(z,5)}</dd></div>
+    </dl>
+    <div class="probability"><span>Xác suất thuê · p = σ(z)</span><strong style="color:${color}">${probLabel(p)}</strong></div>
+    <div class="verdict">
+      <b style="color:${color}">${positive ? "Positive · Đã thuê" : "Negative · Còn trống"}</b>
+      <p>z ${positive ? "≥" : "&lt;"} ${fmt(cutZ)} · p ${positive ? "≥" : "&lt;"} ${probLabel(threshold)}</p>
+      <b style="color:${correct ? correctColor : wrongColor}">${correct ? "✓ Đúng" : "✗ Sai"}</b> · Thực tế ${r.y ? "đã thuê" : "còn trống"}
+    </div>
+  </aside>`;
+}
+
 function classification() {
   const threshold=V("threshold",50)/100, cutZ=Math.log(threshold/(1-threshold));
   const {p,z}=rounds[1], r=chosen();
   const correct=homes.filter((h,i)=>Number(p[i]>=threshold)===h.y).length;
-  const levels=[...new Set(z)].sort((a,b)=>b-a);
-  const lists=[true,false].map(yes=>{
-    const rows=levels.filter(v=>(v>=cutZ)===yes).map(v=>{
-      const ids=homes.filter((_,i)=>z[i]===v).map(h=>h.id).join(", ");
-      return `<div class="bucket ${z[selected]===v ? 'current' : ''}"><b>${ids}</b><span>z ≈ ${fmt(v)}</span><strong>${probLabel(p[z.indexOf(v)])}</strong></div>`;
-    }).join("");
-    return `<div class="calc" style="color:${yes ? positiveBlue : amber}"><b><i class="key"></i>${yes ? "Positive · Đã thuê" : "Negative · Còn trống"}</b><br>p ${yes ? "≥" : "&lt;"} ${probLabel(threshold)} · z ${yes ? "≥" : "&lt;"} ${fmt(cutZ)}${rows || "<p>Không có phòng</p>"}</div>`;
-  }).join("");
   const predicted=p[selected]>=threshold, spatial=!!state.spatial;
   base(
     "Cộng điểm hai cây để được tổng điểm <b>z</b>. Hàm sigmoid đổi z thành xác suất <b>p</b>. Kéo ngưỡng để xem những phòng nào đổi nhóm dù điểm vẫn giữ nguyên.",
@@ -613,15 +608,12 @@ function classification() {
       <div class="chartModes" role="group" aria-label="Dạng đồ thị"><button id="flat">2D</button><button id="spatial">3D</button></div>
       ${range("threshold","Ngưỡng (%)",15,94,1,threshold*100)}<button id="half">Về 50%</button></div>`,
     `<div class="labPlot"><section><h3>Phân loại ở ngưỡng ${probLabel(threshold)}</h3>
-      ${spatial ? scorePlanes(cutZ) : featureMap(cutZ)}
-      <p class="caption"><b style="color:${spatial ? blue : navy}">${spatial ? `Mặt nét đứt · Threshold · z ≈ ${fmt(cutZ)}` : `Hai đường đen chia theo ${fmt(rounds[0].tree.split_condition)} km và ${fmt(rounds[1].tree.split_condition)} triệu đồng/tháng.`}</b></p>
-      <p class="caption">${spatial ? "B thiếu giá nên không có vị trí trên trục giá. B vẫn được phân loại." : "B ở cách trường 2 km và thiếu giá. Cây 2 đưa B sang lá trái theo nhánh mặc định."}</p></section>
-      <aside><div class="eyebrow">PHÒNG ${r.id} · SAU HAI CÂY</div>
-      <p>z ≈ ${fmt(rounds[0].z[selected],5)} ${z[selected]<rounds[0].z[selected] ? "−" : "+"} ${fmt(Math.abs(z[selected]-rounds[0].z[selected]),5)} ≈ ${fmt(z[selected],5)}</p>
-      <div class="value" style="color:${predicted ? positiveBlue : amber}">${probLabel(p[selected])}</div>
-      <p>Thực tế · ${r.y ? "Đã thuê" : "Còn trống"}</p>${lists}</aside></div>`,
+      ${spatial ? scoreCloud(cutZ) : featureMap(cutZ)}
+      <p class="caption"><b>${spatial ? `Mặt phẳng ngưỡng · z = ${fmt(cutZ)}` : "Hai đường chia ứng với 3,5 km và 4,5 triệu đồng/tháng."}</b></p>
+      <p class="caption">${spatial ? "B thiếu giá nên không có điểm trong không gian 3D." : "Đường nét đứt biểu diễn B vì phòng này thiếu giá."}</p></section>
+      ${roomPrediction(r,threshold,cutZ)}</div>`,
     `Dự đoán đúng ${correct}/9 phòng đã dùng để học. ${r.id} được dự đoán ${predicted ? "đã thuê" : "còn trống"}, ${predicted===!!r.y ? "đúng với" : "khác"} thực tế.`,
-    `Điểm khởi đầu là 0. Trong hình 2D, mỗi phòng có giá thuê được đặt theo khoảng cách và giá. Hai đường chia cố định tạo bốn vùng. Kéo ngưỡng xác suất chỉ đổi cách phân loại từng vùng. Trong hình 3D, mỗi mặt màu ứng với một cặp lá, mỗi lá đóng góp một điểm. Với ngưỡng xác suất t, ta dự đoán đã thuê khi p ≥ t, tương đương z ≥ ln(t / (1 − t)). Ở 50%, ngưỡng điểm bằng 0. B đi sang trái ở cây 2 theo hướng mặc định nên vẫn có dự đoán.
+    `Điểm khởi đầu là 0. Để vẽ trên cùng thang 0–3, ta đổi khoảng cách d (km) thành X = 3(d − 1)/8 và giá thuê r (triệu đồng/tháng) thành Y = r − 3. Hai cây vẫn xét giá trị gốc. Hai đường chia cố định tạo bốn vùng. Kéo ngưỡng xác suất chỉ đổi cách phân loại từng vùng. Trong hình 3D, mỗi phòng có đủ dữ liệu nằm ở độ cao z bằng tổng điểm hai lá. Đây là logit của xác suất p, tức z = ln(p / (1 − p)). Mặt phẳng ngưỡng t tách hai nhóm dự đoán. Với ngưỡng xác suất t, ta dự đoán đã thuê khi p ≥ t, tương đương z ≥ ln(t / (1 − t)). Ở 50%, ngưỡng điểm bằng 0. B đi sang trái ở cây 2 theo hướng mặc định nên vẫn có dự đoán.
      ${table(["Phòng","Cây 1","Cây 2","Tổng z","p","Dự đoán","Thực tế"],homes.map((h,i)=>[h.id,fmt(rounds[0].z[i]),fmt(z[i]-rounds[0].z[i],5),fmt(z[i],5),probLabel(p[i]),Number(p[i]>=threshold),h.y]))}`
   );
   updateRooms();
@@ -644,7 +636,7 @@ function betweenTrees() {
     return `<section><b>${j ? "Lá phải · Từ 4,5 triệu" : "Lá trái · Dưới 4,5 triệu hoặc thiếu giá"}</b>
       <div class="contributions">${items}</div>
       Tổng phần dư ≈ <b>${signed(g.R)}</b> → cần ${g.R>0 ? "tăng" : "giảm"} điểm
-      <strong>Ở đáy, ${j ? "Y" : "X"} = ${signed(g.weight)} điểm cho mỗi phòng</strong></section>`;
+      <strong>Điểm lá tối ưu ≈ ${signed(g.weight)}</strong></section>`;
   }).join("");
   const calculations = groups.map((g,j) => {
     const terms = g.indices.map(i => homes[i].y-rounds[0].p[i]);
@@ -671,11 +663,11 @@ function betweenTrees() {
       <p><b>Phần dư sau cây 1</b> · Mỗi phòng giữ nguyên phần dư. Ta cộng lại theo hai lá của cây 2.</p>
       ${cards}
       <p class="note">Tổng được tính trước khi làm tròn. B thiếu giá nên đi sang trái theo hướng cây đã học.</p></div></div>`,
-    "Mỗi điểm trên mặt là một cách sửa cho hai nhóm. Ở đáy, mục tiêu xấp xỉ của vòng này nhỏ nhất. Cây 2 dùng trọn X cho lá trái và Y cho lá phải. G và H được tăng xác suất, nhưng E vẫn trống cũng được tăng theo.",
+    "Mỗi điểm trên mặt là một cách sửa cho hai nhóm. Ở đáy, mục tiêu xấp xỉ của vòng này nhỏ nhất. Hai trục X và Y biểu diễn điểm lá trái và phải trên thang 0–3. Cây 2 dùng điểm lá gốc ghi trong hai bảng bên cạnh. G và H được tăng xác suất, nhưng E vẫn trống cũng được tăng theo.",
     `<b>Từ phần dư đến điểm sửa.</b> Ví dụ, A đã có người thuê nên phần dư là 1 − ${fmt(pA)} ≈ ${signed(1-pA)}. E còn trống nên phần dư là 0 − ${fmt(pE)} ≈ ${signed(-pE)}. Các phòng chung lá nhận cùng một mức sửa.
     <p>Với xác suất p từ cây 1, độ dốc của mỗi phòng là g = p − y và độ cong là h = p(1 − p). Cộng từng đại lượng trong một lá mới được G và H. Vì thế G bằng âm tổng phần dư. Với tốc độ học η = ${fmt(modelEta)}, cây 2 dùng nguyên điểm tối ưu của mỗi lá.</p>
     <div class="leafCards">${calculations}</div><p>` +
-    `<b>Vì sao mặt cong?</b> Mỗi lá đóng góp −(tổng phần dư) × w + (H + λ) × w² / 2. Khi chỉ đổi một điểm lá, ta đi theo một đường cong có độ cong H + λ. Đường càng cong, chọn lệch khỏi đáy càng tốn kém. Ở đây λ = 0,25. Hình bỏ các hằng số không phụ thuộc vào hai điểm lá.</p>
+    `<b>Vì sao mặt cong?</b> Với tọa độ chuẩn hóa t trên trục X hoặc Y, điểm lá gốc là w = 4t/3 − 2. Mỗi lá đóng góp −(tổng phần dư) × w + (H + λ) × w² / 2. Khi chỉ đổi một điểm lá, ta đi theo một đường cong có độ cong H + λ. Đường càng cong, chọn lệch khỏi đáy càng tốn kém. Ở đây λ = 0,25. Hình bỏ các hằng số không phụ thuộc vào hai điểm lá.</p>
      <p>Theo (5), điểm tối ưu của từng lá j là
      <math><msubsup><mi>w</mi><mi>j</mi><mo>∗</mo></msubsup><mo>=</mo><mo>−</mo><mfrac><msub><mi>G</mi><mi>j</mi></msub><mrow><msub><mi>H</mi><mi>j</mi></msub><mo>+</mo><mi>λ</mi></mrow></mfrac></math>.
      Với A, h ≈ ${fmt(pA)} × (1 − ${fmt(pA)}) ≈ ${fmt(pA*(1-pA))}. Dùng số chưa làm tròn khi cộng. Phòng B thiếu giá nên đi theo nhánh mặc định bên trái (mục 10).</p>
