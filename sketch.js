@@ -33,7 +33,24 @@
   const query = new URLSearchParams(location.search);
   const chapters=[0,4,10];
   const lowerRank=7, upperRank=8;
-  const initial=query.get("view")==="prune"?chapters[2]:query.get("view")==="merge"?chapters[1]:0;
+  const views=["","merge","prune"];
+  const initial=chapters[views.indexOf(query.get("view"))] ?? 0;
+  const catalog=$("catalog");
+  const links=[...catalog.querySelectorAll('a[href^="sketch.html"]')];
+  if(!embedded && query.has("room"))linkRoom();
+  function syncChapter(chapter){
+    const view=views[chapters.indexOf(chapter)];
+    for(const link of links){
+      const target=new URL(link.href).searchParams.get("view") || "";
+      if(target===view)link.setAttribute("aria-current","page");
+      else link.removeAttribute("aria-current");
+    }
+    const url=new URL(location.href);
+    if(!url.protocol.startsWith("http") || (url.searchParams.get("view") || "")===view)return;
+    if(view)url.searchParams.set("view",view);
+    else url.searchParams.delete("view");
+    history.replaceState(null,"",url);
+  }
   let step=initial, key=1, budget=3, current=null;
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   const scene=$("scene"), options=$("options");
@@ -331,7 +348,8 @@
       'Tổng trọng số','Chia đều trọng số','Các mốc cần giữ','Sau khi tỉa'
     ];
     const actions=['Xếp khối','Thả khối','Xem hai bảng','Sang bước gộp','Căn theo giá','Gộp trọng số','Cộng r⁻','Cộng r⁺','Xem bảng chung','Sang bước tỉa','Chia thành '+budget+' đoạn','Đánh dấu các mốc','Tỉa bảng','Làm lại từ đầu'];
-    document.querySelectorAll('nav button').forEach(btn=>{
+    if(!embedded)syncChapter(chapter);
+    document.querySelectorAll('header nav button').forEach(btn=>{
       if(+btn.dataset.stage===chapter)btn.setAttribute("aria-current","step");
       else btn.removeAttribute("aria-current");
     });
@@ -358,7 +376,7 @@
   $("next").onclick=()=>go((step+1)%14);
   $("back").onclick=()=>go(Math.max(0,step-1),false);
   $("reset").onclick=()=>go(chapters.findLast(s=>s<=step));
-  document.querySelector("nav").onclick=e=>{
+  document.querySelector("header nav").onclick=e=>{
     const btn=e.target.closest('[data-stage]');
     if(btn)go(+btn.dataset.stage);
   };
@@ -386,7 +404,7 @@
     scene.querySelector(`[data-target="${index}"]`).focus({preventScroll:true});
   };
   document.addEventListener('keydown',e=>{
-    if(e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
+    if(e.altKey||e.metaKey||e.ctrlKey||e.repeat||catalog.contains(e.target))return;
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
       e.preventDefault();
       (e.key==='ArrowRight'?$("next"):$("back")).click();
@@ -395,7 +413,8 @@
   function fit(){
     const frame=$('body');
     const gap=embedded?0:24;
-    frame.style.zoom=Math.min((innerWidth-gap)/1280,(innerHeight-gap)/frame.offsetHeight,embedded?3:1.45);
+    const sidebar=embedded || catalog.hasAttribute("popover") ? 0 : catalog.offsetWidth;
+    frame.style.zoom=Math.min((innerWidth-sidebar-gap)/1280,(innerHeight-gap)/frame.offsetHeight,embedded?3:1.45);
   }
   render();
   fit();

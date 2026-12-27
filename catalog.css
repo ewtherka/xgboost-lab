@@ -1,0 +1,23 @@
+#catalog{padding:1.35rem .85rem;background:#102347;border:0;color:#eaf1ff;position:sticky;inset-block-start:0;block-size:100vh;block-size:100dvh;overflow:auto;overscroll-behavior:contain}
+#catalog a{display:flex;align-items:center;gap:.75rem;font-size:.91rem;padding:.68rem .75rem;border-radius:.6rem;margin-block:.12rem;line-height:1.45}
+#catalog a:hover{background:#203960}
+#catalog a span{font:500 .84rem "Instrument Sans",sans-serif;color:#aec3ec}
+#catalog a[aria-current]{font-weight:700;background:#2b5bdd;color:white}
+#catalog a[aria-current] span{color:inherit}
+#catalog .all{font-weight:700;color:white;gap:.55rem}
+.group{display:flex;align-items:center;gap:.6rem;color:#b7caec;font-size:.81rem;font-weight:700;margin:1.35rem .75rem .45rem}
+.group::before{content:"";inline-size:.5rem;block-size:.5rem;background:#86aaff;border-radius:2px}
+.group:nth-of-type(2)::before{background:#7ee0d2}
+.group:nth-of-type(3)::before{background:#ffbb84}
+#list{display:none}
+@media(max-height:850px){
+  #catalog{padding-block:.75rem}
+  #catalog a{padding-block:.42rem}
+  #catalog .group{margin-block:.8rem .25rem}
+}
+@media(max-width:65rem){
+  #list{display:inline-flex}
+  #catalog{display:none}
+  #catalog:popover-open{display:block;position:fixed;inset:0 0 auto auto;margin:0;inline-size:min(21rem,90vw);border:none}
+  #catalog::backdrop{background:#00005255}
+}
