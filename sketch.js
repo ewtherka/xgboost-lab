@@ -31,7 +31,8 @@
   }
 
   const query = new URLSearchParams(location.search);
-  const chapters=[0,4,9];
+  const chapters=[0,4,10];
+  const lowerRank=7, upperRank=8;
   const initial=query.get("view")==="prune"?chapters[2]:query.get("view")==="merge"?chapters[1]:0;
   let step=initial, key=1, budget=3, current=null;
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
@@ -132,8 +133,8 @@
   }
 
   const labels=`<div class="row labels">${html(['x',...symbols],s=>`<span>${math`${s}`}</span>`)}</div>`;
-  function rowMarkup(row,classes="") {
-    return `<div class="row ${classes}" data-price="${row.x}"><b>${rent(row.x)}</b><span>${num(row.low)}</span><span>${num(row.weight)}</span><span>${num(row.high)}</span></div>`;
+  function rowMarkup(row,classes="",pendingHigh=false) {
+    return `<div class="row ${classes}" data-price="${row.x}"><b>${rent(row.x)}</b><span>${num(row.low)}</span><span>${num(row.weight)}</span><span>${pendingHigh?'—':num(row.high)}</span></div>`;
   }
   function tables(){
     return html(local,(rows,m)=>`<section class="sheet ${m?'second':''}">
@@ -212,22 +213,21 @@
         <h2>${center?summary:machine(side)}</h2>
         <div class="weight titles">${html(['x','r^-'+suffix,'\\omega'+suffix,'r^+'+suffix],s=>`<span>${math`${s}`}</span>`)}</div>
         ${html(center?merged:local[side],(r,i)=>rowMarkup(r,
-          (r.weight?'':'extended ')+(key===i?'focus':'')))}
+          (r.weight?'':'extended ')+(key===i?'focus':''),center&&step===lowerRank))}
       </section>`;
     });
   }
   function animateRanks(){
-    scene.querySelectorAll('.ranks.local .extended').forEach(el=>
+    const lower=step===lowerRank;
+    if(lower)scene.querySelectorAll('.ranks.local .extended').forEach(el=>
       move(el,[{opacity:0},{opacity:1}],340));
-    // Pulse one pair of like columns at a time. Keep the weights in view.
-    [2,4].forEach((col,index)=>{
-      const delay=350+index*690;
-      scene.querySelectorAll(`.ranks.local .row > :nth-child(${col})`).forEach(cell=>{
-        move(cell,[{backgroundColor:'transparent'},{backgroundColor:'#b6d3ff'},{backgroundColor:'transparent'}],640,delay);
-      });
-      scene.querySelectorAll(`.ranks.total .row > :nth-child(${col})`).forEach((cell,i)=>{
-        move(cell,[{opacity:0,transform:shift(0,7)},{opacity:1,transform:'none'}],360,delay+160+i*38);
-      });
+    const col=lower?2:4;
+    const delay=lower?350:0;
+    scene.querySelectorAll(`.ranks.local .row > :nth-child(${col})`).forEach(cell=>{
+      move(cell,[{backgroundColor:'transparent'},{backgroundColor:'#b6d3ff'},{backgroundColor:'transparent'}],640,delay);
+    });
+    scene.querySelectorAll(`.ranks.total .row > :nth-child(${col})`).forEach((cell,i)=>{
+      move(cell,[{opacity:0,transform:shift(0,7)},{opacity:1,transform:'none'}],360,delay+160+i*38);
     });
   }
 
@@ -244,9 +244,9 @@
   function prune(){
     const targets=queries(budget);
     const kept=[...new Set(targets.map(t=>t.row))];
-    const cut=step>=10, active=step===11, done=step===12;
+    const cut=step>=11, active=step===12, done=step===13;
     const selected=current===null?null:targets[current];
-    const mark=r=>step>=11&&kept.includes(r);
+    const mark=r=>step>=12&&kept.includes(r);
     const values=kept.map(r=>price(r.x)).join(';\\,');
     const result=math`S'=\{${values}\}`;
     let message='';
@@ -270,12 +270,12 @@
       </div>
       ${message?`<div class="message">${message}</div>`:''}
       </section>
-      <section class="sheet"><h2>${done?shortened:summary}<small>${step>=11?'Giữ '+kept.length+' / '+merged.length:''}</small></h2>
+      <section class="sheet"><h2>${done?shortened:summary}<small>${step>=12?'Giữ '+kept.length+' / '+merged.length:''}</small></h2>
       ${labels}${html(done?kept:merged,r=>rowMarkup(r,done?'kept':mark(r)?'hit'+(selected?.row===r?' focus':''):''))}</section>`;
   }
 
   function animatePrune(){
-    if(step===10){
+    if(step===11){
       const original=document.createElement('div');
       original.className="piece uncut";
       original.innerHTML=math`W`;
@@ -289,7 +289,7 @@
         move(el,[{transform:'none'},{transform:shift(dx,5)+' scaleX(.90)'},{transform:'none'}],650,220);
       });
     }
-    if(step===11){
+    if(step===12){
       move(scene.querySelector('.strips'),[{transform:shift(0,60)},{transform:'none'}],350);
       scene.querySelectorAll('.target').forEach((el,i)=>{
         const delay=i*155;
@@ -302,7 +302,7 @@
         }
       });
     }
-    if(step===12){
+    if(step===13){
       const sheet=scene.querySelector('.sheet');
       const rows=[...sheet.querySelectorAll('.kept')];
       const y0=rows[0].offsetTop;
@@ -324,28 +324,29 @@
   }
   function render(animate=false){
     const chapter=chapters.findLast(s=>s<=step);
+    const rankStep=step===lowerRank||step===upperRank;
     const titles=[
       'Trọng số trước cây thứ hai','Phân nhóm theo giá','Trọng số tích lũy',
-      'Bản tóm tắt của hai máy','Trọng số theo từng máy','Căn hàng theo giá thuê','Gộp trọng số','Gộp trọng số tích lũy','Bản tóm tắt chung',
+      'Bản tóm tắt của hai máy','Trọng số theo từng máy','Căn hàng theo giá thuê','Gộp trọng số','Cộng trọng số tích lũy r⁻','Cộng trọng số tích lũy r⁺','Bản tóm tắt chung',
       'Tổng trọng số','Chia đều trọng số','Các mốc cần giữ','Sau khi tỉa'
     ];
-    const actions=['Xếp khối','Thả khối','Xem hai bảng','Sang bước gộp','Căn theo giá','Gộp trọng số','Cộng r⁻ và r⁺','Xem bảng chung','Sang bước tỉa','Chia thành '+budget+' đoạn','Đánh dấu các mốc','Tỉa bảng','Làm lại từ đầu'];
+    const actions=['Xếp khối','Thả khối','Xem hai bảng','Sang bước gộp','Căn theo giá','Gộp trọng số','Cộng r⁻','Cộng r⁺','Xem bảng chung','Sang bước tỉa','Chia thành '+budget+' đoạn','Đánh dấu các mốc','Tỉa bảng','Làm lại từ đầu'];
     document.querySelectorAll('nav button').forEach(btn=>{
       if(+btn.dataset.stage===chapter)btn.setAttribute("aria-current","step");
       else btn.removeAttribute("aria-current");
     });
     $("heading").textContent=titles[step];
-    $("next").textContent=actions[step]+(step===12?'  ↺':'  →');
+    $("next").textContent=actions[step]+(step===13?'  ↺':'  →');
     $("back").disabled=step===0;
     options.innerHTML=chapter===chapters[2]?'Số đoạn '+math`b`+html([2,3,4,5],b=>chip("budget",b,b,b===budget)):
-      (step>=3&&step<7?'Giá thuê · triệu đồng/tháng':'Giá thuê '+math`x`+html(prices,(p,i)=>chip("key",i,rent(p),key===i)));
-    if(step===7)options.insertAdjacentHTML("afterbegin",`<span class="rankKey">Nét đứt · ${math`\omega_i(x)=0`}</span>`);
-    scene.innerHTML=step<=2?html(groups,(_,m)=>station(m)):step===3?tables():step<=6?weights():step===7?ranks():step===8?join():prune();
+      (step>=3&&step<lowerRank?'Giá thuê · triệu đồng/tháng':'Giá thuê '+math`x`+html(prices,(p,i)=>chip("key",i,rent(p),key===i)));
+    if(rankStep)options.insertAdjacentHTML("afterbegin",`<span class="rankKey">Nét đứt · ${math`\omega_i(x)=0`}</span>`);
+    scene.innerHTML=step<=2?html(groups,(_,m)=>station(m)):step===3?tables():step<=6?weights():rankStep?ranks():step===9?join():prune();
     if(!animate||motion.matches||!scene.animate)return;
     if(step===1||step===2)animateBlocks();
     else if(step===5||step===6)animateWeights();
-    else if(step===7)animateRanks();
-    else if(step>=10)animatePrune();
+    else if(rankStep)animateRanks();
+    else if(step>=11)animatePrune();
     else move(scene,[{opacity:0,transform:shift(0,9)},{opacity:1,transform:'none'}],350);
   }
   function go(to,animate=true){
@@ -354,7 +355,7 @@
     current=null;
     render(animate && (old+1===step || chapters.includes(step)));
   }
-  $("next").onclick=()=>go((step+1)%13);
+  $("next").onclick=()=>go((step+1)%14);
   $("back").onclick=()=>go(Math.max(0,step-1),false);
   $("reset").onclick=()=>go(chapters.findLast(s=>s<=step));
   document.querySelector("nav").onclick=e=>{
@@ -371,7 +372,7 @@
     }else{
       budget=value;
       current=null;
-      if(step===12)step=11;
+      if(step===13)step=12;
     }
     render(false);
     options.querySelector(`[data-${prop}="${value}"]`).focus({preventScroll:true});
