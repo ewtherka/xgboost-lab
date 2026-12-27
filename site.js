@@ -5,7 +5,8 @@ const $ = id => document.getElementById(id);
 const part=document.body.dataset.part;
 const embedded=!!part || (!isHome && new URLSearchParams(location.search).get("embed")==="1");
 const wideFrame=matchMedia("(min-aspect-ratio: 7/3)");
-if (embedded) {
+// 3A tự co giãn theo vùng đồ thị và có bố cục riêng cho điện thoại.
+if (embedded && idx!==3) {
   document.body.classList.add("embedded");
   // Dùng chiều cao thật của nội dung khi thanh công cụ thu hẹp vùng Result.
   const main=$("main");
