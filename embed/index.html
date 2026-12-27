@@ -4,22 +4,42 @@
 <title>Nhúng demo · XGBoost Lab</title>
 <link rel="icon" href="../assets/logo.svg"><link rel="stylesheet" href="../site.css?v=frame1">
 <style>
-main{width:min(94%,72rem);margin:2rem auto 4rem}
-h1{margin:1rem 0 .5rem}
+body{background:#f6f8fc}
+main{width:min(94%,88rem);margin:1.5rem auto 3rem}
+h1{margin:.9rem 0 1.2rem}
+h2{font-size:1.15rem}
 a{color:var(--blue);font-weight:700}
-iframe{display:block;width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:.8rem}
-.row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.5rem;margin:.4rem 0 1rem}
-input,textarea{font:inherit;font-size:.9rem;color:var(--navy);padding:.6rem;min-width:0;border:1px solid var(--line);border-radius:.5rem}
-select{min-width:0;max-width:100%}
-p{margin-bottom:1rem}
-label{font-weight:700}
+p{margin:.5rem 0}
+iframe{display:block;width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:.8rem;background:white}
+.gridPen{display:grid;grid-template-columns:minmax(0,1fr) 21rem;gap:1.5rem;align-items:start}
+aside,.links{background:white;border:1px solid var(--line);padding:1.25rem;border-radius:.85rem}
+aside h2{display:flex;align-items:center;gap:.55rem}
+ol{padding-inline-start:1.2rem;margin:1rem 0;font-size:.94rem}
+li{padding-inline-start:.3rem;margin-block:.55rem}
+li::marker{color:var(--blue);font-weight:700}
+.row,.chooser{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.chooser{margin-bottom:.8rem}
+.row{margin:.35rem 0 1rem}
+input,textarea,select{font:inherit;min-width:0;border:1px solid #93a2ba;border-radius:.5rem;padding:.6rem;flex:1 1 14rem}
+input[readonly],textarea{font-size:.9rem;background:var(--soft);cursor:text;color:var(--navy)}
+label,summary{font-weight:700}
+summary{cursor:pointer}
+.links{margin-top:1rem}
+.links label{margin-top:.8rem}
+#pen button,aside [data-copy]{width:100%;min-height:3rem}
+aside details{margin-top:1.1rem;font-size:.9rem}
+aside code{overflow-wrap:anywhere}
+#status{color:#1847af;min-height:1.5em;font-size:.9rem}
+@media(max-width:62rem){.gridPen{grid-template-columns:1fr}}
 </style>
-<script defer src="gallery.js"></script>
+<script defer src="gallery.js?v=pen1"></script>
 </head><body><main>
 <a href="../">← XGBoost Lab</a>
 <h1>Nhúng demo</h1>
-<p>Chọn một phần để xem thử và sao chép liên kết hoặc mã HTML.</p>
-<label class="controls">Phần trình chiếu <select id="demo">
+<div class="gridPen">
+<section aria-label="Xem thử">
+<div class="chooser"><label for="demo">Phần trình chiếu</label>
+<select id="demo">
 <option value="00.html" data-frame="00.html?embed=1">00 · Bài toán và dữ liệu</option>
 <option value="01.html" data-frame="01.html?embed=1">01 · Boosting</option>
 <option value="embed/cay-1.html" data-frame="embed/cay-1.html">Cây 1 · Khoảng cách</option>
@@ -38,15 +58,37 @@ label{font-weight:700}
 <option value="10.html" data-frame="10.html?embed=1">10 · Giá trị bị thiếu</option>
 <option value="11.html" data-frame="11.html?embed=1">11 · Đọc dữ liệu theo khối</option>
 <option value="12.html" data-frame="12.html?embed=1">12 · Đánh giá kết quả</option>
-</select></label>
-<label for="url">Liên kết chia sẻ</label>
-<div class="row"><input id="url" readonly><button data-copy="url" class="primary">Sao chép link</button></div>
-<p class="note">Canva dùng Iframely để nhận diện liên kết. Bạn chỉ có thể nhúng trực tiếp khi nền tảng hỗ trợ nguồn này. Khung dưới đây dùng iframe của trình duyệt.</p>
+</select></div>
 <iframe id="example" title="Thử demo tương tác"></iframe>
-<h2>Nhúng vào trang web</h2>
-<p>Dán đoạn mã sau vào trang hỗ trợ iframe. Khung có tỉ lệ 16:9 và cần JavaScript để tương tác.</p>
-<label for="code">Mã HTML</label>
-<div class="row"><textarea id="code" rows="4" readonly></textarea><button data-copy="code">Sao chép mã</button></div>
+</section>
+<aside aria-labelledby="canva">
+<h2 id="canva"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2 22 9v6l-10 7-10-7V9zM2 9l10 7 10-7M2 15l10-7 10 7M12 2v6m0 8v6"/></svg>Canva qua CodePen</h2>
+<ol>
+<li>Chọn phần muốn trình chiếu và mở trong CodePen.</li>
+<li>Đăng nhập rồi bấm <b>Save</b> để lưu Pen công khai.</li>
+<li>Sao chép địa chỉ Pen có dạng <code>codepen.io/…/pen/…</code>.</li>
+<li>Trong Canva, vào <b>Ứng dụng → Nhúng</b> và dán địa chỉ Pen.</li>
+</ol>
+<form id="pen" method="post" action="https://codepen.io/pen/define" target="_blank" rel="noopener" aria-label="Tạo Pen cho phần đã chọn">
+<input type="hidden" name="data" id="penData">
+<button type="submit" class="primary">Mở trong CodePen <span aria-hidden="true">↗</span></button>
+</form>
+<p class="note">Mỗi Pen mở một demo từ GitHub Pages. Khi trình chiếu, bấm <b>Run Pen</b> nếu có nút này.</p>
+<details><summary>Nếu CodePen mở trang trống</summary>
+<p>Sao chép mã bên dưới, mở <a href="https://codepen.io/pen/" target="_blank" rel="noopener">Pen mới</a> rồi dán vào ô HTML.</p>
+<button type="button" data-copy="penHTML">Sao chép HTML cho CodePen</button>
+<label for="penHTML">HTML</label>
+<textarea id="penHTML" rows="5" readonly spellcheck="false" style="width:100%"></textarea>
+</details>
+</aside>
+</div>
+<details class="links">
+<summary>Liên kết trực tiếp và mã nhúng cho trang web</summary>
+<label for="url">Liên kết chia sẻ</label>
+<div class="row"><input id="url" readonly><button data-copy="url">Sao chép link</button></div>
+<label for="code">Mã iframe 16:9</label>
+<div class="row"><textarea id="code" rows="3" readonly></textarea><button data-copy="code">Sao chép mã</button></div>
+<p lang="en" class="note">Choose a section and copy its iframe code to embed it on a website. Each share URL includes a static Iframely discovery link. Interaction requires JavaScript.</p>
+</details>
 <p id="status" role="status"></p>
-<p lang="en" class="note">For publishers, choose a section above and copy its iframe code. Each public share URL advertises a static Iframely discovery link in the HTML head. The demo runs in the browser without sign-in. JavaScript is required for interaction, not discovery.</p>
 </main></body></html>
