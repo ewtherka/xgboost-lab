@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phân vị có trọng số · XGBoost Lab</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/figtree/font.css">
+<link rel="stylesheet" href="sketch.css">
+<script defer src="site.js?v=q1"></script>
+<script defer src="sketch.js"></script>
+</head>
+<body data-lab="9">
+<main class="quantile" id="body">
+  <header>
+    <a href="index.html" class="ts-title brand"><img src="assets/logo.svg" width="30" height="30" alt="">XGBoost Lab</a>
+    <nav aria-label="Các bước của bản tóm tắt phân vị">
+      <button data-stage="0">Bản tóm tắt Q(D)</button>
+      <button data-stage="3">Gộp · Merge</button>
+      <button data-stage="6">Tỉa · Prune</button>
+    </nav>
+    <button id="reset" title="Về đầu phần này">↺  Làm lại</button>
+  </header>
+  <div class="scope"><h1 id="heading"></h1><div id="options"></div></div>
+  <section id="scene" aria-labelledby="heading"></section>
+  <footer>
+    <div id="detail" role="status"></div>
+    <button id="back" aria-label="Lùi một nhịp" title="Lùi một nhịp (←)">←</button>
+    <button class="ts-button" id="next"></button>
+  </footer>
+  <aside>Giá thuê tính theo triệu đồng/tháng. Trọng số hᵢ = pᵢ(1 − pᵢ) trước cây thứ hai. Phòng B thiếu giá nên không góp vào W.</aside>
+</main>
+</body></html>
