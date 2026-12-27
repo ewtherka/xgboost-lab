@@ -114,7 +114,7 @@ function show(k){
  }
  for(const [id,v] of Object.entries({pval:parentQ,lval:left.q,rval:right.q,gain}))$(id).textContent=(id==='lval'||id==='rval')&&v<0?'('+fmt(v)+')':fmt(v);
  $('eq').textContent=[left.q,right.q,gain].every(v=>Math.abs(v-Number(v.toFixed(6)))<1e-10)?'=':'≈';
- $('gain').style.color=gain>0?'#87f1d7':gain<0?'#ff9f96':'#d6e1ee';
+ $('gain').style.color=gain>0?'#b9dcff':gain<0?'#ff9f96':'#d6e1ee';
  index=k;
  }
  bars.forEach((b,i)=>b.setAttribute('aria-pressed',k===i));

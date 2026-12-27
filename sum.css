@@ -20,7 +20,7 @@
 .sumCalc span{display:grid;justify-items:center;gap:.22em}
 .sumCalc small,.sumCalc b{color:#d4e2ff;font-size:clamp(.75rem,.8em,1.2rem);font-weight:400}
 .sumCalc .total small{color:inherit}
-.sumCalc .total{color:#86f6da}
+.sumCalc .total{color:#b9dcff}
 .sumCalc .prob{border-left:1px solid #526886;padding-left:.5em}
 @container(max-width:25rem){
  .sumCalc{grid-template-columns:auto 1fr auto;align-items:center;font-size:min(4.8cqi,1.1rem);gap:.4em .3em}

@@ -1,7 +1,7 @@
 #body.flow {
   --ink: #11294f;
-  --mint: #d9f6ef;
-  --sea: #006455;
+  --result-bg: #dfebff;
+  --result-ink: #143b86;
   font-size: clamp(14px, 1.63cqi, 19px);
   color: var(--ink);
   line-height: 1.35;
@@ -96,8 +96,8 @@
   color: #425a83;
 }
 #steps .done span {
-  background: var(--mint);
-  color: var(--sea);
+  background: var(--result-bg);
+  color: var(--result-ink);
 }
 #steps button[aria-pressed="true"] {
   background: #163eaa;
@@ -156,10 +156,10 @@
   width: 3.25em;
   padding: 0.2em 0.3em;
 }
-.numbers .dataRow.green > *,
+.numbers .dataRow.merged > *,
 .numbers .dataRow.blue > * {
-  background: var(--mint);
-  color: var(--sea);
+  background: var(--result-bg);
+  color: var(--result-ink);
   font-weight: 700;
   border-radius: 0.32em;
   border: 0;
@@ -168,7 +168,7 @@
   color: #173fa5;
   background: #e7efff;
 }
-.numbers .dataRow.green,
+.numbers .dataRow.merged,
 .numbers .dataRow.blue {
   margin-top: 0.25em;
 }
@@ -209,7 +209,7 @@
 }
 #bottom b {
   font-size: 1.15em;
-  color: #8bf4d9;
+  color: #b9dcff;
 }
 #bottom span {
   font-size: 0.94em;
@@ -343,7 +343,7 @@
   transform-origin: left;
 }
 [aria-pressed="true"] .bar i {
-  background: #006b60;
+  background: #173765;
 }
 @media (prefers-reduced-motion: no-preference) {
   .flow button {

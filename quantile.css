@@ -1,7 +1,7 @@
 /* Cùng thang chữ cho điều khiển, biểu đồ và kết quả. */
 #body.quantile {
-  --teal: #00685f;
-  --light: #d6f7ef;
+  --emphasis: #153e97;
+  --light: #e6efff;
   --ink: #12294d;
   --gap: 0.8em;
   --space: 1em;
@@ -110,7 +110,7 @@
   margin-top: var(--gap);
 }
 #qanswer strong {
-  color: #8bf4d9;
+  color: #b9dcff;
   font-size: 1.14em;
   white-space: nowrap;
 }
@@ -185,7 +185,7 @@
   top: 0;
   bottom: 0.6em;
   right: 0;
-  border-left: 2px dashed #62928e;
+  border-left: 2px dashed #6284b9;
 }
 .qcut b {
   position: absolute;
@@ -193,16 +193,16 @@
   left: 0;
   transform: translateX(-50%);
   white-space: nowrap;
-  color: var(--teal);
+  color: var(--emphasis);
   font-size: 0.96em;
 }
 .qcut.on {
-  border-color: var(--teal);
+  border-color: var(--emphasis);
   border-width: 3px;
 }
 .qcut.on b {
   color: white;
-  background: var(--teal);
+  background: var(--emphasis);
   padding: 0 0.45em;
   border-radius: 0.28em;
 }
@@ -400,10 +400,10 @@
 }
 .qsum > div {
   background: var(--light);
-  color: var(--teal);
+  color: var(--emphasis);
 }
 .qsum > div.chosen {
-  background: var(--teal);
+  background: var(--emphasis);
   color: white;
 }
 .qmatrix:not(.joined) .qsum > div {
@@ -460,10 +460,10 @@
   top: -0.32em;
   left: -0.36em;
   border: 0.32em solid transparent;
-  border-top-color: var(--teal);
+  border-top-color: var(--emphasis);
 }
 .qtarget {
-  color: var(--teal);
+  color: var(--emphasis);
   transform: translateX(-50%);
   width: 2px;
   background: linear-gradient(currentColor 0 16%, transparent 16% 87%, currentColor 87%);
@@ -487,8 +487,8 @@
   border: 2px solid transparent;
 }
 .qkept button[aria-pressed="true"] {
-  border-color: #00685f;
-  color: var(--teal);
+  border-color: #153e97;
+  color: var(--emphasis);
   background: var(--light);
 }
 .qkept small {

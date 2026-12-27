@@ -85,7 +85,7 @@ footer{background:var(--ink);color:white;border-radius:14px;padding:5px 16px;jus
 .metric{flex:1;text-align:center;display:grid;justify-items:center;gap:4px}
 .metric span{font-size:16px;color:#d7e1ed}
 .metric b{font:650 28px/1.22 Figtree,"Noto Sans",sans-serif;font-variant-numeric:tabular-nums}
-.metric.result b{color:#84f0d6}
+.metric.result b{color:#b9dcff}
 .op{font-size:26px;color:#c8daef}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 @media(prefers-reduced-motion:no-preference){

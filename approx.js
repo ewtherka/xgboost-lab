@@ -157,7 +157,7 @@
         row(
           "hᵢ",
           rows.map((m) => f(m.h)),
-          "green",
+          "merged",
         ) +
         `</div>` +
         line(
@@ -208,7 +208,7 @@
         row(
           "Gộp · ω",
           q.map((m) => (visible ? f(m.weight) : "·")),
-          "green",
+          "merged",
         ) +
         row(
           "Giữ lại",
@@ -385,7 +385,7 @@
         timing,
       );
       if (s.step === 1 && s.phase) {
-        const cells = $("stage").querySelectorAll(s.phase === 1 ? ".green span" : ".blue span");
+        const cells = $("stage").querySelectorAll(s.phase === 1 ? ".merged span" : ".blue span");
         cells.forEach((cell, i) =>
           cell.animate(
             [

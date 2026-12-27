@@ -469,7 +469,7 @@ function changeStage(stage) {
   render();
   document.querySelector('.lesson [aria-pressed="true"]').focus({preventScroll:true});
 }
-const correctColor = "#087637", wrongColor = "#c21f30";
+const correctColor = "#184cb4", wrongColor = "#c21f30";
 const rightAt = (k,i) => Number(rounds[k].p[i]>=0.5)===homes[i].y;
 const gradeColor = (k,i) => rightAt(k,i) ? correctColor : wrongColor;
 

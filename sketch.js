@@ -31,8 +31,8 @@
   }
 
   const query = new URLSearchParams(location.search);
-  const chapters=[0,3,7];
-  const initial=query.get("view")==="prune"?7:query.get("view")==="merge"?3:0;
+  const chapters=[0,4,9];
+  const initial=query.get("view")==="prune"?chapters[2]:query.get("view")==="merge"?chapters[1]:0;
   let step=initial, key=1, budget=3, current=null;
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   const scene=$("scene"), options=$("options");
@@ -149,16 +149,20 @@
   function weights(){
     return html([0,2,1],side=>{
       const center=side===2;
-      const filled=!center||step===5;
-      return `<section class="lane ${center?"total":step===5?"local source":"local"}" data-side="${side}">
+      const filled=!center||step===6;
+      const rows=center?merged:local[side];
+      const shown=step===4?rows.filter(r=>r.weight):rows;
+      const blank='<div class="blank"></div>';
+      return `<section class="lane ${center?"total":step===6?"local source":"local"}" data-side="${side}">
         <h2>${center?summary:machine(side)}</h2>
         <div class="weight titles"><span>${math`x`}</span><span>Phòng</span><span>${center?math`\omega`:math`\omega_{${side+1}}`}</span></div>
-        ${html(center?merged:local[side],r=>filled&&r.weight?weightRow(r,side):'<div class="blank"></div>')}
+        ${html(shown,r=>filled&&r.weight?weightRow(r,side):blank)}
+        ${blank.repeat(prices.length-shown.length)}
       </section>`;
     });
   }
   function animateWeights(){
-    if(step===4){
+    if(step===5){
       scene.querySelectorAll('.local').forEach(lane=>{
         lane.querySelectorAll('.weight[data-price]').forEach((el,i)=>{
           const from=i-prices.indexOf(+el.dataset.price);
@@ -199,11 +203,39 @@
       move(el,[{opacity:0,transform:'scale(.5,1.12)'},{opacity:1,transform:'scale(1.04,.95)'},{opacity:1,transform:'none'}],480,delay+475);
     });
   }
+  // An absent price has zero local mass but can have nonzero cumulative ranks.
+  function ranks(){
+    return html([0,2,1],side=>{
+      const center=side===2;
+      const suffix=center?'':'_'+(side+1);
+      return `<section class="lane ranks ${center?'total':'local'}" data-side="${side}">
+        <h2>${center?summary:machine(side)}</h2>
+        <div class="weight titles">${html(['x','r^-'+suffix,'\\omega'+suffix,'r^+'+suffix],s=>`<span>${math`${s}`}</span>`)}</div>
+        ${html(center?merged:local[side],(r,i)=>rowMarkup(r,
+          (r.weight?'':'extended ')+(key===i?'focus':'')))}
+      </section>`;
+    });
+  }
+  function animateRanks(){
+    scene.querySelectorAll('.ranks.local .extended').forEach(el=>
+      move(el,[{opacity:0},{opacity:1}],340));
+    // Pulse one pair of like columns at a time. Keep the weights in view.
+    [2,4].forEach((col,index)=>{
+      const delay=350+index*690;
+      scene.querySelectorAll(`.ranks.local .row > :nth-child(${col})`).forEach(cell=>{
+        move(cell,[{backgroundColor:'transparent'},{backgroundColor:'#b6d3ff'},{backgroundColor:'transparent'}],640,delay);
+      });
+      scene.querySelectorAll(`.ranks.total .row > :nth-child(${col})`).forEach((cell,i)=>{
+        move(cell,[{opacity:0,transform:shift(0,7)},{opacity:1,transform:'none'}],360,delay+160+i*38);
+      });
+    });
+  }
+
   function join(){
     const a=local[0][key],b=local[1][key],r=merged[key];
     return `<section class="sheet joined"><h2>${summary}<small>${math`W\approx ${number(W)}`}</small></h2>
       ${labels}${html(merged,(row,i)=>rowMarkup(row,(i===key?'focus ':'')+
-         (local[0][i].weight?(local[1][i].weight?'shared':''):'onlyB')))}</section>
+         (local[0][i].weight&&local[1][i].weight?'shared':'')))}</section>
       <div class="sums"><h2>${math`x=${price(r.x)}`}</h2>
       ${html(['low','weight','high'],(name,i)=>`<p>${math`${symbols[i]}(x)\approx ${number(a[name])}+${number(b[name])}\approx ${number(r[name])}`}</p>`)}</div>`;
   }
@@ -212,13 +244,13 @@
   function prune(){
     const targets=queries(budget);
     const kept=[...new Set(targets.map(t=>t.row))];
-    const cut=step>=8, active=step===9, done=step===10;
+    const cut=step>=10, active=step===11, done=step===12;
     const selected=current===null?null:targets[current];
-    const mark=r=>step>=9&&kept.includes(r);
+    const mark=r=>step>=11&&kept.includes(r);
     const values=kept.map(r=>price(r.x)).join(';\\,');
     const result=math`S'=\{${values}\}`;
     let message=math`W=\sum_i h_i,\qquad \omega(x)=\sum_{x_i=x} h_i`;
-    if(step===8)message=math`d_j=\frac{jW}{${budget}},\qquad j=0,\ldots,${budget}`;
+    if(step===10)message=math`d_j=\frac{jW}{${budget}},\qquad j=0,\ldots,${budget}`;
     if(active){
       const check=selected?math`${number(selected.row.low)}\le ${number(selected.d)} ${current===budget?'\\le':'<'} ${number(selected.row.high)}\;\Rightarrow\; x=${price(selected.row.x)}`:result;
       message=`<div class="targets">${html(targets,({row},i)=>`<button class="target" data-target="${i}" aria-pressed="${current===i}">${math`d_{${i}}`}<b>${math`x=${price(row.x)}`}</b></button>`)}</div>
@@ -239,12 +271,12 @@
       </div>
       <div class="message">${message}</div>
       </section>
-      <section class="sheet"><h2>${done?shortened:summary}<small>${step>=9?'Giữ '+kept.length+' / '+merged.length:''}</small></h2>
+      <section class="sheet"><h2>${done?shortened:summary}<small>${step>=11?'Giữ '+kept.length+' / '+merged.length:''}</small></h2>
       ${labels}${html(done?kept:merged,r=>rowMarkup(r,done?'kept':mark(r)?'hit'+(selected?.row===r?' focus':''):''))}</section>`;
   }
 
   function animatePrune(){
-    if(step===8){
+    if(step===10){
       const original=document.createElement('div');
       original.className="piece uncut";
       original.innerHTML=math`W`;
@@ -258,7 +290,7 @@
         move(el,[{transform:'none'},{transform:shift(dx,5)+' scaleX(.90)'},{transform:'none'}],650,220);
       });
     }
-    if(step===9){
+    if(step===11){
       scene.querySelectorAll('.target').forEach((el,i)=>{
         const delay=i*155;
         move(el,[{opacity:0,transform:shift(0,10)},{opacity:1,transform:'none'}],340,delay);
@@ -270,7 +302,7 @@
         }
       });
     }
-    if(step===10){
+    if(step===12){
       const sheet=scene.querySelector('.sheet');
       const rows=[...sheet.querySelectorAll('.kept')];
       const y0=rows[0].offsetTop;
@@ -295,17 +327,19 @@
     const x=price(prices[key]);
     const titles=[
       'Trọng số từng phòng','Phân nhóm theo giá','Trọng số tích lũy',
-      'Bản tóm tắt của hai máy','Căn hàng theo giá thuê','Gộp trọng số','Bản tóm tắt chung',
+      'Bản tóm tắt của hai máy','Trọng số theo từng máy','Căn hàng theo giá thuê','Gộp trọng số','Gộp trọng số tích lũy','Bản tóm tắt chung',
       'Tổng trọng số','Chia đều trọng số','Các mốc cần giữ','Sau khi tỉa'
     ];
-    const actions=['Xếp khối','Thả khối','Xem hai bảng','Căn theo giá','Gộp trọng số','Xem bảng chung','Sang bước tỉa','Chia thành '+budget+' đoạn','Đánh dấu các mốc','Tỉa bảng','Làm lại từ đầu'];
+    const actions=['Xếp khối','Thả khối','Xem hai bảng','Sang bước gộp','Căn theo giá','Gộp trọng số','Cộng r⁻ và r⁺','Xem bảng chung','Sang bước tỉa','Chia thành '+budget+' đoạn','Đánh dấu các mốc','Tỉa bảng','Làm lại từ đầu'];
     const details=[
       math`h_i=p_i(1-p_i)`+' · Trước cây thứ hai',
       math`x_i>${x}`+' · Không tính vào ba cân',
       math`r^+(${x})=r^-(${x})+\omega(${x})`,
       math`\mathcal D=\mathcal D_1\cup \mathcal D_2`,
+      math`W_1+W_2\approx ${number(sum(groups[0]))}+${number(sum(groups[1]))}\approx ${number(W)}`,
       math`\omega(x)=\omega_1(x)+\omega_2(x)`,
       math`\omega(3{,}5)=h_A+h_G\approx ${number(merged[prices.indexOf(3.5)].weight)}`,
+      math`r^{\pm}(x)=r_1^{\pm}(x)+r_2^{\pm}(x)`+' · Nét đứt '+math`\omega_i(x)=0`,
       math`Q(\mathcal D)=\operatorname{Merge}(Q(\mathcal D_1),Q(\mathcal D_2))`,
       math`W=W_1+W_2\approx ${number(sum(groups[0]))}+${number(sum(groups[1]))}`,
       math`d_0=0,\qquad d_{${budget}}=W`,
@@ -317,16 +351,17 @@
       else btn.removeAttribute("aria-current");
     });
     $("heading").textContent=titles[step];
-    $("next").textContent=actions[step]+(step===10?'  ↺':'  →');
+    $("next").textContent=actions[step]+(step===12?'  ↺':'  →');
     $("back").disabled=step===0;
     $("detail").innerHTML=details[step];
-    options.innerHTML=chapter===7?'Số đoạn '+math`b`+html([2,3,4,5],b=>chip("budget",b,b,b===budget)):
-      (step>=3&&step<6?'Giá thuê · triệu đồng/tháng':'Giá thuê '+math`x`+html(prices,(p,i)=>chip("key",i,rent(p),key===i)));
-    scene.innerHTML=step<=2?html(groups,(_,m)=>station(m)):step===3?tables():step<=5?weights():step===6?join():prune();
+    options.innerHTML=chapter===chapters[2]?'Số đoạn '+math`b`+html([2,3,4,5],b=>chip("budget",b,b,b===budget)):
+      (step>=3&&step<7?'Giá thuê · triệu đồng/tháng':'Giá thuê '+math`x`+html(prices,(p,i)=>chip("key",i,rent(p),key===i)));
+    scene.innerHTML=step<=2?html(groups,(_,m)=>station(m)):step===3?tables():step<=6?weights():step===7?ranks():step===8?join():prune();
     if(!animate||motion.matches||!scene.animate)return;
     if(step===1||step===2)animateBlocks();
-    else if(step===4||step===5)animateWeights();
-    else if(step>=8)animatePrune();
+    else if(step===5||step===6)animateWeights();
+    else if(step===7)animateRanks();
+    else if(step>=10)animatePrune();
     else move(scene,[{opacity:0,transform:shift(0,9)},{opacity:1,transform:'none'}],350);
   }
   function go(to,animate=true){
@@ -335,7 +370,7 @@
     current=null;
     render(animate && (old+1===step || chapters.includes(step)));
   }
-  $("next").onclick=()=>go((step+1)%11);
+  $("next").onclick=()=>go((step+1)%13);
   $("back").onclick=()=>go(Math.max(0,step-1),false);
   $("reset").onclick=()=>go(chapters.findLast(s=>s<=step));
   document.querySelector("nav").onclick=e=>{
@@ -352,7 +387,7 @@
     }else{
       budget=value;
       current=null;
-      if(step===10)step=9;
+      if(step===12)step=11;
     }
     render(false);
     options.querySelector(`[data-${prop}="${value}"]`).focus({preventScroll:true});
