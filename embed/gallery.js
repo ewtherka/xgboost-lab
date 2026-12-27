@@ -49,3 +49,30 @@ for(const btn of document.querySelectorAll("[data-copy]")) {
     }
   };
 }
+
+// Tạo URL ngay trên máy. Không tải Pen hay gửi liên kết người dùng nhập.
+function sizePen() {
+  const raw=get("savedPen").value.trim();
+  const height=get("penHeight");
+  const validHeight=height.validity.valid;
+  const validPen=/^https:\/\/codepen\.io\/[\w-]+\/pen\/[\w-]+\/?([?#].*)?$/i.test(raw);
+  let link="";
+  if (validHeight && validPen) {
+    const url=new URL(raw);
+    url.searchParams.set("_height",height.valueAsNumber);
+    url.searchParams.set("_theme","light");
+    link=url.href;
+  }
+  get("canvaURL").value=link;
+  document.querySelector('[data-copy="canvaURL"]').disabled=!link;
+  get("status").textContent="";
+  get("sizeHelp").textContent=!validHeight ? "Nhập chiều cao từ 200 đến 1200 px." :
+    raw && !validPen ? "Cần link Pen công khai dạng https://codepen.io/tên/pen/mã." : "";
+  get("savedPen").setAttribute("aria-invalid",String(!!raw && !validPen));
+  // Ước tính 82 px dành cho hai thanh công cụ của CodePen.
+  get("example").style.aspectRatio=get("sizing").open && validHeight ?
+    `800 / ${height.valueAsNumber-82}` : "";
+}
+get("sizing").addEventListener("toggle",sizePen);
+get("savedPen").addEventListener("input",sizePen);
+get("penHeight").addEventListener("input",sizePen);

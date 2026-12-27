@@ -2,7 +2,7 @@
 <html lang="vi"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nhúng demo · XGBoost Lab</title>
-<link rel="icon" href="../assets/logo.svg"><link rel="stylesheet" href="../site.css?v=frame1">
+<link rel="icon" href="../assets/logo.svg"><link rel="stylesheet" href="../site.css?v=wide1">
 <style>
 body{background:#f6f8fc}
 main{width:min(94%,88rem);margin:1.5rem auto 3rem}
@@ -31,8 +31,16 @@ aside details{margin-top:1.1rem;font-size:.9rem}
 aside code{overflow-wrap:anywhere}
 #status{color:#1847af;min-height:1.5em;font-size:.9rem}
 @media(max-width:62rem){.gridPen{grid-template-columns:1fr}}
+#sizing{margin-block-start:1rem;padding:1rem;border:1px solid var(--line);background:white;border-radius:.85rem}
+#sizing .sizes{display:grid;grid-template-columns:minmax(0,1fr) 8rem;gap:.9rem;margin:.8rem 0}
+#sizing label{display:grid;gap:.3rem;align-content:start;font-size:.9rem}
+#sizing [aria-invalid=true]{border-color:#ae3215}
+#sizing button{font-size:.85rem}
+#sizing .row{margin-bottom:.4rem}
+#sizeHelp{color:#973313}
+#sizing [role=status]{margin:0;min-height:0}
 </style>
-<script defer src="gallery.js?v=pen1"></script>
+<script defer src="gallery.js?v=pen2"></script>
 </head><body><main>
 <a href="../">← XGBoost Lab</a>
 <h1>Nhúng demo</h1>
@@ -60,6 +68,17 @@ aside code{overflow-wrap:anywhere}
 <option value="12.html" data-frame="12.html?embed=1">12 · Đánh giá kết quả</option>
 </select></div>
 <iframe id="example" title="Thử demo tương tác"></iframe>
+<details id="sizing">
+<summary>Chỉnh chiều cao khung CodePen trong Canva</summary>
+<p class="note">Dán link Pen đã lưu và chọn chiều cao. Với khung rộng khoảng 800 px, thử 530 px để chừa chỗ cho hai thanh công cụ. Bản xem thử phía trên chỉ mô phỏng vùng Result.</p>
+<div class="sizes">
+<label>Liên kết Pen<input type="url" id="savedPen" autocomplete="off" placeholder="https://codepen.io/tên/pen/mã" spellcheck="false" aria-describedby="sizeHelp"></label>
+<label>Cao (px)<input id="penHeight" type="number" min="200" max="1200" value="530" required></label>
+</div>
+<p id="sizeHelp" class="note" role="alert"></p>
+<div class="row"><input id="canvaURL" readonly aria-label="Link CodePen đã chỉnh" placeholder="Link để dán vào Canva"><button type="button" class="primary" data-copy="canvaURL" disabled>Sao chép link</button></div>
+<p class="note">Dán link mới vào Ứng dụng → Nhúng. Canva có thể bỏ qua yêu cầu về chiều cao và màu giao diện. Thanh công cụ do CodePen quản lý.</p>
+</details>
 </section>
 <aside aria-labelledby="canva">
 <h2 id="canva"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2 22 9v6l-10 7-10-7V9zM2 9l10 7 10-7M2 15l10-7 10 7M12 2v6m0 8v6"/></svg>Canva qua CodePen</h2>

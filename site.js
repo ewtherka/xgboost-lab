@@ -3,12 +3,14 @@ const isHome = !document.body.hasAttribute("data-lab");
 const idx = Number(document.body.dataset.lab);
 const $ = id => document.getElementById(id);
 const part=document.body.dataset.part;
-if (part || (!isHome && new URLSearchParams(location.search).get("embed")==="1")) {
+const embedded=!!part || (!isHome && new URLSearchParams(location.search).get("embed")==="1");
+const wideFrame=matchMedia("(min-aspect-ratio: 7/3)");
+if (embedded) {
   document.body.classList.add("embedded");
-  // Khung trình chiếu 16:9 giữ cùng bố cục khi thay đổi kích thước.
+  // Dùng chiều cao thật của nội dung khi thanh công cụ thu hẹp vùng Result.
   const main=$("main");
   function fitFrame() {
-    const height=Math.max(720,Math.min(980,main.offsetHeight+4));
+    const height=Math.max(wideFrame.matches ? 0 : 720,Math.min(980,main.offsetHeight+5));
     document.body.style.zoom=Math.min(window.innerWidth/1280,window.innerHeight/height);
   }
   fitFrame();
@@ -141,15 +143,34 @@ function showTerrain() {
   for (const btn of pinsList) btn.onclick=()=>choose(+btn.dataset.room);
   choose(new URLSearchParams(location.search).has("room") ? selected : homes.findIndex(h=>h.id==="G"));
 }
+// Khung ngang của CodePen dùng một cột cho mỗi phòng.
+function horizontalTable() {
+  const row=(label,value)=>`<tr><th scope="row">${label}</th>${homes.map(r=>`<td>${value(r)}</td>`).join("")}</tr>`;
+  return `<table class="horizontal" aria-label="Dữ liệu 9 phòng trọ">
+    <thead><tr><th scope="col">Phòng</th>${homes.map(({id},i)=>
+      `<th scope="col"><button data-pick="${i}" aria-label="Chọn phòng ${id}">${id}</button></th>`).join("")}</tr></thead>
+    <tbody>
+      ${row("X · Cách trường (km)",r=>r.x)}
+      ${row("Y · Giá thuê (triệu đồng/tháng)",r=>r.rent==null ? "Thiếu" : fmt(r.rent))}
+      ${row("Nhãn sau 7 ngày",r=>r.y)}
+    </tbody>
+  </table><p class="key"><b>1</b> Đã có người thuê <b>0</b> Còn trống</p>`;
+}
 if (isHome) showTerrain();
 else if (idx===0) {
-  $("records").innerHTML=dataTable();
+  function renderTable() {
+    $("records").innerHTML=embedded && wideFrame.matches ? horizontalTable() : dataTable();
+    trackRoom(selected);
+  }
   function trackRoom(i) {
     selected=i;
     for (const btn of $("records").querySelectorAll("[data-pick]")) {
       const active=+btn.dataset.pick===i;
       btn.setAttribute("aria-pressed",active);
-      btn.closest("tr").classList.toggle("active",active);
+      if(!btn.closest(".horizontal")) btn.closest("tr").classList.toggle("active",active);
+    }
+    for(const row of $("records").querySelectorAll(".horizontal tr")) {
+      for(const cell of row.cells) cell.classList.toggle("active",cell.cellIndex===i+1);
     }
     $("begin").querySelector("span").textContent="Dự đoán phòng "+homes[i].id;
     linkRoom();
@@ -158,5 +179,6 @@ else if (idx===0) {
     const btn=e.target.closest("[data-pick]");
     if (btn) trackRoom(+btn.dataset.pick);
   };
-  trackRoom(selected);
+  renderTable();
+  if(embedded) wideFrame.addEventListener("change",renderTable);
 }

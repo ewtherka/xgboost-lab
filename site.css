@@ -509,3 +509,54 @@ body.embedded{background:white;inline-size:1280px;margin-inline:auto}
 .embedded[data-part] .labPlot section h2{margin-bottom:.4rem}
 .embedded[data-part] .cutControl{margin:.5rem 0 0}
 .embedded[data-part] .labPlot .caption{font-size:.85rem}
+
+/* Vùng Result của CodePen thường rộng hơn 3 lần chiều cao. */
+@media(min-aspect-ratio:7/3){
+  .embedded .workspace main,.embedded>main{padding:8px 14px}
+  .embedded .dataset :is(.intro,.fields,.goal,#listings>h2,#listings>.note){display:none}
+  .embedded .dataLayout{display:block;margin-top:.65rem}
+  .embedded #body.dataset h1{font-size:1.85rem}
+  .embedded #listings{border:0;padding:0}
+  .embedded #listings .horizontal{font-size:1.34rem;line-height:1.3;table-layout:fixed}
+  .embedded #listings .horizontal :is(th,td){padding:.64rem .2rem}
+  .horizontal th:first-child{width:30%;text-align:start;text-indent:1rem}
+  .horizontal tbody th{background:white}
+  .horizontal button{padding:.35rem;font-size:1.28rem;min-inline-size:3rem}
+  .horizontal button[aria-pressed=true]{background:var(--blue);color:white}
+  .horizontal td.active{background:var(--pale);font-weight:700;color:#143eac}
+  #records .key{display:flex;align-items:center;justify-content:center;gap:.6rem;font-size:1.22rem;margin-top:.8rem}
+  #records .key b{background:var(--pale);border-radius:.5rem;padding:.1rem .6rem;margin-inline-start:1rem}
+  .embedded:not([data-lab="0"]) #body{display:grid;grid-template-columns:30% minmax(0,1fr);align-content:center;column-gap:1rem}
+  .embedded #body>*{grid-column:1;min-inline-size:0}
+  .embedded #body>.figure{grid-column:2;grid-row:1/9;align-self:center;border:0;box-shadow:none;padding:0;margin:0}
+  .embedded .controls{gap:.55rem;padding:.5rem}
+  .embedded #body .intro{display:none}
+  .embedded #body .result{padding:.6rem;font-size:.95rem;line-height:1.45}
+  .embedded #body .roomStrip{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+  .embedded .roomStrip :is(span,strong){grid-column:1/-1;display:block;margin:0}
+  .embedded .roomStrip button{font-size:1rem}
+  .embedded .lesson{display:grid;grid-template-columns:1fr 1fr}
+  .embedded .lesson button{padding:.4rem}
+  .embedded .cutControl{gap:.4rem}
+  .embedded .cutControl label{order:1;flex:1 1 100%}
+  .embedded .cutControl input{width:8rem}
+  .embedded #body .labPlot{grid-template-columns:minmax(0,1fr) 39%;gap:.5rem}
+  .embedded #body .labPlot aside{padding:.65rem;font-size:1rem}
+  .embedded #body .labPlot section h2{margin:0 0 .35rem}
+  .embedded #body .labPlot .tree svg{max-height:120px;margin-block:.3rem}
+  .embedded #body .labPlot svg.graph:not(.planes){max-height:337px}
+  .embedded #body .labPlot svg.planes{max-height:320px}
+  .embedded #body .labPlot section .caption{display:none}
+  .embedded #body .labPlot .axisKey{font-size:.86rem}
+  .embedded #body .prediction dl{margin:.4rem 0}
+  .embedded #body .prediction table{margin:.45rem 0}
+  .embedded #body .prediction .verdict{margin-top:.35rem}
+  .embedded #body .prediction .probability{padding:.25rem}
+  .embedded #body .orbitTools{gap:.3rem;margin-block:.2rem}
+  .embedded #body:has(.bridge){display:block}
+  .embedded #body:has(.bridge)>.result,.embedded #body:has(.bridge) .leafCards .note{display:none}
+  .embedded #body:has(.bridge) .controls{margin:0}
+  .embedded #body .bridge{grid-template-columns:49% 51%}
+  .embedded #body .bridge svg.surface{max-height:300px}
+  .embedded #body .bridge .leafCards{font-size:1.08rem}
+}
