@@ -53,14 +53,12 @@ function sumRegions({trees:[a,b],score}) {
     ({x0:dx[i],x1,y0:dy[j],y1,z:score(i,j)})));
 }
 
-function sumTint(z) {
-  if(z<0) return z < -1 ? "#f49e69" : "#ffc897";
-  return z>2 ? "#739af8" : z>1 ? "#94b6ff" : "#bfd8ff";
-}
-
-// Giữ đường chiếu nhìn được qua mặt 3D và dùng cùng độ trong cho chú giải.
-function surfaceTint(z) {
-  return sumTint(z)+"61";
+// Tách hai miền dương gần nhau (0,462 và 0,675). Giữ đường chiếu nhìn được qua mặt 3D.
+function sumTint(z,flat) {
+  if(z<0) return (z < -1 ? "#f49e69" : "#ffc897")+(flat ? "" : "61");
+  if(z<.6) return flat ? "#c7e6ff" : "#a0d4ff55";
+  if(z<2) return flat ? "#83b6ff" : "#4794ff80";
+  return flat ? "#497ce5" : "#123fca99";
 }
 
 function sumPoint(i,u,v,z,spatial=false) {
@@ -99,7 +97,7 @@ function sumSurface(model,regions) {
       if(reference) return `<polygon points="${pts}" fill="#65789b" fill-opacity=".07" pointer-events="none"/>`+
         corners.map((p,i)=>segment(p,corners[(i+1)%4],"#a8b4c7",1.6,"6 4")).join("")
         +`<g pointer-events="none">${guides}</g>`;
-      let face=`<polygon data-z="${z}" points="${pts}" fill="${surfaceTint(z)}" stroke="${z>0?positiveBlue:amber}" stroke-opacity=".5" stroke-width="1.6" pointer-events="none"/>`;
+      const face=`<polygon data-z="${z}" points="${pts}" fill="${sumTint(z,false)}" stroke="${z>0?positiveBlue:amber}" stroke-opacity=".5" stroke-width="1.6" pointer-events="none"/>`;
       const points=[];
       roomCoords.forEach(([x,y],i)=>{
         if(y==null || x<x0 || x>x1 || y<y0 || y>y1 || frame.at(i)!==z) return;
@@ -115,7 +113,7 @@ function sumSurface(model,regions) {
 
 function sumMap(model,regions) {
   const X=x=>62+59*(x-1), Y=y=>346-100*(y-3);
-  let g=regions.map(({x0,x1,y0,y1,z})=>`<rect data-z="${z}" x="${X(x0)}" y="${Y(y1)}" width="${X(x1)-X(x0)}" height="${Y(y0)-Y(y1)}" fill="${sumTint(z)}" stroke="white" stroke-width="3"/>`).join("");
+  let g=regions.map(({x0,x1,y0,y1,z})=>`<rect data-z="${z}" x="${X(x0)}" y="${Y(y1)}" width="${X(x1)-X(x0)}" height="${Y(y0)-Y(y1)}" fill="${sumTint(z,true)}" stroke="white" stroke-width="3"/>`).join("");
   const [a,b]=model.trees;
   if(a.enabled) g+=line(X(a.cut),32,X(a.cut),346,ink,1.5,"5 4")+text(X(a.cut),24,fmt(a.cut));
   if(b.enabled) g+=line(62,Y(b.cut),550,Y(b.cut),ink,1.5,"5 4")+text(560,Y(b.cut)+5,fmt(b.cut),ink,"start");
@@ -127,22 +125,42 @@ function sumMap(model,regions) {
   });
   return svg(600,400,"Điểm theo khoảng cách X và giá thuê Y",g,"sumPlot");
 }
+
+function sumRoomTable(model) {
+  const r=chosen();
+  const label=value=>value ? "Có · 1" : "Chưa · 0";
+  const predicted=sigmoid(model.at(selected))>=.5;
+  return `<table class="sumRoom" aria-label="Phòng ${r.id} · Thuê sau 7 ngày">
+    <thead><tr>
+      <th scope="col">Tên phòng</th>
+      <th scope="col">Khoảng cách<small>(km)</small></th>
+      <th scope="col">Giá thuê<small>(triệu đồng/tháng)</small></th>
+      <th scope="col">Nhãn thật<small>sau 7 ngày</small></th>
+      <th scope="col">Nhãn dự đoán<small>ngưỡng 50%</small></th>
+    </tr></thead>
+    <tbody aria-live="polite"><tr>
+      <th scope="row"><span>${r.id}</span></th>
+      <td>${r.x}</td><td>${r.rent==null ? "Chưa ghi" : fmt(r.rent)}</td>
+      <td>${label(r.y)}</td><td>${label(predicted)}</td>
+    </tr></tbody>
+  </table>`;
+}
+
 function sumGraph(model,mask) {
   const regions=sumRegions(model);
   const mode=(id,label,active)=>`<button data-mode="${id}" aria-pressed="${active}">${label}</button>`;
   const legend=regions.slice().sort((a,b)=>a.z-b.z).map(({z})=>
-    `<span><i style="background:${state.flat?sumTint(z):surfaceTint(z)}"></i>${signed(z)}</span>`).join("");
+    `<span><i style="background:${sumTint(z,state.flat)}"></i>${signed(z)}</span>`).join("");
   return `<div class="sumGraph">
     <section class="sumScene">${state.flat?sumMap(model,regions):sumSurface(model,regions)}</section>
     <aside>
       <div class="sumModes">${mode(1,"f₁ · km",mask===1)}${mode(2,"f₂ · Giá",mask===2)}${mode(3,"f₁ + f₂",mask===3)}
         ${mode("3d","3D",!state.flat)}${mode("2d","2D",!!state.flat)}</div>
       ${sumReadout(model)}
+      ${sumRoomTable(model)}
       <div class="sumKey"><strong>Điểm z</strong>${legend}</div>
-      <p><b style="color:${positiveBlue}">X</b> · Khoảng cách (km) &nbsp; <b style="color:${amber}">Y</b> · Giá (triệu/tháng)</p>
-      ${state.flat?"":"<p><b>Z</b> · Điểm &nbsp; · &nbsp; Mặt xám z = 0 ứng với xác suất 50%</p>"}
-      <p class="sumNote">${chosen().rent==null ? "B thiếu giá nên không có tọa độ Y. Cây 2 mặc định đi trái." :
-        state.flat ? "Chọn một phòng để xem điểm của từng cây." : "Kéo để xoay · Shift + kéo để xoay quanh hướng nhìn"}</p>
+      <p><b style="color:${positiveBlue}">X</b> · Khoảng cách (km) &nbsp; <b style="color:${amber}">Y</b> · Giá (triệu/tháng)${state.flat?"":" &nbsp; <b>Z</b> · Điểm"}</p>
+      ${chosen().rent==null ? '<p class="sumNote">B thiếu giá nên không có tọa độ Y. Cây 2 mặc định đi trái.</p>' : ""}
     </aside></div>`;
 }
 
