@@ -45,20 +45,24 @@ function sumTrees(model) {
   }).join("")}</div>${sumReadout(model)}`;
 }
 
+// Hai hình dùng chung khung hiển thị, kể cả phần ngoài khoảng dữ liệu quan sát.
+const sumXs=[0,1,2,3,4,5,6,7,8,9], sumYs=[0,1,2,3,4,5,6];
+const sumMaxX=sumXs.at(-1), sumMaxY=sumYs.at(-1);
+
 // Một hàm đang bật cho hai mặt. Khi cộng mới tách thành bốn miền.
 function sumRegions({trees:[a,b],score}) {
-  const dx=a.enabled ? [1,a.cut,9] : [1,9];
-  const dy=b.enabled ? [3,b.cut,6] : [3,6];
+  const dx=a.enabled ? [0,a.cut,sumMaxX] : [0,sumMaxX];
+  const dy=b.enabled ? [0,b.cut,sumMaxY] : [0,sumMaxY];
   return dx.slice(1).flatMap((x1,i)=>dy.slice(1).map((y1,j)=>
     ({x0:dx[i],x1,y0:dy[j],y1,z:score(i,j)})));
 }
 
 // Tách hai miền dương gần nhau (0,462 và 0,675). Giữ đường chiếu nhìn được qua mặt 3D.
-function sumTint(z,flat) {
-  if(z<0) return (z < -1 ? "#f49e69" : "#ffc897")+(flat ? "" : "61");
-  if(z<.6) return flat ? "#c7e6ff" : "#a0d4ff55";
-  if(z<2) return flat ? "#83b6ff" : "#4794ff80";
-  return flat ? "#497ce5" : "#123fca99";
+function sumTint(z) {
+  if(z<0) return z < -1 ? "#f49e6961" : "#ffc89761";
+  if(z<.6) return "#a0d4ff55";
+  if(z<2) return "#4794ff80";
+  return "#123fca99";
 }
 
 function sumPoint(i,u,v,z,spatial=false) {
@@ -77,11 +81,11 @@ function sumSurface(model,regions) {
     const rotate=camera(view,310,285);
     // Một đơn vị trên cả ba trục có cùng độ dài trước phép chiếu.
     const unit=43;
-    const project=(x,y,z)=>rotate(unit*(x-4.5),unit*(y-3),unit*(z-.5));
-    const axes=axes3D(project,[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6],[-2,-1,0,1,2,3],positiveBlue,amber,[-26,0,0],0);
+    const project=(x,y,z)=>rotate(unit*(x-sumMaxX/2),unit*(y-sumMaxY/2),unit*(z-.5));
+    const axes=axes3D(project,sumXs,sumYs,[-2,-1,0,1,2,3],positiveBlue,amber,[-26,0,0],0);
     const above=Math.sin(view.pitch)>=0;
     // Các mặt song song nên thứ tự vẽ theo z đảo chiều khi nhìn từ dưới.
-    const layers=faces.concat({x0:0,x1:9,y0:0,y1:6,z:0,reference:true})
+    const layers=faces.concat({x0:0,x1:sumMaxX,y0:0,y1:sumMaxY,z:0,reference:true})
       .sort((a,b)=>above ? a.z-b.z : b.z-a.z);
     const [x,y]=roomCoords[selected];
     let guides="";
@@ -97,7 +101,7 @@ function sumSurface(model,regions) {
       if(reference) return `<polygon points="${pts}" fill="#65789b" fill-opacity=".07" pointer-events="none"/>`+
         corners.map((p,i)=>segment(p,corners[(i+1)%4],"#a8b4c7",1.6,"6 4")).join("")
         +`<g pointer-events="none">${guides}</g>`;
-      const face=`<polygon data-z="${z}" points="${pts}" fill="${sumTint(z,false)}" stroke="${z>0?positiveBlue:amber}" stroke-opacity=".5" stroke-width="1.6" pointer-events="none"/>`;
+      const face=`<polygon data-z="${z}" points="${pts}" fill="${sumTint(z)}" stroke="${z>0?positiveBlue:amber}" stroke-opacity=".5" stroke-width="1.6" pointer-events="none"/>`;
       const points=[];
       roomCoords.forEach(([x,y],i)=>{
         if(y==null || x<x0 || x>x1 || y<y0 || y>y1 || frame.at(i)!==z) return;
@@ -112,18 +116,35 @@ function sumSurface(model,regions) {
 }
 
 function sumMap(model,regions) {
-  const X=x=>62+59*(x-1), Y=y=>346-100*(y-3);
-  let g=regions.map(({x0,x1,y0,y1,z})=>`<rect data-z="${z}" x="${X(x0)}" y="${Y(y1)}" width="${X(x1)-X(x0)}" height="${Y(y0)-Y(y1)}" fill="${sumTint(z,true)}" stroke="white" stroke-width="3"/>`).join("");
+  const unit=56;
+  const X=x=>46+unit*x, Y=y=>378-unit*y;
+  const left=X(0), right=X(sumMaxX), bottom=Y(0), top=Y(sumMaxY);
+  let g=regions.map(({x0,x1,y0,y1,z})=>`<rect data-z="${z}" x="${X(x0)}" y="${Y(y1)}" width="${X(x1)-X(x0)}" height="${Y(y0)-Y(y1)}" fill="${sumTint(z)}"/>`).join("");
+
   const [a,b]=model.trees;
-  if(a.enabled) g+=line(X(a.cut),32,X(a.cut),346,ink,1.5,"5 4")+text(X(a.cut),24,fmt(a.cut));
-  if(b.enabled) g+=line(62,Y(b.cut),550,Y(b.cut),ink,1.5,"5 4")+text(560,Y(b.cut)+5,fmt(b.cut),ink,"start");
-  for(const x of distanceTicks) g+=text(X(x),380,x,positiveBlue);
-  for(const y of priceTicks) g+=text(35,Y(y)+5,fmt(y),amber,"end");
-  g+=text(564,380,"X",positiveBlue)+text(28,20,"Y",amber);
+  if(a.enabled) g+=line(X(a.cut),top,X(a.cut),bottom,ink,1.5,"9 5")+text(X(a.cut),top-10,fmt(a.cut));
+  if(b.enabled) g+=line(left,Y(b.cut),right,Y(b.cut),ink,1.5,"9 5")+text(right+9,Y(b.cut)+5,fmt(b.cut),ink,"start");
+
+  g+=line(left,bottom,right+20,bottom,positiveBlue,2)+text(right+34,bottom+5,"X",positiveBlue)
+    +line(left,bottom,left,top-20,amber,2)+text(left,top-26,"Y",amber)
+    +text(left-15,bottom+21,"0");
+  for(const x of sumXs.slice(1)) {
+    g+=line(X(x),bottom,X(x),bottom+6,positiveBlue,1.5)+text(X(x),bottom+24,x,positiveBlue);
+  }
+  for(const y of sumYs.slice(1)) {
+    g+=line(left,Y(y),left-6,Y(y),amber,1.5)+text(left-13,Y(y)+5,y,amber,"end");
+  }
+
+  const [x,y]=roomCoords[selected];
+  if(y!=null) {
+    const guide=(u,v,color)=>line(X(x),Y(y),u,v,"#ffffffaa",4,"4 4")
+      +line(X(x),Y(y),u,v,color,2,"4 4");
+    g+=guide(X(x),bottom,positiveBlue)+guide(left,Y(y),amber);
+  }
   roomCoords.forEach(([x,y],i)=>{
     if(y!=null) g+=sumPoint(i,X(x),Y(y),model.at(i));
   });
-  return svg(600,400,"Điểm theo khoảng cách X và giá thuê Y",g,"sumPlot");
+  return svg(600,418,"Điểm theo khoảng cách X và giá thuê Y",g,"sumPlot");
 }
 
 function sumRoomTable(model) {
@@ -150,7 +171,7 @@ function sumGraph(model,mask) {
   const regions=sumRegions(model);
   const mode=(id,label,active)=>`<button data-mode="${id}" aria-pressed="${active}">${label}</button>`;
   const legend=regions.slice().sort((a,b)=>a.z-b.z).map(({z})=>
-    `<span><i style="background:${sumTint(z,state.flat)}"></i>${signed(z)}</span>`).join("");
+    `<span><i style="background:${sumTint(z)}"></i>${signed(z)}</span>`).join("");
   return `<div class="sumGraph">
     <section class="sumScene">${state.flat?sumMap(model,regions):sumSurface(model,regions)}</section>
     <aside>

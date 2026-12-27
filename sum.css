@@ -46,6 +46,11 @@
 .sumScene{min-width:0}
 .sumPlot [data-pick]{cursor:pointer}
 .figure svg.sumPlot{max-block-size:29rem}
+/* Giữ vị trí bộ chọn khi chuyển giữa 2D và 3D, kể cả khoảng dành cho các nút xoay. */
+@container(width > 48rem){
+ .sumScene>svg.sumPlot{aspect-ratio:620/570}
+ .sumScene:has(>svg.sumPlot){padding-block:1.45rem}
+}
 @container(max-width:48rem){
  .sumGraph{grid-template-columns:1fr}
  .sumGraph aside{display:contents}
@@ -89,6 +94,7 @@
  .embedded .pair{margin-bottom:.6rem}
  .embedded .sumCalc{padding:.65rem}
  .embedded .figure svg.sumPlot{max-block-size:23rem}
+ .embedded .sumScene:has(>svg.sumPlot){padding-block:1.3rem}
  .embedded .sumGraph{grid-template-columns:49% minmax(0,1fr)}
  .embedded .sumGraph .sumCalc{font-size:1.22rem}
 }
