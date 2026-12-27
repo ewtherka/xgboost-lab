@@ -84,6 +84,16 @@ const bars=choices.map(({cut,gain},k)=>{
  b.title=short(cut)+' km · Gain '+fmt(gain);b.onclick=()=>{if(mode==='done')show(k)};
  $('hist').append(b);return b;
 });
+function markRoom(){
+ for (const cell of document.querySelectorAll('[data-room]'))
+  cell.classList.toggle('tracked',cell.dataset.room===tracked);
+}
+let tracked;
+window.showRoom=i=>{
+ tracked=homes[i].id;
+ markRoom();
+ expand(true);
+};
 function show(k){
  const {cut,left,right,gain}=choices[k];
  if(k!==index){
@@ -94,6 +104,7 @@ function show(k){
  $('splits').setAttribute('aria-valuetext',short(cut)+' km');
  $('rule').textContent='Khoảng cách < '+short(cut)+' km?';
  leaf('L',left);leaf('R',right);
+ if(tracked)markRoom();
  placeLabels();
  if(motion.matches&&pos.size){
  for(const e of document.querySelectorAll('[data-room]')){

@@ -24,7 +24,8 @@ function displayDemo() {
   get("status").textContent="";
 }
 function selectFromLink() {
-  const key=location.hash==="#03" ? "3a" : location.hash.slice(1);
+  const hash=location.hash.slice(1);
+  const key=hash==="03" ? "3a" : ["04","05"].includes(hash) ? "4-7" : hash;
   const opt=[...get("demo").options].find(option=>slug(option)===key);
   if(opt) get("demo").value=opt.value;
   displayDemo();

@@ -17,7 +17,7 @@ https://ewtherka.github.io/xgboost-lab/
 ### About your app
 
 ```text
-XGBoost Lab is a public, Vietnamese-language educational website. Students explore 12 interactive experiments using nine fictional room listings. They can select a room, rotate 3D plots and change classification thresholds.
+XGBoost Lab is a public, Vietnamese-language educational website. Students explore 11 interactive experiments using nine fictional room listings. They can select a room, rotate 3D plots and change classification thresholds.
 
 Please review the URLs under https://ewtherka.github.io/xgboost-lab/ for interactive iframe support in Canva presentations. Each experiment and each standalone view has a static Iframely discovery link in the HTML head. The browser runs JavaScript for interaction. No account or additional installation is required.
 ```
@@ -32,8 +32,8 @@ https://ewtherka.github.io/xgboost-lab/embed/phan-loai-3d.html
 https://ewtherka.github.io/xgboost-lab/embed/cay-1.html
 https://ewtherka.github.io/xgboost-lab/embed/cay-2.html
 https://ewtherka.github.io/xgboost-lab/embed/phan-loai.html
-https://ewtherka.github.io/xgboost-lab/04.html
-https://ewtherka.github.io/xgboost-lab/05.html
+https://ewtherka.github.io/xgboost-lab/4-7.html
+https://ewtherka.github.io/xgboost-lab/embed/4-7.html
 ```
 
 ### Example embed code

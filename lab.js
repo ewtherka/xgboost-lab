@@ -99,7 +99,7 @@ const chosen = () => homes[selected],
 function base(question, controls, visual, result, more, extra = "") {
   if (fresh) {
     $("body").innerHTML =
-      `<div class="location"><a href="index.html#labs">Thí nghiệm</a><span>/</span>${idx} trên 12 <span>·</span> ${refs[idx]}</div><h1>${titles[idx]}</h1><p id="question" class="intro"></p><div class="controls">${controls}</div>${extra ? `<details class="extra"><summary>${extra[0]}</summary><div class="controls">${extra[1]}</div></details>` : ""}<div class="figure" id="visual" role="group"></div><div class="result" id="result" aria-live="polite"></div><details id="math"><summary>Giải thích và công thức</summary><div id="more"></div></details>`;
+      `<div class="location"><a href="index.html#labs">Thí nghiệm</a><span>/</span>Bài ${String(idx).padStart(2,"0")} <span>·</span> ${refs[idx]}</div><h1>${titles[idx]}</h1><p id="question" class="intro"></p><div class="controls">${controls}</div>${extra ? `<details class="extra"><summary>${extra[0]}</summary><div class="controls">${extra[1]}</div></details>` : ""}<div class="figure" id="visual" role="group"></div><div class="result" id="result" aria-live="polite"></div><details id="math"><summary>Giải thích và công thức</summary><div id="more"></div></details>`;
     $("body")
       .querySelectorAll("input,select")
       .forEach(

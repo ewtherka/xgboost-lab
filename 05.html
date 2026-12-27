@@ -1,9 +1,13 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+if (new URLSearchParams(location.search).get("embed") !== "1")
+  location.replace("4-7.html" + location.search + location.hash);
+</script>
 <title>Tìm ngưỡng chia · XGBoost Lab</title>
 <link rel="iframely" type="text/html" href="https://ewtherka.github.io/xgboost-lab/05.html?embed=1" media="aspect-ratio: 16/9">
 <link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/instrument/font.css"><link rel="stylesheet" href="site.css?v=wide1">
-<script defer src="site.js?v=wide1"></script><script defer src="lab.js?v=frame1"></script></head>
+<script defer src="site.js?v=wide1"></script><script defer src="lab.js?v=nav47"></script></head>
 <body data-lab="5">
 <a class="skip" href="#main">Đến nội dung chính</a>
 <header><div class="container top">
@@ -20,8 +24,8 @@
 <div class="group">Cơ sở toán học</div><a href="01.html"><span>01</span>Boosting</a>
 <a href="02.html"><span>02</span>Lỗi và số hạng phạt</a>
 <a href="03.html"><span>03</span>Xấp xỉ Taylor</a>
-<a href="04.html"><span>04</span>Điểm lá tối ưu</a>
-<div class="group">Xây dựng cây</div><a href="05.html" aria-current="page"><span>05</span>Tìm ngưỡng chia</a>
+<a href="4-7.html"><span>04–05</span>Điểm lá và Gain</a>
+<div class="group">Xây dựng cây</div>
 <a href="06.html"><span>06</span>Tốc độ học</a>
 <a href="07.html"><span>07</span>Điểm chia xấp xỉ</a>
 <a href="08.html"><span>08</span>Phân vị có trọng số</a>
@@ -30,5 +34,5 @@
 <a href="11.html"><span>11</span>Đọc dữ liệu theo khối</a>
 <a href="12.html"><span>12</span>Đánh giá kết quả</a>
 </nav>
-<main id="main"><article id="body"></article><footer><a href="04.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> Bài trước</a><a href="embed/4-7.html">Demo (4)–(7)</a><a href="06.html">Tốc độ học <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></main>
+<main id="main"><article id="body"></article></main>
 </div></body></html>
