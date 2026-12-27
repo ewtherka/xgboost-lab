@@ -58,6 +58,11 @@ function sumTint(z) {
   return z>2 ? "#739af8" : z>1 ? "#94b6ff" : "#bfd8ff";
 }
 
+// Giữ đường chiếu nhìn được qua mặt 3D và dùng cùng độ trong cho chú giải.
+function surfaceTint(z) {
+  return sumTint(z)+"61";
+}
+
 function sumPoint(i,u,v,z,spatial=false) {
   const active=i===selected;
   const radius=spatial ? (active?11:8.5) : (active?16:12);
@@ -80,20 +85,6 @@ function sumSurface(model,regions) {
     // Các mặt song song nên thứ tự vẽ theo z đảo chiều khi nhìn từ dưới.
     const layers=faces.concat({x0:0,x1:9,y0:0,y1:6,z:0,reference:true})
       .sort((a,b)=>above ? a.z-b.z : b.z-a.z);
-    const body=layers.map(({x0,x1,y0,y1,z,reference})=>{
-      const corners=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>project(x,y,z));
-      const pts=corners.map(p=>p.slice(0,2).join(",")).join(" ");
-      if(reference) return `<polygon points="${pts}" fill="#65789b" fill-opacity=".12"/>`+
-        corners.map((p,i)=>segment(p,corners[(i+1)%4],"#546584",1.6,"6 4")).join("");
-      let face=`<polygon data-z="${z}" points="${pts}" fill="${sumTint(z)}" stroke="${z>0?positiveBlue:amber}" stroke-width="1.6"/>`;
-      const points=[];
-      roomCoords.forEach(([x,y],i)=>{
-        if(y==null || x<x0 || x>x1 || y<y0 || y>y1 || frame.at(i)!==z) return;
-        const [u,v,depth]=project(x,y,z);
-        points.push({depth,shape:sumPoint(i,u,v,z,true)});
-      });
-      return face+points.sort((a,b)=>a.depth-b.depth).map(p=>p.shape).join("");
-    }).join("");
     const [x,y]=roomCoords[selected];
     let guides="";
     if(y!=null) {
@@ -102,7 +93,22 @@ function sumSurface(model,regions) {
         +segment(foot,project(x,0,0),positiveBlue,1.6,"4 4")
         +segment(foot,project(0,y,0),amber,1.6,"4 4");
     }
-    return axes.back+(above?guides:"")+body+(above?"":guides)+axes.front;
+    const body=layers.map(({x0,x1,y0,y1,z,reference})=>{
+      const corners=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>project(x,y,z));
+      const pts=corners.map(p=>p.slice(0,2).join(",")).join(" ");
+      if(reference) return `<polygon points="${pts}" fill="#65789b" fill-opacity=".07" pointer-events="none"/>`+
+        corners.map((p,i)=>segment(p,corners[(i+1)%4],"#a8b4c7",1.6,"6 4")).join("")
+        +`<g pointer-events="none">${guides}</g>`;
+      let face=`<polygon data-z="${z}" points="${pts}" fill="${surfaceTint(z)}" stroke="${z>0?positiveBlue:amber}" stroke-opacity=".5" stroke-width="1.6" pointer-events="none"/>`;
+      const points=[];
+      roomCoords.forEach(([x,y],i)=>{
+        if(y==null || x<x0 || x>x1 || y<y0 || y>y1 || frame.at(i)!==z) return;
+        const [u,v,depth]=project(x,y,z);
+        points.push({depth,shape:sumPoint(i,u,v,z,true)});
+      });
+      return face+points.sort((a,b)=>a.depth-b.depth).map(p=>p.shape).join("");
+    }).join("");
+    return axes.back+body+axes.front;
   }
   return orbitChart(620,570,"Mặt điểm theo khoảng cách và giá thuê. Mặt xám ở z = 0.","sumPlot",draw);
 }
@@ -125,7 +131,7 @@ function sumGraph(model,mask) {
   const regions=sumRegions(model);
   const mode=(id,label,active)=>`<button data-mode="${id}" aria-pressed="${active}">${label}</button>`;
   const legend=regions.slice().sort((a,b)=>a.z-b.z).map(({z})=>
-    `<span><i style="background:${sumTint(z)}"></i>${signed(z)}</span>`).join("");
+    `<span><i style="background:${state.flat?sumTint(z):surfaceTint(z)}"></i>${signed(z)}</span>`).join("");
   return `<div class="sumGraph">
     <section class="sumScene">${state.flat?sumMap(model,regions):sumSurface(model,regions)}</section>
     <aside>
