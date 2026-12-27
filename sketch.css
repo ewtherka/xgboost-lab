@@ -26,9 +26,7 @@ h1{font-size:30px;letter-spacing:-.65px}
 #options button:hover:not([aria-pressed=true]){background:var(--sky);color:var(--blue)}
 #next:hover{background:#1239a3;color:white}
 #scene{height:438px;position:relative;isolation:isolate}
-footer{height:88px;gap:12px}
-#detail{flex:1;font-size:21px;text-wrap:balance}
-#detail b{color:var(--blue)}
+footer{height:88px;gap:12px;justify-content:flex-end}
 #back,#next{height:54px;font-size:21px}
 #back{width:56px;border:1px solid var(--line);font-size:27px}
 #next{width:260px}
@@ -71,6 +69,8 @@ body.embedded{background:white}
 .prune{position:absolute;left:0;top:0;width:647px;height:100%;background:#f5f8fe;border:1px solid var(--line);border-radius:17px;padding:18px 25px;--accent:var(--ink)}
 .prune+.sheet{left:667px;width:557px}
 .strips{margin:75px 0 12px;position:relative}
+.overview .strips{margin-top:135px}
+.rankKey{margin-right:24px;color:var(--dim)}
 .split,.ruler{height:52px;display:flex;position:relative}
 .piece,.mass{display:grid;place-items:center;color:white;font-weight:bold;background:#1b4ac5;flex:1;border-radius:8px;letter-spacing:-.4px}
 .piece{border-inline:3px solid #f5f8fe}
@@ -96,7 +96,6 @@ body.embedded{background:white}
 .uncut{position:absolute;inset:0}
 math{font-family:"Latin Modern Math","Cambria Math",math}
 .katex{display:inline-block;vertical-align:middle}
-#detail .katex{font-size:1.18em}
 .weigh strong{display:flex;align-items:center;justify-content:center;gap:3px;font-weight:400;white-space:nowrap;bottom:9px}
 .weigh strong .katex:first-child{color:var(--accent)}
 .tray .well{background:#dfe5ec8c;border-color:#c8d2dd}

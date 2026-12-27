@@ -249,16 +249,15 @@
     const mark=r=>step>=11&&kept.includes(r);
     const values=kept.map(r=>price(r.x)).join(';\\,');
     const result=math`S'=\{${values}\}`;
-    let message=math`W=\sum_i h_i,\qquad \omega(x)=\sum_{x_i=x} h_i`;
-    if(step===10)message=math`d_j=\frac{jW}{${budget}},\qquad j=0,\ldots,${budget}`;
+    let message='';
     if(active){
-      const check=selected?math`${number(selected.row.low)}\le ${number(selected.d)} ${current===budget?'\\le':'<'} ${number(selected.row.high)}\;\Rightarrow\; x=${price(selected.row.x)}`:result;
+      const check=selected?math`${number(selected.row.low)}\le ${number(selected.d)} ${current===budget?'\\le':'<'} ${number(selected.row.high)}\;\Rightarrow\; x=${price(selected.row.x)}`:'';
       message=`<div class="targets">${html(targets,({row},i)=>`<button class="target" data-target="${i}" aria-pressed="${current===i}">${math`d_{${i}}`}<b>${math`x=${price(row.x)}`}</b></button>`)}</div>
-        <div class="check">${check}</div>`;
+        ${check?`<div class="check">${check}</div>`:''}`;
     }
     if(done)message=result;
-    return `<section class="prune">
-      <h2>${math`W\approx ${number(W)}`}<small>${cut?math`d_j=jW/b`:math`b=${budget}`}</small></h2>
+    return `<section class="prune${!message?' overview':''}">
+      <h2>${math`W\approx ${number(W)}`}${cut?math`d_j=jW/b`:''}</h2>
       <div class="strips">
         <div class="split">${cut?html(targets.slice(1),()=>`<div class="piece">${math`W/${budget}`}<small>${math`\approx ${number(W/budget)}`}</small></div>`):`<div class="piece">${math`W`}</div>`}</div>
         <div class="ruler">${html(merged,r=>`<div class="mass ${mark(r)?'hit':''}" style="width:${100*r.weight/W}%"><span>${rent(r.x)}</span></div>`)}</div>
@@ -269,7 +268,7 @@
         }):''}
         <div class="ends"><span>0</span><span>${math`x`} · Giá thuê (triệu đồng/tháng)</span><span>${math`W`}</span></div>
       </div>
-      <div class="message">${message}</div>
+      ${message?`<div class="message">${message}</div>`:''}
       </section>
       <section class="sheet"><h2>${done?shortened:summary}<small>${step>=11?'Giữ '+kept.length+' / '+merged.length:''}</small></h2>
       ${labels}${html(done?kept:merged,r=>rowMarkup(r,done?'kept':mark(r)?'hit'+(selected?.row===r?' focus':''):''))}</section>`;
@@ -291,6 +290,7 @@
       });
     }
     if(step===11){
+      move(scene.querySelector('.strips'),[{transform:shift(0,60)},{transform:'none'}],350);
       scene.querySelectorAll('.target').forEach((el,i)=>{
         const delay=i*155;
         move(el,[{opacity:0,transform:shift(0,10)},{opacity:1,transform:'none'}],340,delay);
@@ -324,28 +324,12 @@
   }
   function render(animate=false){
     const chapter=chapters.findLast(s=>s<=step);
-    const x=price(prices[key]);
     const titles=[
-      'Trọng số từng phòng','Phân nhóm theo giá','Trọng số tích lũy',
+      'Trọng số trước cây thứ hai','Phân nhóm theo giá','Trọng số tích lũy',
       'Bản tóm tắt của hai máy','Trọng số theo từng máy','Căn hàng theo giá thuê','Gộp trọng số','Gộp trọng số tích lũy','Bản tóm tắt chung',
       'Tổng trọng số','Chia đều trọng số','Các mốc cần giữ','Sau khi tỉa'
     ];
     const actions=['Xếp khối','Thả khối','Xem hai bảng','Sang bước gộp','Căn theo giá','Gộp trọng số','Cộng r⁻ và r⁺','Xem bảng chung','Sang bước tỉa','Chia thành '+budget+' đoạn','Đánh dấu các mốc','Tỉa bảng','Làm lại từ đầu'];
-    const details=[
-      math`h_i=p_i(1-p_i)`+' · Trước cây thứ hai',
-      math`x_i>${x}`+' · Không tính vào ba cân',
-      math`r^+(${x})=r^-(${x})+\omega(${x})`,
-      math`\mathcal D=\mathcal D_1\cup \mathcal D_2`,
-      math`W_1+W_2\approx ${number(sum(groups[0]))}+${number(sum(groups[1]))}\approx ${number(W)}`,
-      math`\omega(x)=\omega_1(x)+\omega_2(x)`,
-      math`\omega(3{,}5)=h_A+h_G\approx ${number(merged[prices.indexOf(3.5)].weight)}`,
-      math`r^{\pm}(x)=r_1^{\pm}(x)+r_2^{\pm}(x)`+' · Nét đứt '+math`\omega_i(x)=0`,
-      math`Q(\mathcal D)=\operatorname{Merge}(Q(\mathcal D_1),Q(\mathcal D_2))`,
-      math`W=W_1+W_2\approx ${number(sum(groups[0]))}+${number(sum(groups[1]))}`,
-      math`d_0=0,\qquad d_{${budget}}=W`,
-      math`r^-(x)\le d_j<r^+(x),\qquad d_b=W\Rightarrow x_{\max}`,
-      math`Q'(\mathcal D)=\operatorname{Prune}(Q(\mathcal D),${budget})`
-    ];
     document.querySelectorAll('nav button').forEach(btn=>{
       if(+btn.dataset.stage===chapter)btn.setAttribute("aria-current","step");
       else btn.removeAttribute("aria-current");
@@ -353,9 +337,9 @@
     $("heading").textContent=titles[step];
     $("next").textContent=actions[step]+(step===12?'  ↺':'  →');
     $("back").disabled=step===0;
-    $("detail").innerHTML=details[step];
     options.innerHTML=chapter===chapters[2]?'Số đoạn '+math`b`+html([2,3,4,5],b=>chip("budget",b,b,b===budget)):
       (step>=3&&step<7?'Giá thuê · triệu đồng/tháng':'Giá thuê '+math`x`+html(prices,(p,i)=>chip("key",i,rent(p),key===i)));
+    if(step===7)options.insertAdjacentHTML("afterbegin",`<span class="rankKey">Nét đứt · ${math`\omega_i(x)=0`}</span>`);
     scene.innerHTML=step<=2?html(groups,(_,m)=>station(m)):step===3?tables():step<=6?weights():step===7?ranks():step===8?join():prune();
     if(!animate||motion.matches||!scene.animate)return;
     if(step===1||step===2)animateBlocks();
