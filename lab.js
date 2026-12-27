@@ -851,39 +851,7 @@ function render() {
     y = r.y;
   if (state.equation) return renderSum();
   if (idx === 1) return boost();
-  if (idx === 2) {
-    const gamma = V("gamma", 1),
-      groups = [[homes], sides(near)];
-    const objectives = groups.map((list) => {
-      let error = 0,
-        reg = 0;
-      for (const g of list) {
-        const gh = stats(g), w = leaf(gh);
-        // Xấp xỉ Taylor quanh điểm 0, giữ cả lỗi ban đầu để đọc được hai thanh.
-        error += g.length * Math.log(2) + gh.G * w + 0.5 * gh.H * w * w;
-        reg += 0.125 * w * w;
-      }
-      let penalty = reg + gamma * list.length;
-      return { error, penalty, total: error + penalty };
-    });
-    const benefit = gain(3), net = benefit - gamma;
-    const prob = (group) => pct(sigmoid(leaf(stats(group))));
-    base(
-      `Nếu cứ chia nhỏ để khớp với 9 tin đã biết, cây có thể dự đoán kém trên tin mới. Đó là <b>quá khớp</b>. Để hạn chế điều này, ta phạt mỗi lá thêm γ. Từ điểm ban đầu bằng 0, ta có hai lựa chọn.<br>
-      <b>Giữ một lá</b> · Cả 9 phòng nhận cùng điểm dự đoán ${fmt(leaf(stats(homes)))}, tức cùng xác suất ${prob(homes)}.<br>
-      <b>Chia tại 3 km</b> · A–C nhận xác suất ${prob(groups[1][0])}, D–I nhận ${prob(groups[1][1])}. Khi nào lợi ích của việc tách nhóm không đủ bù chi phí thêm một lá?`,
-      range("gamma", "Mức phạt mỗi lá γ", 0, 5, 0.1, gamma),
-      legend(["Tổng lỗi xấp xỉ", cobalt], ["Số hạng phạt (penalty)", orange]) +
-        objectives
-          .map(
-            (o, i) =>
-              `<div class="scale"><strong>${i ? "Hai lá · chia tại 3 km" : "Một lá · cả 9 phòng"}</strong><span>${fmt(o.error)} + ${fmt(o.penalty)} = ${fmt(o.total)}</span></div><div class="bar"><span style="width:${(o.error / 16) * 100}%;background:${cobalt}"></span><span style="width:${(o.penalty / 16) * 100}%;background:${orange}"></span></div>`,
-          )
-          .join(""),
-      `Thêm một lá giúp giảm ${fmt(benefit)} trước khi trừ γ. Gain = ${fmt(benefit)} − ${fmt(gamma)} = ${fmt(net)}. ${net > 0 ? "Nên chia vì tổng sau phạt nhỏ hơn." : "Giữ một lá vì chia thêm không làm giảm tổng sau phạt."}`,
-      "Thanh ngắn hơn ứng với giá trị mục tiêu nhỏ hơn. Phần màu cam gồm γ nhân số lá T và khoản phạt độ lớn điểm lá w với λ = 0,25. Để so sánh đúng theo (7), ta xấp xỉ lỗi logistic của (2) quanh điểm 0 bằng Taylor (mục 3), rồi tính điểm lá tối ưu (mục 4). Lợi ích trước γ đã tính khoản phạt theo λ. Gain đã trừ γ nên chỉ cần so với 0. Ta dùng điểm lá tối ưu để xét phép chia. Ở mục 1, cây cũng dùng trọn điểm này khi dự đoán.",
-    );
-  }
+  if (idx === 2) return renderObjective();
   if (idx === 3) {
     const z = V("z", 0),
       d = V("d", 1),
