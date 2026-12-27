@@ -1,4 +1,5 @@
 "use strict";
+const isHome = !document.body.hasAttribute("data-lab");
 const idx = Number(document.body.dataset.lab);
 const $ = id => document.getElementById(id);
 const homes = [["A", 1, 3.5, 1], ["B", 2, null, 1], ["C", 3, 5, 1], ["D", 4, 5, 0], ["E", 5, 3, 0], ["F", 6, 5.5, 0], ["G", 7, 3.5, 1], ["H", 8, 4, 1], ["I", 9, 6, 0]].map(([id, x, rent, y]) => ({ id, x, rent, y }));
@@ -17,15 +18,17 @@ function linkRoom() {
   }
 }
 function dataTable() {
-  return `<div class="tableBox"><table class="data"><thead><tr><th scope="col">Tên phòng</th><th scope="col">Khoảng cách<small>(km)</small></th><th scope="col">Giá thuê<small>(triệu đồng/tháng)</small></th><th scope="col">Đã thuê<small>sau 7 ngày</small></th></tr></thead><tbody>${homes.map((r, i) => `<tr class="${selected === i ? "active" : ""}"><td><button data-pick="${i}" aria-label="Chọn phòng ${r.id}">${r.id}</button></td><td>${r.x}</td><td>${r.rent == null ? "Chưa ghi" : fmt(r.rent)}</td><td>${r.y ? "Có · 1" : "Chưa · 0"}</td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="tableBox" tabindex="0" role="region" aria-label="Thông tin 9 phòng"><table class="data"><thead><tr><th scope="col">Tên phòng</th><th scope="col">Khoảng cách<small>(km)</small></th><th scope="col">Giá thuê<small>(triệu đồng/tháng)</small></th><th scope="col">Đã thuê<small>sau 7 ngày</small></th></tr></thead><tbody>${homes.map((r, i) => `<tr class="${selected === i ? "active" : ""}"><th scope="row"><button aria-pressed="${selected === i}" data-pick="${i}" aria-label="Chọn phòng ${r.id}">${r.id}</button></th><td>${r.x}</td><td>${r.rent == null ? "Chưa ghi" : fmt(r.rent)}</td><td>${r.y ? "Có · 1" : "Chưa · 0"}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
-$("dataLink").onclick = () => {
-  $("records").innerHTML = dataTable();
-  $("dialog").showModal();
-};
-$("dismiss").onclick = () => $("dialog").close();
-if (idx) {
+if ($("dialog")) {
+  $("dataLink").onclick = () => {
+    $("records").innerHTML = dataTable();
+    $("dialog").showModal();
+  };
+  $("dismiss").onclick = () => $("dialog").close();
+}
+if (!isHome) {
   const narrow = matchMedia("(max-width: 65rem)");
   function layoutNav() {
     const nav = $("catalog");
@@ -123,4 +126,22 @@ function showTerrain() {
   for (const btn of pinsList) btn.onclick=()=>choose(+btn.dataset.room);
   choose(new URLSearchParams(location.search).has("room") ? selected : homes.findIndex(h=>h.id==="G"));
 }
-if (!idx) showTerrain();
+if (isHome) showTerrain();
+else if (idx===0) {
+  $("records").innerHTML=dataTable();
+  function trackRoom(i) {
+    selected=i;
+    for (const btn of $("records").querySelectorAll("[data-pick]")) {
+      const active=+btn.dataset.pick===i;
+      btn.setAttribute("aria-pressed",active);
+      btn.closest("tr").classList.toggle("active",active);
+    }
+    $("begin").querySelector("span").textContent="Dự đoán phòng "+homes[i].id;
+    linkRoom();
+  }
+  $("records").onclick=e=>{
+    const btn=e.target.closest("[data-pick]");
+    if (btn) trackRoom(+btn.dataset.pick);
+  };
+  trackRoom(selected);
+}

@@ -228,16 +228,16 @@ function surface(fn, x0, x1, n, selectedX, lambda, xname, zname, discrete = fals
         ]);
       }
     const zs=Array.from({length:divisions+1},(_,i)=>lo+(hi-lo)*i/divisions);
-    const axes=axes3D(project,ticks,ys,lo,hi,zs,xc,yc);
+    const here = project(selectedX, lambda, fn(selectedX, lambda));
+    const axes=axes3D(project,ticks,ys,lo,hi,zs,xc,yc,[here]);
     const below=Math.sin(view.pitch)<0;
     const axesInFront=below || (Math.sin(view.yaw)<0 && Math.cos(view.yaw)>0);
     const grid=g;
-    g=(below ? "" : grid)+(axesInFront ? "" : axes);
+    g=(below ? "" : grid)+(axesInFront ? "" : axes.strokes);
     g += faces
       .sort((a, b) => a[0] - b[0])
       .map((t) => t[1])
       .join("");
-    const here = project(selectedX, lambda, fn(selectedX, lambda));
     if (pair) {
       const foot = project(selectedX,lambda,lo);
       g += segment(foot,project(selectedX,y0,lo),xc,2.5,"5 3")
@@ -248,7 +248,7 @@ function surface(fn, x0, x1, n, selectedX, lambda, xname, zname, discrete = fals
       if (discrete) g += trace.map(t => dot(t[0],t[1],orange,4)).join("");
     }
     g += segment(here,project(selectedX,lambda,lo),ink,2,"4 4") + dot(here[0],here[1],ink,8);
-    return g+(below ? grid : "")+(axesInFront ? axes : "");
+    return g+(below ? grid : "")+(axesInFront ? axes.strokes : "")+axes.labels;
   }
   const yname = pair ? "Điểm lá phải" : "Hệ số phạt λ";
   return (
@@ -350,51 +350,84 @@ function camera({yaw,pitch,roll=0},cx,cy) {
   };
 }
 
-// Giữ nguyên góc (x nhỏ nhất, y nhỏ nhất, đáy) ở mọi hướng nhìn.
-function axes3D(project,xs,ys,lo,hi,zs,xc,yc) {
-  const x0=xs[0], y0=ys[0], origin=project(x0,y0,lo);
+// Vạch chia luôn nằm đúng vị trí chiếu. Nhãn đi theo pháp tuyến cố định
+// của từng trục, không đổi phía khi góc nhìn đi qua mặt đáy.
+function axes3D(project,xs,ys,lo,hi,zs,xc,yc,obstacles=[]) {
+  const x0=xs[0], y0=ys[0], [x,y]=project(x0,y0,lo);
   const [cx,cy]=project((x0+xs.at(-1))/2,(y0+ys.at(-1))/2,(lo+hi)/2);
-  const labels=[];
-  function axis(name,at,end,values,color,offset) {
-    const [x,y]=origin, [u,v]=at(end);
-    let g=line(x,y,u,v,color,2);
+  // Chỉ gộp khi cả ba cận dưới thật sự bằng nhau tại cùng một đỉnh.
+  const sharedCorner=x0===y0 && y0===lo;
+  const boxes=obstacles.map(([u,v])=>[u,v,17,17]);
+  let strokes="";
+  function axis(name,at,values,color,side) {
+    const [u,v]=at(values.at(-1));
     const length=Math.hypot(u-x,v-y);
-    if (length>36) {
-      g+=text(u+15*(u-x)/length,v+15*(v-y)/length+5,name,color,"middle",17);
-    }
-    for(const t of values) {
+    // Nhìn thẳng dọc trục thì tất cả các vạch trùng nhau.
+    const tx=length>1e-6 ? (u-x)/length : 1;
+    const ty=length>1e-6 ? (v-y)/length : 0;
+    const nx=-ty*side, ny=tx*side;
+    strokes+=line(x,y,u,v,color,2);
+    const ticks=values.map(t=>{
       const [a,b]=at(t), label=fmt(t,2);
-      let [dx,dy]=offset;
-      if(length>=28 && state.classify && name!=="Z") {
-        // Dóng nhãn vuông góc với trục, về phía ngoài của mặt đáy.
-        const sign=Math.sign((u-x)*dy-(v-y)*dx) || 1;
-        dx=sign*(y-v)*24/length;
-        dy=sign*(u-x)*24/length;
+      if(!sharedCorner || t!==values[0]) strokes+=line(a,b,a+nx*6,b+ny*6,color,1.5);
+      return {a,b,label,half:label.length*4.8};
+    });
+    // Khi trục bị thu ngắn, giãn đều hàng số và nối mỗi số về đúng vạch.
+    const spacing=length/(ticks.length-1);
+    const width=Math.max(...ticks.slice(1).map(({half},i)=>half+ticks[i].half))+5;
+    const step=Math.max(spacing,Math.min(width/Math.abs(tx),21/Math.abs(ty)));
+    const extra=step-spacing;
+    // Dịch cả dãy dọc trục trước nếu một đầu sắp ra ngoài khung.
+    let shift=0;
+    for(const [i,{a,b,half}] of ticks.entries()) {
+      const along=extra*(i-(ticks.length-1)/2);
+      for(const [pos,tangent,limit] of [[a+22*nx-cx,tx,cx-half-5],[b+22*ny-cy,ty,cy-14]]) {
+        const edge=pos+(along+shift)*tangent;
+        if(Math.abs(edge)>limit && Math.abs(tangent)>1e-6)
+          shift+=(Math.sign(edge)*limit-edge)/tangent;
       }
-      g+=line(a,b,a+dx*0.26,b+dy*0.26,color,1.5);
-      if(length<28) continue;
-      const half=label.length*4.7;
-      const tx=Math.max(half+4,Math.min(cx*2-half-4,a+dx)), ty=Math.max(14,Math.min(cy*2-14,b+dy));
-      // Tách hai nhãn có điểm số rất gần nhau.
-      const shifts=name==="Z" || t===values[0] ? [0,12,-12,22,-22] : [0];
-      const shift=shifts.find(d=>ty+d>12 && ty+d<cy*2-12 && labels.every(([lx,ly,w])=>
-        Math.abs(tx-lx)>=half+w+3 || Math.abs(ty+d-ly)>=19));
-      if(shift===undefined) continue;
-      labels.push([tx,ty+shift,half]);
-      if(shift) g+=line(a,b,a+dx*.5,b+dy*.5+shift,color,1);
-      g+=text(tx,ty+shift+5,label,color,"middle",16);
     }
-    return `<g data-axis="${name}">${g}</g>`;
+    let last=-Infinity;
+    function place(a,b,label,half,along,offset,paint=color) {
+      // Chỉ dịch nhãn ra xa trục hoặc dọc theo trục để tránh tên phòng,
+      // mép hình và các nhãn của trục khác. Không bỏ vạch khi hết chỗ.
+      let px,py,backup;
+      search: for(let radius=0;radius<=400;radius+=5) {
+        for(let d=0;d*2<=radius;d+=5) {
+          const dist=offset+radius-2*d;
+          for(const delta of (d ? [-d,d] : [0])) {
+            px=a+tx*(along+delta)+nx*dist;
+            py=b+ty*(along+delta)+ny*dist;
+            if(px<half+4 || px>2*cx-half-4 || py<13 || py>2*cy-13) continue;
+            if(boxes.some(([bx,by,w,h])=>Math.abs(px-bx)<half+w+3 && Math.abs(py-by)<h+10)) continue;
+            if(!offset || (px-x)*tx+(py-y)*ty>=last+4) {
+              backup=null;
+              break search;
+            }
+            backup??=[px,py];
+          }
+        }
+      }
+      if(backup) [px,py]=backup;
+      last=(px-x)*tx+(py-y)*ty;
+      boxes.push([px,py,half,10]);
+      if(Math.hypot(px-a,py-b)>Math.max(22,offset+2)) strokes+=line(a,b,px,py,paint,.85);
+      return text(px,py+5,label,paint,"middle",16);
+    }
+    const numbers=ticks.map(({a,b,label,half},i)=>{
+      if(sharedCorner && i===0) {
+        if(name!=="X") return "";
+        return place(a,b,label,half,-10,24,ink);
+      }
+      return place(a,b,label,half,shift+extra*(i-(ticks.length-1)/2),22);
+    }).join("");
+    const title=place(u,v,name,6,19,0);
+    return `<g data-axis="${name}">${title}${numbers}</g>`;
   }
-  const x=t=>project(t,y0,lo), y=t=>project(x0,t,lo), z=t=>project(x0,y0,t);
-  // Vạch chia theo hướng trục còn lại, chữ luôn đọc ngang.
-  function outward(at,end) {
-    const [a,b]=at(end), dx=origin[0]-a, dy=origin[1]-b;
-    const scale=1/Math.max(18,Math.hypot(dx,dy));
-    return [dx*scale*27,dy*scale*29];
-  }
-  const xOffset=outward(y,ys.at(-1)), yOffset=outward(x,xs.at(-1));
-  return `<g class="axis">${axis("Z",z,hi,zs,ink,[-34,0])}${axis("X",x,xs.at(-1),xs,xc,xOffset)}${axis("Y",y,ys.at(-1),ys,yc,yOffset)}</g>`;
+  const labels=axis("X",t=>project(t,y0,lo),xs,xc,1)
+    +axis("Y",t=>project(x0,t,lo),ys,yc,-1)
+    +axis("Z",t=>project(x0,y0,t),zs,ink,-1);
+  return {strokes,labels:`<g class="axis" pointer-events="none">${labels}</g>`};
 }
 
 const navy = "#142343", positiveBlue = "#2452d1";
@@ -406,7 +439,7 @@ function tree(question, left, w) {
     const active = i === Number(!left),
       x = i ? 263 : 77;
     body +=
-      line(170, 45, x, 105, active ? positiveBlue : "#aebfe6", active ? 4 : 2) +
+      line(170, 45, x, 105, active ? "#173ea5" : "#aebfe6", 2) +
       text(x, 78, i ? "Không" : "Có", active ? positiveBlue : "#404b70");
     body +=
       rect(x - 63, 105, 126, active ? positiveBlue : "#ebf4ff") +
@@ -566,16 +599,15 @@ function featureMap(cutZ) {
 function scoreCloud(cutZ) {
   function draw() {
     const view=state.planesView ?? planeView;
-    const transform=camera(view,310,264);
+    const transform=camera(view,310,285);
     const project=(x,y,z)=>transform(35*(x-5),94*(y-4.5),58*(z-.5));
-    const axes=axes3D(project,distanceTicks,priceTicks,-2,3,[-2,-1,0,1,2,3],positiveBlue,amber);
     const corners=[[1,3],[9,3],[9,6],[1,6]].map(([x,y])=>project(x,y,cutZ).slice(0,2));
     const plane=`<polygon points="${corners.join(" ")}" fill="#5170ff" fill-opacity=".24" stroke="#315fe9" stroke-width="1.8"/>`;
     const points=[];
     roomCoords.forEach(([x,y],i)=>{
       if(y==null) return;
       const [u,v,depth]=project(x,y,rounds[1].z[i]);
-      points.push({i,depth,shape:roomPoint(i,u,v,cutZ)});
+      points.push({i,u,v,depth,shape:roomPoint(i,u,v,cutZ)});
     });
     // Khi hai điểm trùng nhau theo hướng nhìn, ưu tiên hiển thị phòng đang chọn.
     points.sort((a,b)=>Number(a.i===selected)-Number(b.i===selected) || a.depth-b.depth);
@@ -589,10 +621,12 @@ function scoreCloud(cutZ) {
       }
       guides+=dot(u,v,ink,4);
     }
-    return plane+guides+axes+points.map(point=>point.shape).join("");
+    const axes=axes3D(project,distanceTicks,priceTicks,-2,3,[-2,-1,0,1,2,3],
+      positiveBlue,amber,points.map(({u,v})=>[u,v]));
+    return plane+guides+axes.strokes+points.map(point=>point.shape).join("")+axes.labels;
   }
   return axisNames+`<div class="axisKey"><b>Z · Tổng điểm (logit)</b></div>`
-    +orbitChart(620,528,"X là khoảng cách (km), Y là giá thuê (triệu đồng/tháng). Độ cao là tổng điểm z. Mặt xanh là ngưỡng phân loại.","graph planes",draw);
+    +orbitChart(620,570,"X là khoảng cách (km), Y là giá thuê (triệu đồng/tháng). Độ cao là tổng điểm z. Mặt xanh là ngưỡng phân loại.","graph planes",draw);
 }
 
 function roomPrediction(r,threshold,cutZ) {
@@ -1356,5 +1390,16 @@ const equations = [
     '<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mn mathvariant="bold">1</mn><mo stretchy="false">{</mo><msub><mi>p</mi><mi>i</mi></msub><mo>≥</mo><mn>0.5</mn><mo stretchy="false">}</mo><mo separator="true">,</mo><mspace width="2em"/><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">y</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mn mathvariant="bold">1</mn><mo stretchy="false">{</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\\hat y_i=\\mathbf 1\\{p_i\\ge0.5\\},\\qquad \\mathrm{Accuracy}=\\frac1n\\sum_{i=1}^n\\mathbf 1\\{\\hat y_i=y_i\\}</annotation></semantics></math></span>',
   ],
 ];
-if (idx===1 && location.hash==="#phan-loai") state.classify=true;
-render();
+function openLesson() {
+  const hash=location.hash;
+  state.bridge=state.space=hash==="#phan-du";
+  state.spatial=hash==="#phan-loai-3d";
+  state.classify=state.spatial || hash==="#phan-loai";
+  state.step=selected;
+  fresh=true;
+  render();
+}
+if (idx===1) {
+  window.addEventListener("hashchange",openLesson);
+  openLesson();
+} else render();

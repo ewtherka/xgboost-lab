@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài toán và dữ liệu · XGBoost Lab</title><link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/instrument/font.css"><link rel="stylesheet" href="site.css?v=intro2">
+<script defer src="site.js?v=intro2"></script></head>
+<body data-lab="0">
+<a class="skip" href="#main">Đến nội dung chính</a>
+<header><div class="container top">
+<a class="brand ts-title" href="index.html"><img width="30" height="30" src="assets/logo.svg" alt=""><strong>XGBoost <span>Lab</span></strong></a>
+<span class="course">CS115</span>
+<div class="tools">
+<button id="list" popovertarget="catalog" aria-label="Danh sách thí nghiệm"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<a class="jump" href="#listings">Bảng dữ liệu ↓</a>
+</div></div></header>
+<div class="workspace ts-directory"><nav id="catalog" aria-label="Thí nghiệm"><a class="all" href="index.html#labs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> Tất cả thí nghiệm</a><a href="00.html" aria-current="page"><span>00</span>Bài toán và dữ liệu</a>
+<div class="group">Cơ sở toán học</div><a href="01.html"><span>01</span>Boosting</a>
+<a href="02.html"><span>02</span>Lỗi và số hạng phạt</a>
+<a href="03.html"><span>03</span>Xấp xỉ Taylor</a>
+<a href="04.html"><span>04</span>Điểm lá tối ưu</a>
+<div class="group">Xây dựng cây</div><a href="05.html"><span>05</span>Tìm ngưỡng chia</a>
+<a href="06.html"><span>06</span>Tốc độ học</a>
+<a href="07.html"><span>07</span>Điểm chia xấp xỉ</a>
+<a href="08.html"><span>08</span>Phân vị có trọng số</a>
+<a href="09.html"><span>09</span>Gộp và rút gọn</a>
+<div class="group">Dữ liệu và đánh giá</div><a href="10.html"><span>10</span>Giá trị bị thiếu</a>
+<a href="11.html"><span>11</span>Đọc dữ liệu theo khối</a>
+<a href="12.html"><span>12</span>Đánh giá kết quả</a>
+</nav>
+<main id="main">
+<article id="body" class="dataset">
+  <div class="location"><a href="index.html#labs">Thí nghiệm</a><span>/</span>Bài toán và dữ liệu</div>
+  <h1>Sau 7 ngày, phòng nào đã có người thuê?</h1>
+  <p class="intro">Bộ dữ liệu gồm 9 tin cho thuê phòng giả lập gần một trường đại học. Mỗi tin có ba trường thông tin.</p>
+  <div class="dataLayout">
+    <dl class="fields">
+      <div><dt>Tên phòng</dt><dd>Các chữ cái từ A đến I dùng để phân biệt 9 phòng.</dd></div>
+      <div><dt><span>X</span> Khoảng cách</dt><dd>Mỗi phòng cách trường từ 1 đến 9 km.</dd></div>
+      <div><dt><span>Y</span> Giá thuê</dt><dd>Từ 3 đến 6 triệu đồng mỗi tháng. Tin đăng của phòng B không ghi giá.</dd></div>
+      <div><dt>Nhãn sau 7 ngày</dt><dd><b>1</b> nếu phòng đã có người thuê, <b>0</b> nếu phòng còn trống sau 7 ngày kể từ khi đăng tin.</dd></div>
+    </dl>
+    <section id="listings" aria-labelledby="tableTitle">
+      <h2 id="tableTitle">9 tin đăng</h2>
+      <p class="note">Chọn tên phòng để theo dõi qua từng cây.</p>
+      <div id="records"></div>
+    </section>
+    <section class="goal">
+      <h2>Mục tiêu</h2>
+      <p>Dùng khoảng cách và giá thuê để dự đoán phòng nào sẽ có người thuê sau 7 ngày.</p>
+      <a id="begin" class="cta ts-button" href="01.html"><span aria-live="polite">Bắt đầu với Boosting</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+    </section>
+  </div>
+</article>
+</main>
+</div></body></html>

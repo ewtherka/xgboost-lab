@@ -34,7 +34,7 @@ header{border-block-end:1px solid var(--line);background:white}
 .browse:hover,footer a:hover,.location a:hover{color:var(--blue);text-decoration:underline}
 button.primary{background:var(--blue);border-color:var(--blue);color:white}
 button.primary:hover:enabled{color:white;background:#193fa9}
-body[data-lab="0"]{background:#f8f9fd}
+body:not([data-lab]){background:#f8f9fd}
 .cover{
   color:white;position:relative;isolation:isolate;overflow:clip;
   background:linear-gradient(112deg,#0c1c3e,#102b62 75%,#143676);
@@ -112,8 +112,8 @@ th small{display:block;font-weight:400}
 .data button{padding:.15rem .7rem;min-block-size:2rem;color:var(--blue)}
 .data tr:hover,.data tr.active{background:var(--soft)}
 /* Thư mục thí nghiệm và vùng làm việc */
-body:not([data-lab="0"]){background:#f6f8fc}
-body:not([data-lab="0"]) .container{inline-size:min(96%,91rem)}
+body[data-lab]{background:#f6f8fc}
+body[data-lab] .container{inline-size:min(96%,91rem)}
 .workspace{max-inline-size:96rem;margin-inline:auto;display:grid;grid-template-columns:16.4rem minmax(0,1fr)}
 #catalog{padding:1.35rem .85rem;background:#102347;border:0;color:#eaf1ff;position:sticky;inset-block-start:0;block-size:100vh;block-size:100dvh;overflow:auto;overscroll-behavior:contain}
 #catalog a{gap:.75rem;font-size:.91rem;padding:.68rem .75rem;border-radius:.6rem;margin-block:.12rem;line-height:1.45}
@@ -272,7 +272,7 @@ summary:hover{color:var(--blue)}
 .sig math,.leafCards math {font-size:1.12em;margin:5px 0}
 .bridge {display:grid;grid-template-columns:55% 45%;align-items:center}
 .bridge>div {min-width:0}
-.bridge svg.surface {max-height:335px}
+.bridge svg.surface {max-height:25rem}
 .bridge .eyebrow {text-align:center}
 .leafCards {font-size:.91rem;padding:0 6px}
 .leafCards section {padding:10px;background:var(--pale);border-radius:8px;margin-top:8px}
@@ -442,4 +442,40 @@ main.container{container-type:inline-size}
 }
 @media(min-width:65.01rem){
   .workspace{background:linear-gradient(to right,#102347 16.4rem,transparent 16.4rem)}
+}
+
+/* Bài toán và dữ liệu */
+.jump{font-size:.85rem;color:var(--blue);font-weight:700;padding-block:.65rem}
+.dataLayout{display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr);gap:1.3rem 4cqi;margin-block-start:1.6rem;align-items:start;grid-template-rows:auto 1fr}
+.dataset h2{font-size:1.15rem;margin-block-end:.35rem}
+.fields{margin:0;display:grid;gap:1.05rem}
+.fields dt{display:flex;align-items:center;gap:.55rem;font-weight:700}
+.fields dt span{color:var(--blue)}
+.fields div:nth-child(3) span{color:#ac4909}
+.fields dd{margin:.22rem 0 0;color:#3d506c}
+.goal,#listings{background:white;border:1px solid var(--line);border-radius:1rem;padding:clamp(.9rem,2cqi,1.5rem)}
+.goal{background:#11294f;color:white;border:none}
+.goal p{color:#e3ecfc}
+.goal .cta{margin-block-start:1rem}
+#listings{grid-area:1/2/3/3}
+#listings .tableBox{margin-block-start:.9rem;border-radius:.55rem}
+#listings table{margin:0;border-collapse:separate;border-spacing:0}
+#listings td,#listings th{padding:.38rem .25rem}
+#listings td{white-space:nowrap}
+#listings tr:last-child>*{border:0}
+.data tbody th{background:inherit}
+.data tbody tr{background:white}
+.data tbody tr.active{background:#e9f1ff;color:#173d9f;font-weight:700}
+.data button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+@container(max-width:50rem){
+ .dataLayout{grid-template-columns:100%;margin-block-start:1.2rem}
+ #listings{grid-area:auto}
+ .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+}
+@container(max-width:25rem){
+ #listings{padding-inline:.45rem}
+ #listings :is(h2,p){padding-inline:.45rem}
+ #listings td,#listings th{padding-inline:.14rem}
+ #listings .data{font-size:.8rem}
+ .dataset .cta{padding-inline:.7rem;gap:.6rem}
 }
