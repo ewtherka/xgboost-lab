@@ -66,8 +66,26 @@
  .objTrack{height:.65rem}
 }
 /* Giữ khung ổn định khi làm tròn chiều cao công thức ở mức thu phóng nhỏ. */
-.embedded[data-lab="2"] #main{min-height:820px}
+.embedded[data-lab="2"] #main{min-height:764px}
 .embedded[data-lab="2"] #result{font-size:1.15rem}
+/* Vùng Result của CodePen trong Canva hẹp theo chiều dọc do hai thanh công cụ. */
+@media (min-aspect-ratio: 19/10) and (aspect-ratio < 7/3){
+ .embedded[data-lab="2"] #main{min-height:586px;padding:7px 14px}
+ .embedded[data-lab="2"] #body{grid-template-columns:auto minmax(0,1fr);gap:6px 1rem;align-items:center}
+ .embedded[data-lab="2"] #result,.embedded[data-lab="2"] #visual{grid-column:1/-1;margin:0}
+ .embedded[data-lab="2"] .controls{margin:0;padding:.35rem .7rem}
+ .embedded[data-lab="2"] #result{padding:.3rem .7rem}
+ .embedded .objCompare{padding:.45rem 1.2rem}
+ .embedded .objRow{gap:.25rem}
+ .embedded .objRow+.objRow{margin-top:.2rem}
+ .embedded .objTrack{height:.85rem}
+ .embedded .objScale{margin-top:.1rem}
+ .embedded .objParts{gap:.65rem;margin-top:.5rem}
+ .embedded .objParts section{padding:.45rem .8rem}
+ .embedded .objParts h2{margin-bottom:.2rem}
+ .embedded .objSteps{margin-top:.3em;padding-top:.2em;min-height:3.9em}
+ .embedded .objSum{margin-top:.25em;min-height:1.65em;padding-top:.2em}
+}
 @media(min-aspect-ratio:7/3){
  .embedded[data-lab="2"] #main{min-height:508px}
  .embedded[data-lab="2"] #body{grid-template-columns:25% minmax(0,1fr);align-items:center;align-content:center;grid-template-rows:auto auto auto}

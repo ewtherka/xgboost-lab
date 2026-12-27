@@ -11,7 +11,7 @@ if (embedded && idx!==3 && part!=="4-7") {
   // Dùng chiều cao thật của nội dung khi thanh công cụ thu hẹp vùng Result.
   const main=$("main");
   function fitFrame() {
-    const height=Math.max(wideFrame.matches ? 0 : 720,Math.min(980,main.offsetHeight+5));
+    const height=Math.max(wideFrame.matches || idx===2 ? 0 : 720,Math.min(980,main.offsetHeight+5));
     document.body.style.zoom=Math.min(window.innerWidth/1280,window.innerHeight/height);
   }
   fitFrame();
