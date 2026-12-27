@@ -1,7 +1,7 @@
 "use strict";
 
 // (1) · Chỉ dùng các lá đã học. Hai bit thấp của mask bật f₁ và f₂.
-const sumView = { yaw: 2.60, pitch: .53, roll: 0 };
+const sumView = { yaw: 3*Math.PI/4, pitch: Math.asin(1/Math.sqrt(3)), roll: 0 };
 function sumModel(mask, factors = [1,1]) {
   const trees = rounds.map(({tree,nodes},k)=>{
     const weights=[tree.yes,tree.no].map(id=>tree.children.find(n=>n.nodeid===id).leaf * factors[k]);
@@ -58,22 +58,27 @@ function sumTint(z) {
   return z>2 ? "#739af8" : z>1 ? "#94b6ff" : "#bfd8ff";
 }
 
-function sumPoint(i,u,v,z) {
+function sumPoint(i,u,v,z,spatial=false) {
   const active=i===selected;
+  const radius=spatial ? (active?11:8.5) : (active?16:12);
+  const size=spatial ? 12 : 15;
   return `<g data-pick="${i}"><title>${room(homes[i])} · z ≈ ${fmt(z,6)}</title>
-    <circle cx="${u}" cy="${v}" r="${active?16:12}" fill="${active?navy:"white"}" stroke="${active?"white":navy}" stroke-width="${active?3:1.5}"/>
-    ${text(u,v+5,homes[i].id,active?"white":navy,"middle",15)}</g>`;
+    ${spatial ? `<circle cx="${u}" cy="${v}" r="15" fill="transparent"/>` : ""}
+    <circle cx="${u}" cy="${v}" r="${radius}" fill="${active?navy:"white"}" stroke="${active?"white":navy}" stroke-width="${spatial ? (active?2:1.2) : (active?3:1.5)}"/>
+    ${text(u,v+size/3,homes[i].id,active?"white":navy,"middle",size)}</g>`;
 }
 
 function sumSurface(model,regions) {
   function draw(frame=model,faces=regions) {
     const view=state.surfaceView ?? sumView;
     const rotate=camera(view,310,285);
-    const project=(x,y,z)=>rotate(35*(x-5),94*(y-4.5),58*(z-.5));
-    const axes=axes3D(project,distanceTicks,priceTicks,[-2,-1,0,1,2,3],positiveBlue,amber,[-14,0,20]);
+    // Một đơn vị trên cả ba trục có cùng độ dài trước phép chiếu.
+    const unit=43;
+    const project=(x,y,z)=>rotate(unit*(x-4.5),unit*(y-3),unit*(z-.5));
+    const axes=axes3D(project,[0,1,2,3,4,5,6,7,8,9],[0,1,2,3,4,5,6],[-2,-1,0,1,2,3],positiveBlue,amber,[-26,0,0],0);
     const above=Math.sin(view.pitch)>=0;
     // Các mặt song song nên thứ tự vẽ theo z đảo chiều khi nhìn từ dưới.
-    const layers=faces.concat({x0:1,x1:9,y0:3,y1:6,z:0,reference:true})
+    const layers=faces.concat({x0:0,x1:9,y0:0,y1:6,z:0,reference:true})
       .sort((a,b)=>above ? a.z-b.z : b.z-a.z);
     const body=layers.map(({x0,x1,y0,y1,z,reference})=>{
       const corners=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>project(x,y,z));
@@ -85,17 +90,17 @@ function sumSurface(model,regions) {
       roomCoords.forEach(([x,y],i)=>{
         if(y==null || x<x0 || x>x1 || y<y0 || y>y1 || frame.at(i)!==z) return;
         const [u,v,depth]=project(x,y,z);
-        points.push({depth,shape:sumPoint(i,u,v,z)});
+        points.push({depth,shape:sumPoint(i,u,v,z,true)});
       });
       return face+points.sort((a,b)=>a.depth-b.depth).map(p=>p.shape).join("");
     }).join("");
     const [x,y]=roomCoords[selected];
     let guides="";
     if(y!=null) {
-      const foot=project(x,y,-2);
+      const foot=project(x,y,0);
       guides=segment(foot,project(x,y,frame.at(selected)),ink,1.6,"4 4")
-        +segment(foot,project(x,3,-2),positiveBlue,1.6,"4 4")
-        +segment(foot,project(1,y,-2),amber,1.6,"4 4");
+        +segment(foot,project(x,0,0),positiveBlue,1.6,"4 4")
+        +segment(foot,project(0,y,0),amber,1.6,"4 4");
     }
     return axes.back+(above?guides:"")+body+(above?"":guides)+axes.front;
   }

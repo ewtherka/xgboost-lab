@@ -351,12 +351,12 @@ function camera({yaw,pitch,roll=0},cx,cy) {
 
 // Mỗi nhãn có một vị trí 3D duy nhất. Dùng cùng phép chiếu với mặt đồ thị,
 // chỉ giữ chữ đọc ngang. Khoảng cách dưới đây tính bằng đơn vị của mô hình.
-function axes3D(project,xs,ys,zs,xc,yc,yOffset=[-19,0,-25]) {
-  const origin=project(xs[0],ys[0],zs[0]);
+function axes3D(project,xs,ys,zs,xc,yc,yOffset=[-19,0,-25],zBase=zs[0]) {
+  const origin=project(xs[0],ys[0],zBase);
   const ranges=[xs,ys,zs];
   const at=[
-    x=>project(x,ys[0],zs[0]),
-    y=>project(xs[0],y,zs[0]),
+    x=>project(x,ys[0],zBase),
+    y=>project(xs[0],y,zBase),
     z=>project(xs[0],ys[0],z)
   ];
   // Ba vectơ đơn vị của khung sau khi quay, gồm cả chiều sâu.
@@ -367,15 +367,16 @@ function axes3D(project,xs,ys,zs,xc,yc,yOffset=[-19,0,-25]) {
   });
   const move=(p,delta,k=1)=>p.map((c,j)=>c+k*delta.reduce((s,d,i)=>s+d*basis[i][j],0));
   const label=(p,value,color)=>text(p[0],p[1]+5,value,color,"middle",16);
-  const common=xs[0]===ys[0] && xs[0]===zs[0];
+  const common=xs[0]===ys[0] && xs[0]===zBase;
   const layers={back:"",front:""};
   function axis(i,color,offset) {
     const name="XYZ"[i], values=ranges[i], end=at[i](values.at(-1));
     const title=end.map((p,j)=>p+21*basis[i][j]);
-    let g=line(origin[0],origin[1],end[0],end[1],color,2)+label(title,name,color);
+    const start=at[i](values[0]);
+    let g=line(start[0],start[1],end[0],end[1],color,2)+label(title,name,color);
     for(const value of values) {
-      if(common && value===values[0]) {
-        if(i===0) g+=label(move(origin,[0,0,-25]),fmt(value,2),ink);
+      if(common && value===zBase) {
+        if(i===0) g+=label(move(origin,zBase===zs[0] ? [0,0,-25] : [-28,-6,0]),fmt(value,2),ink);
         continue;
       }
       const p=at[i](value), tick=move(p,offset,.3);
@@ -387,9 +388,9 @@ function axes3D(project,xs,ys,zs,xc,yc,yOffset=[-19,0,-25]) {
     const far=basis.every((v,j)=>i===j || v[2]>0);
     layers[far ? "back" : "front"]+=`<g class="axis" data-axis="${name}" pointer-events="none">${g}</g>`;
   }
-  axis(0,xc,[0,-9,-22]);
+  axis(0,xc,zBase===zs[0] ? [0,-9,-22] : [0,-26,0]);
   axis(1,yc,yOffset);
-  axis(2,ink,[-30,0,0]);
+  axis(2,ink,zBase===zs[0] ? [-30,0,0] : [-16,16,0]);
   return layers;
 }
 
