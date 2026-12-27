@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhúng demo · XGBoost Lab</title>
+<link rel="icon" href="../assets/logo.svg"><link rel="stylesheet" href="../site.css?v=frame1">
+<style>
+main{width:min(94%,72rem);margin:2rem auto 4rem}
+h1{margin:1rem 0 .5rem}
+a{color:var(--blue);font-weight:700}
+iframe{display:block;width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:.8rem}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.5rem;margin:.4rem 0 1rem}
+input,textarea{font:inherit;font-size:.9rem;color:var(--navy);padding:.6rem;min-width:0;border:1px solid var(--line);border-radius:.5rem}
+select{min-width:0;max-width:100%}
+p{margin-bottom:1rem}
+label{font-weight:700}
+</style>
+<script defer src="gallery.js"></script>
+</head><body><main>
+<a href="../">← XGBoost Lab</a>
+<h1>Nhúng demo</h1>
+<p>Chọn một phần để xem thử và sao chép liên kết hoặc mã HTML.</p>
+<label class="controls">Phần trình chiếu <select id="demo">
+<option value="00.html" data-frame="00.html?embed=1">00 · Bài toán và dữ liệu</option>
+<option value="01.html" data-frame="01.html?embed=1">01 · Boosting</option>
+<option value="embed/cay-1.html" data-frame="embed/cay-1.html">Cây 1 · Khoảng cách</option>
+<option value="embed/phan-du.html" data-frame="embed/phan-du.html" selected>Phần dư · Hai điểm lá</option>
+<option value="embed/cay-2.html" data-frame="embed/cay-2.html">Cây 2 · Giá thuê</option>
+<option value="embed/phan-loai.html" data-frame="embed/phan-loai.html">Phân loại 2D</option>
+<option value="embed/phan-loai-3d.html" data-frame="embed/phan-loai-3d.html">Phân loại 3D</option>
+<option value="02.html" data-frame="02.html?embed=1">02 · Lỗi và số hạng phạt</option>
+<option value="03.html" data-frame="03.html?embed=1">03 · Xấp xỉ Taylor</option>
+<option value="04.html" data-frame="04.html?embed=1">04 · Điểm lá tối ưu</option>
+<option value="05.html" data-frame="05.html?embed=1">05 · Tìm ngưỡng chia</option>
+<option value="06.html" data-frame="06.html?embed=1">06 · Tốc độ học</option>
+<option value="07.html" data-frame="07.html?embed=1">07 · Điểm chia xấp xỉ</option>
+<option value="08.html" data-frame="08.html?embed=1">08 · Phân vị có trọng số</option>
+<option value="09.html" data-frame="09.html?embed=1">09 · Gộp và rút gọn</option>
+<option value="10.html" data-frame="10.html?embed=1">10 · Giá trị bị thiếu</option>
+<option value="11.html" data-frame="11.html?embed=1">11 · Đọc dữ liệu theo khối</option>
+<option value="12.html" data-frame="12.html?embed=1">12 · Đánh giá kết quả</option>
+</select></label>
+<label for="url">Liên kết chia sẻ</label>
+<div class="row"><input id="url" readonly><button data-copy="url" class="primary">Sao chép link</button></div>
+<p class="note">Canva dùng Iframely để nhận diện liên kết. Bạn chỉ có thể nhúng trực tiếp khi nền tảng hỗ trợ nguồn này. Khung dưới đây dùng iframe của trình duyệt.</p>
+<iframe id="example" title="Thử demo tương tác"></iframe>
+<h2>Nhúng vào trang web</h2>
+<p>Dán đoạn mã sau vào trang hỗ trợ iframe. Khung có tỉ lệ 16:9 và cần JavaScript để tương tác.</p>
+<label for="code">Mã HTML</label>
+<div class="row"><textarea id="code" rows="4" readonly></textarea><button data-copy="code">Sao chép mã</button></div>
+<p id="status" role="status"></p>
+<p lang="en" class="note">For publishers, choose a section above and copy its iframe code. Each public share URL advertises a static Iframely discovery link in the HTML head. The demo runs in the browser without sign-in. JavaScript is required for interaction, not discovery.</p>
+</main></body></html>

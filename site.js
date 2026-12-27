@@ -2,11 +2,26 @@
 const isHome = !document.body.hasAttribute("data-lab");
 const idx = Number(document.body.dataset.lab);
 const $ = id => document.getElementById(id);
+const part=document.body.dataset.part;
+if (part || (!isHome && new URLSearchParams(location.search).get("embed")==="1")) {
+  document.body.classList.add("embedded");
+  // Khung trình chiếu 16:9 giữ cùng bố cục khi thay đổi kích thước.
+  const main=$("main");
+  function fitFrame() {
+    const height=Math.max(720,Math.min(980,main.offsetHeight+4));
+    document.body.style.zoom=Math.min(window.innerWidth/1280,window.innerHeight/height);
+  }
+  fitFrame();
+  new ResizeObserver(fitFrame).observe(main);
+  window.addEventListener("resize",fitFrame);
+}
 const homes = [["A", 1, 3.5, 1], ["B", 2, null, 1], ["C", 3, 5, 1], ["D", 4, 5, 0], ["E", 5, 3, 0], ["F", 6, 5.5, 0], ["G", 7, 3.5, 1], ["H", 8, 4, 1], ["I", 9, 6, 0]].map(([id, x, rent, y]) => ({ id, x, rent, y }));
 const rounds = [{"tree": {"nodeid": 0, "depth": 0, "split": "x", "split_condition": 3.5, "yes": 1, "no": 2, "missing": 1, "children": [{"nodeid": 1, "leaf": 1.5}, {"nodeid": 2, "leaf": -0.571428597}]}, "nodes": [1, 1, 1, 2, 2, 2, 2, 2, 2], "z": [1.5, 1.5, 1.5, -0.5714285969734192, -0.5714285969734192, -0.5714285969734192, -0.5714285969734192, -0.5714285969734192, -0.5714285969734192], "p": [0.8175744414329529, 0.8175744414329529, 0.8175744414329529, 0.36090725660324097, 0.36090725660324097, 0.36090725660324097, 0.36090725660324097, 0.36090725660324097, 0.36090725660324097]}, {"tree": {"nodeid": 0, "depth": 0, "split": "rent", "split_condition": 4.5, "yes": 1, "no": 2, "missing": 1, "children": [{"nodeid": 1, "leaf": 1.03376472}, {"nodeid": 2, "leaf": -0.825122535}]}, "nodes": [1, 1, 2, 2, 1, 2, 1, 1, 2], "z": [2.5337648391723633, 2.5337648391723633, 0.6748774647712708, -1.3965511322021484, 0.46233612298965454, -1.3965511322021484, 0.46233612298965454, 0.46233612298965454, -1.3965511322021484], "p": [0.9264752268791199, 0.9264752268791199, 0.6625944375991821, 0.19836395978927612, 0.6135682463645935, 0.19836395978927612, 0.6135682463645935, 0.6135682463645935, 0.19836395978927612]}];
 const fmt = (n, d = 3) => Number(n.toFixed(d)).toLocaleString("vi-VN", { maximumFractionDigits: d });
 
 let selected = Math.max(0,homes.findIndex(r=>r.id===new URLSearchParams(location.search).get("room")));
+if (part && !new URLSearchParams(location.search).has("room"))
+  selected=homes.findIndex(r=>r.id==="G");
 let linkedRoom;
 function linkRoom() {
   if (linkedRoom===selected && (!idx || document.querySelector(".location a")?.search)) return;
@@ -28,7 +43,7 @@ if ($("dialog")) {
   };
   $("dismiss").onclick = () => $("dialog").close();
 }
-if (!isHome) {
+if ($("catalog")) {
   const narrow = matchMedia("(max-width: 65rem)");
   function layoutNav() {
     const nav = $("catalog");
@@ -41,7 +56,7 @@ if (!isHome) {
     $("list").removeAttribute("popovertarget");
     $("list").onclick=()=>location.assign("index.html#labs");
   }
-} else {
+} else if (isHome) {
   $("records").onclick = e => {
     const btn = e.target.closest("[data-pick]");
     if (btn) location.assign("01.html?room="+homes[+btn.dataset.pick].id);

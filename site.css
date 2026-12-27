@@ -479,3 +479,33 @@ main.container{container-type:inline-size}
  #listings .data{font-size:.8rem}
  .dataset .cta{padding-inline:.7rem;gap:.6rem}
 }
+
+/* Bản nhúng dùng cùng dữ liệu, bộ điều khiển và hàm vẽ với trang đầy đủ. */
+html:has(.embedded){scrollbar-gutter:auto}
+body.embedded{background:white;inline-size:1280px;margin-inline:auto}
+.embedded .workspace{background:white;display:block}
+.embedded .workspace main,.embedded>main{max-inline-size:none;padding:12px 22px;container-type:inline-size}
+.embedded :is(header,nav,footer,.skip,.location,#math,.jump){display:none}
+.embedded #body{margin:0}
+.embedded #body h1{font-size:1.45rem;margin:.2rem 0}
+.embedded .intro{font-size:.9rem;max-inline-size:none}
+.embedded .controls,.embedded .figure{margin:.5rem 0;padding:.65rem}
+.embedded .dataLayout{margin-top:1rem}
+.embedded .dataLayout .cta{display:none}
+.embedded .labPlot{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:1.4rem}
+.embedded .bridge{display:grid;grid-template-columns:54% 46%;align-items:center}
+.embedded .leafCards{display:block;font-size:1rem}
+.embedded .roomStrip{display:flex;margin-top:0}
+.embedded .roomStrip strong{margin-inline-start:auto}
+.embedded .labPlot svg.planes{max-height:364px}
+.embedded[data-part] :is(.lesson,.stageFoot,#body>h1,#question){display:none}
+.embedded[data-part] .figure{padding:.55rem;border:none;box-shadow:none}
+.embedded[data-part] .result{font-size:1rem;padding:.75rem}
+.embedded[data-part="phan-du"] .bridge svg.surface{max-height:465px}
+.embedded[data-part="phan-du"] .axisKey{font-size:1rem}
+.embedded[data-part] .labPlot svg.graph:not(.planes){max-height:440px}
+.embedded[data-part] .labPlot .tree svg{max-height:160px}
+.embedded[data-part] .labPlot aside{margin:0;font-size:1rem}
+.embedded[data-part] .labPlot section h2{margin-bottom:.4rem}
+.embedded[data-part] .cutControl{margin:.5rem 0 0}
+.embedded[data-part] .labPlot .caption{font-size:.85rem}

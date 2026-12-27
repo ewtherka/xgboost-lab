@@ -204,51 +204,49 @@ function surface(fn, x0, x1, n, selectedX, lambda, xname, zname, discrete = fals
     function project(x,y,z) {
       return transform(((x-x0)/(x1-x0)-0.5)*340,((y-y0)/(y1-y0)-0.5)*230,((z-lo)/(hi-lo)-0.5)*169);
     }
-    // Đo nét đứt trong không gian 3D để từng nét co ngắn cùng đường dóng khi xoay.
-    function segment(a,b,c,w=1,d="") {
-      if (!d) return line(a[0],a[1],b[0],b[1],c,w);
-      const length=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-      if (length<1e-6) return "";
-      return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" pathLength="${length}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${d}"/>`;
-    }
     const point = (i, j) => project(u(i), vAt(j), heights[i][j]);
-    let g = "",
-      faces = [];
+    // Các dải theo Y không cắt nhau. Vẽ từ dải xa tới dải gần,
+    // rồi theo độ sâu của từng ô trong dải.
+    const rows=Array.from({length:m},()=>[]);
+    const fromLowY=project(x0,y0,lo)[2]>=project(x0,y1,lo)[2];
+    let floor="";
     const gridX=pair || discrete ? ticks : Array.from({length:n/4+1},(_,i)=>u(i*4));
     const gridY=pair ? ys : [0,.25,.5,.75,1];
-    for(const y of gridY) g+=segment(project(ticks[0],y,lo),project(ticks.at(-1),y,lo),gray);
-    for(const x of gridX) g+=segment(project(x,ys[0],lo),project(x,ys.at(-1),lo),gray);
+    for(const y of gridY) floor+=segment(project(ticks[0],y,lo),project(ticks.at(-1),y,lo),gray);
+    for(const x of gridX) floor+=segment(project(x,ys[0],lo),project(x,ys.at(-1),lo),gray);
     for (let i = 0; i < n; i++)
       for (let j = 0; j < m; j++) {
         const vertices = [point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1)],
           v = (heights[i][j] - lo) / (hi - lo);
-        faces.push([
-          sum(vertices.map((t) => t[2])),
-          `<polygon points="${vertices.map((t) => t[0] + "," + t[1]).join(" ")}" fill="hsl(${211 + 24 * v} 49% ${77 - 32 * v}%)" stroke="${"#284399"}" stroke-width="0.65"/>`,
+        rows[j].push([
+          sum(vertices.map((t) => t[2]))/4,
+          `<polygon points="${vertices.map((t) => t[0] + "," + t[1]).join(" ")}" fill="hsl(${211 + 24 * v} 49% ${77 - 32 * v}%)" stroke="#284399" stroke-width="0.65"/>`,
         ]);
       }
     const zs=Array.from({length:divisions+1},(_,i)=>lo+(hi-lo)*i/divisions);
     const here = project(selectedX, lambda, fn(selectedX, lambda));
-    const axes=axes3D(project,ticks,ys,lo,hi,zs,xc,yc,[here]);
+    const axes=axes3D(project,ticks,ys,zs,xc,yc);
     const below=Math.sin(view.pitch)<0;
-    const axesInFront=below || (Math.sin(view.yaw)<0 && Math.cos(view.yaw)>0);
-    const grid=g;
-    g=(below ? "" : grid)+(axesInFront ? "" : axes.strokes);
-    g += faces
-      .sort((a, b) => a[0] - b[0])
-      .map((t) => t[1])
-      .join("");
+    const foot=project(selectedX,lambda,lo);
+    floor+=segment(here,foot,ink,2,"4 4");
+    let slice="";
     if (pair) {
-      const foot = project(selectedX,lambda,lo);
-      g += segment(foot,project(selectedX,y0,lo),xc,2.5,"5 3")
-         + segment(foot,project(x0,lambda,lo),yc,2.5,"5 3");
+      floor+=segment(foot,project(selectedX,y0,lo),xc,2.5,"5 3")
+        +segment(foot,project(x0,lambda,lo),yc,2.5,"5 3");
     } else {
-      const trace = Array.from({length:n+1},(_,i) => project(u(i),lambda,fn(u(i),lambda)));
-      g += `<polyline fill="none" points="${trace.map(t => t[0]+","+t[1]).join(" ")}" stroke="#f79639" stroke-width="4"/>`;
-      if (discrete) g += trace.map(t => dot(t[0],t[1],orange,4)).join("");
+      const trace=Array.from({length:n+1},(_,i)=>project(u(i),lambda,fn(u(i),lambda)));
+      slice+=`<polyline fill="none" points="${trace.map(t=>t[0]+","+t[1]).join(" ")}" stroke="#f79639" stroke-width="4"/>`;
+      if(discrete) slice+=trace.map(p=>dot(p[0],p[1],orange,4)).join("");
     }
-    g += segment(here,project(selectedX,lambda,lo),ink,2,"4 4") + dot(here[0],here[1],ink,8);
-    return g+(below ? grid : "")+(axesInFront ? axes.strokes : "")+axes.labels;
+    slice+=dot(here[0],here[1],ink,8);
+    const bands=rows.map(row=>row.sort((a,b)=>a[0]-b[0]).map(t=>t[1]).join(""));
+    const pos=(lambda-y0)*m/(y1-y0);
+    // Vẽ lát cắt ngay sau ô chứa nó, trước các dải gần hơn.
+    if(fromLowY) bands.reverse();
+    const slot=fromLowY ? m-pos : pos;
+    bands.splice(Math.min(m,Math.floor(slot)+1),0,slice);
+    const mesh=bands.join("");
+    return (below ? "" : floor)+axes.back+mesh+(below ? floor : "")+axes.front;
   }
   const yname = pair ? "Điểm lá phải" : "Hệ số phạt λ";
   return (
@@ -259,7 +257,7 @@ function surface(fn, x0, x1, n, selectedX, lambda, xname, zname, discrete = fals
     (discrete ? '<p class="caption">Chỉ các ngưỡng nguyên có ý nghĩa.</p>' : "")
   );
 }
-// Chỉ chiếu lại hình học. Tên trục và các nút giữ nguyên vị trí khi xoay.
+// Góc nhìn ban đầu của hai loại đồ thị.
 const defaultView = { yaw: -0.63, pitch: 0.63, roll: 0 };
 const planeView = { yaw: 0.54, pitch: 0.30, roll: 0 };
 let drawScene;
@@ -317,7 +315,8 @@ function bindRotation() {
   host.ondblclick = reset;
   host.onpointerdown = e => {
     if (!e.isPrimary || e.button!==0) return;
-    drag = {id:e.pointerId,x:e.clientX,y:e.clientY,...view(),spin:e.shiftKey,sx:2*Math.PI/scene.clientWidth,sy:2*Math.PI/scene.clientHeight};
+    const bounds=scene.getBoundingClientRect();
+    drag = {id:e.pointerId,x:e.clientX,y:e.clientY,...view(),spin:e.shiftKey,sx:2*Math.PI/bounds.width,sy:2*Math.PI/bounds.height};
   };
   host.onpointermove = e => {
     if (e.pointerId!==drag?.id) return;
@@ -350,84 +349,56 @@ function camera({yaw,pitch,roll=0},cx,cy) {
   };
 }
 
-// Vạch chia luôn nằm đúng vị trí chiếu. Nhãn đi theo pháp tuyến cố định
-// của từng trục, không đổi phía khi góc nhìn đi qua mặt đáy.
-function axes3D(project,xs,ys,lo,hi,zs,xc,yc,obstacles=[]) {
-  const x0=xs[0], y0=ys[0], [x,y]=project(x0,y0,lo);
-  const [cx,cy]=project((x0+xs.at(-1))/2,(y0+ys.at(-1))/2,(lo+hi)/2);
-  // Chỉ gộp khi cả ba cận dưới thật sự bằng nhau tại cùng một đỉnh.
-  const sharedCorner=x0===y0 && y0===lo;
-  const boxes=obstacles.map(([u,v])=>[u,v,17,17]);
-  let strokes="";
-  function axis(name,at,values,color,side) {
-    const [u,v]=at(values.at(-1));
-    const length=Math.hypot(u-x,v-y);
-    // Nhìn thẳng dọc trục thì tất cả các vạch trùng nhau.
-    const tx=length>1e-6 ? (u-x)/length : 1;
-    const ty=length>1e-6 ? (v-y)/length : 0;
-    const nx=-ty*side, ny=tx*side;
-    strokes+=line(x,y,u,v,color,2);
-    const ticks=values.map(t=>{
-      const [a,b]=at(t), label=fmt(t,2);
-      if(!sharedCorner || t!==values[0]) strokes+=line(a,b,a+nx*6,b+ny*6,color,1.5);
-      return {a,b,label,half:label.length*4.8};
-    });
-    // Khi trục bị thu ngắn, giãn đều hàng số và nối mỗi số về đúng vạch.
-    const spacing=length/(ticks.length-1);
-    const width=Math.max(...ticks.slice(1).map(({half},i)=>half+ticks[i].half))+5;
-    const step=Math.max(spacing,Math.min(width/Math.abs(tx),21/Math.abs(ty)));
-    const extra=step-spacing;
-    // Dịch cả dãy dọc trục trước nếu một đầu sắp ra ngoài khung.
-    let shift=0;
-    for(const [i,{a,b,half}] of ticks.entries()) {
-      const along=extra*(i-(ticks.length-1)/2);
-      for(const [pos,tangent,limit] of [[a+22*nx-cx,tx,cx-half-5],[b+22*ny-cy,ty,cy-14]]) {
-        const edge=pos+(along+shift)*tangent;
-        if(Math.abs(edge)>limit && Math.abs(tangent)>1e-6)
-          shift+=(Math.sign(edge)*limit-edge)/tangent;
+// Mỗi nhãn có một vị trí 3D duy nhất. Dùng cùng phép chiếu với mặt đồ thị,
+// chỉ giữ chữ đọc ngang. Khoảng cách dưới đây tính bằng đơn vị của mô hình.
+function axes3D(project,xs,ys,zs,xc,yc,yOffset=[-19,0,-25]) {
+  const origin=project(xs[0],ys[0],zs[0]);
+  const ranges=[xs,ys,zs];
+  const at=[
+    x=>project(x,ys[0],zs[0]),
+    y=>project(xs[0],y,zs[0]),
+    z=>project(xs[0],ys[0],z)
+  ];
+  // Ba vectơ đơn vị của khung sau khi quay, gồm cả chiều sâu.
+  const basis=ranges.map((values,i)=>{
+    const v=at[i](values.at(-1)).map((p,j)=>p-origin[j]);
+    const length=Math.hypot(...v);
+    return v.map(k=>k/length);
+  });
+  const move=(p,delta,k=1)=>p.map((c,j)=>c+k*delta.reduce((s,d,i)=>s+d*basis[i][j],0));
+  const label=(p,value,color)=>text(p[0],p[1]+5,value,color,"middle",16);
+  const common=xs[0]===ys[0] && xs[0]===zs[0];
+  const layers={back:"",front:""};
+  function axis(i,color,offset) {
+    const name="XYZ"[i], values=ranges[i], end=at[i](values.at(-1));
+    const title=end.map((p,j)=>p+21*basis[i][j]);
+    let g=line(origin[0],origin[1],end[0],end[1],color,2)+label(title,name,color);
+    for(const value of values) {
+      if(common && value===values[0]) {
+        if(i===0) g+=label(move(origin,[0,0,-25]),fmt(value,2),ink);
+        continue;
       }
+      const p=at[i](value), tick=move(p,offset,.3);
+      g+=line(p[0],p[1],tick[0],tick[1],color,1.5)
+        +label(move(p,offset),fmt(value,2),color);
     }
-    let last=-Infinity;
-    function place(a,b,label,half,along,offset,paint=color) {
-      // Chỉ dịch nhãn ra xa trục hoặc dọc theo trục để tránh tên phòng,
-      // mép hình và các nhãn của trục khác. Không bỏ vạch khi hết chỗ.
-      let px,py,backup;
-      search: for(let radius=0;radius<=400;radius+=5) {
-        for(let d=0;d*2<=radius;d+=5) {
-          const dist=offset+radius-2*d;
-          for(const delta of (d ? [-d,d] : [0])) {
-            px=a+tx*(along+delta)+nx*dist;
-            py=b+ty*(along+delta)+ny*dist;
-            if(px<half+4 || px>2*cx-half-4 || py<13 || py>2*cy-13) continue;
-            if(boxes.some(([bx,by,w,h])=>Math.abs(px-bx)<half+w+3 && Math.abs(py-by)<h+10)) continue;
-            if(!offset || (px-x)*tx+(py-y)*ty>=last+4) {
-              backup=null;
-              break search;
-            }
-            backup??=[px,py];
-          }
-        }
-      }
-      if(backup) [px,py]=backup;
-      last=(px-x)*tx+(py-y)*ty;
-      boxes.push([px,py,half,10]);
-      if(Math.hypot(px-a,py-b)>Math.max(22,offset+2)) strokes+=line(a,b,px,py,paint,.85);
-      return text(px,py+5,label,paint,"middle",16);
-    }
-    const numbers=ticks.map(({a,b,label,half},i)=>{
-      if(sharedCorner && i===0) {
-        if(name!=="X") return "";
-        return place(a,b,label,half,-10,24,ink);
-      }
-      return place(a,b,label,half,shift+extra*(i-(ticks.length-1)/2),22);
-    }).join("");
-    const title=place(u,v,name,6,19,0);
-    return `<g data-axis="${name}">${title}${numbers}</g>`;
+    // Một cạnh ở phía xa khi cả hai mặt kề cạnh đó đều quay lưng
+    // về phía người xem. Nét, vạch và chữ cùng nằm trong một nhóm SVG.
+    const far=basis.every((v,j)=>i===j || v[2]>0);
+    layers[far ? "back" : "front"]+=`<g class="axis" data-axis="${name}" pointer-events="none">${g}</g>`;
   }
-  const labels=axis("X",t=>project(t,y0,lo),xs,xc,1)
-    +axis("Y",t=>project(x0,t,lo),ys,yc,-1)
-    +axis("Z",t=>project(x0,y0,t),zs,ink,-1);
-  return {strokes,labels:`<g class="axis" pointer-events="none">${labels}</g>`};
+  axis(0,xc,[0,-9,-22]);
+  axis(1,yc,yOffset);
+  axis(2,ink,[-30,0,0]);
+  return layers;
+}
+
+// Giữ cả độ dài và nhịp nét đứt trong hệ tọa độ 3D.
+function segment(a,b,c,w=1,d="") {
+  if (!d) return line(a[0],a[1],b[0],b[1],c,w);
+  const length=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  if (length<1e-6) return "";
+  return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" pathLength="${length}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${d}"/>`;
 }
 
 const navy = "#142343", positiveBlue = "#2452d1";
@@ -603,27 +574,28 @@ function scoreCloud(cutZ) {
     const project=(x,y,z)=>transform(35*(x-5),94*(y-4.5),58*(z-.5));
     const corners=[[1,3],[9,3],[9,6],[1,6]].map(([x,y])=>project(x,y,cutZ).slice(0,2));
     const plane=`<polygon points="${corners.join(" ")}" fill="#5170ff" fill-opacity=".24" stroke="#315fe9" stroke-width="1.8"/>`;
-    const points=[];
+    const axes=axes3D(project,distanceTicks,priceTicks,[-2,-1,0,1,2,3],
+      positiveBlue,amber,[-14,0,20]);
+    const above=Math.sin(view.pitch)>=0;
+    const far=[],near=[];
+    const layer=z=>(z<cutZ)===above ? far : near;
     roomCoords.forEach(([x,y],i)=>{
       if(y==null) return;
-      const [u,v,depth]=project(x,y,rounds[1].z[i]);
-      points.push({i,u,v,depth,shape:roomPoint(i,u,v,cutZ)});
+      const z=rounds[1].z[i], [u,v,depth]=project(x,y,z);
+      layer(z).push({depth,shape:roomPoint(i,u,v,cutZ)});
     });
-    // Khi hai điểm trùng nhau theo hướng nhìn, ưu tiên hiển thị phòng đang chọn.
-    points.sort((a,b)=>Number(a.i===selected)-Number(b.i===selected) || a.depth-b.depth);
+    const points=list=>list.sort((a,b)=>a.depth-b.depth).map(p=>p.shape).join("");
     const [x,y]=roomCoords[selected];
     let guides="";
     if(y!=null) {
-      const [u,v]=project(x,y,-2);
-      for(const [a,b,z,color] of [[x,y,rounds[1].z[selected],ink],[x,3,-2,positiveBlue],[1,y,-2,amber]]) {
-        const [ex,ey]=project(a,b,z);
-        guides+=line(u,v,ex,ey,color,1.6,"4 4");
-      }
-      guides+=dot(u,v,ink,4);
+      const foot=project(x,y,-2);
+      guides=segment(foot,project(x,y,rounds[1].z[selected]),ink,1.6,"4 4")
+        +segment(foot,project(x,3,-2),positiveBlue,1.6,"4 4")
+        +segment(foot,project(1,y,-2),amber,1.6,"4 4")
+        +dot(foot[0],foot[1],ink,4);
     }
-    const axes=axes3D(project,distanceTicks,priceTicks,-2,3,[-2,-1,0,1,2,3],
-      positiveBlue,amber,points.map(({u,v})=>[u,v]));
-    return plane+guides+axes.strokes+points.map(point=>point.shape).join("")+axes.labels;
+    return axes.back+(above ? guides : "")+points(far)+plane
+      +(above ? "" : guides)+axes.front+points(near);
   }
   return axisNames+`<div class="axisKey"><b>Z · Tổng điểm (logit)</b></div>`
     +orbitChart(620,570,"X là khoảng cách (km), Y là giá thuê (triệu đồng/tháng). Độ cao là tổng điểm z. Mặt xanh là ngưỡng phân loại.","graph planes",draw);
@@ -1310,7 +1282,7 @@ function benchmark() {
 }
 
 
-$("reset").onclick=()=>{
+if ($("reset")) $("reset").onclick=()=>{
   state={};
   fresh=true;
   selected=0;
@@ -1325,13 +1297,13 @@ document.addEventListener("click", (e) => {
   const button = e.target.closest("[data-pick]");
   if (!button) return;
   if (idx === 1) {
-    if ($("dialog").open) $("dialog").close();
+    if ($("dialog")?.open) $("dialog").close();
     chooseRoom(+button.dataset.pick);
     if (button.matches("button.missingB")) document.querySelector(".missingB").focus({preventScroll:true});
     return;
   }
   selected = +button.dataset.pick;
-  if ($("dialog").open) $("dialog").close();
+  if ($("dialog")?.open) $("dialog").close();
   if ($("home")) $("home").value = selected;
   render();
 });
@@ -1391,11 +1363,11 @@ const equations = [
   ],
 ];
 function openLesson() {
-  const hash=location.hash;
+  const hash=part ? "#"+part : location.hash;
   state.bridge=state.space=hash==="#phan-du";
   state.spatial=hash==="#phan-loai-3d";
   state.classify=state.spatial || hash==="#phan-loai";
-  state.step=selected;
+  state.step=selected+(hash==="#cay-2" ? homes.length : 0);
   fresh=true;
   render();
 }
