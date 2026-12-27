@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tìm ngưỡng chia · XGBoost Lab</title>
+<link rel="iframely" type="text/html" href="https://ewtherka.github.io/xgboost-lab/embed/4-7.html" media="aspect-ratio: 16/9">
+<link rel="icon" href="../assets/logo.svg">
+<link rel="stylesheet" href="../assets/figtree/font.css">
+<link rel="stylesheet" href="../split.css?v=1">
+<script defer src="../site.js?v=split1"></script>
+<script defer src="../assets/katex/katex.min.js?v=0.19.3"></script>
+<script defer src="../split.js?v=1"></script>
+</head><body data-lab="4" data-part="4-7">
+<main>
+<header class="extra" inert>
+<h1>f₁ · Khoảng cách</h1><div id="views" role="radiogroup" aria-label="Cách xem điểm lá">
+<label><input name="view" type="radio" value="calc" checked><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 14h14M9 3v0M9 17v0"/></svg>Thế số</span></label>
+<label><input name="view" type="radio" value="chart"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2v16h16M5 5q5 18 12-2"/></svg>Đồ thị 2D</span></label>
+</div>
+
+<div class="labelkey"><span class="y1"><i class="dot"></i>Đã thuê · 1</span><span class="y0"><i class="dot"></i>Chưa thuê · 0</span></div>
+<div class="config"><span>λ = 0,25</span><span>γ = 0</span></div>
+<button id="action"></button>
+</header>
+<section class="extra" id="overview" inert>
+ <div id="distance">
+ <div id="ruler"><div id="track"></div><div id="points"></div><div id="grip"><span id="cut"></span></div></div>
+ <span id="km">km</span>
+ <div id="splits" role="slider" aria-label="Ngưỡng chia khoảng cách" aria-valuemin="1.5" aria-valuemax="8.5" tabindex="0"></div>
+ </div>
+ <div id="hist" hidden><div class="hist-caption"><strong>Gain</strong><span>Ngưỡng (km)</span></div></div>
+</section>
+<div id="title">f₁ · Khoảng cách</div>
+<div class="branch">
+<svg class="limbs" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
+<path d="M300 0L0 200" stroke="var(--teal)"/><path d="M300 0L600 200" stroke="var(--violet)"/>
+</svg>
+<div id="rule"></div>
+<span class="answer yes">Có</span><span class="answer no">Không</span>
+<button class="score" id="scoreL" aria-expanded="false" aria-controls="leaves"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+<button class="score" id="scoreR" aria-expanded="false" aria-controls="leaves"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+</div>
+<section class="extra" id="leaves" inert><article id="L"></article><article id="R"></article></section>
+<footer class="extra" inert>
+<div class="metric"><span>Q* cha</span><strong id="pval"></strong></div><span class="sign">−</span>
+<div class="metric"><span>Q* trái</span><strong id="lval"></strong></div><span class="sign">−</span>
+<div class="metric"><span>Q* phải</span><strong id="rval"></strong></div><span class="sign">−</span>
+<div class="metric gamma"><span>γ</span><strong>0</strong></div><span class="sign" id="eq">≈</span>
+<div class="metric last"><span>Gain</span><strong id="gain" aria-live="polite"></strong></div>
+</footer>
+</main>
+</body></html>
