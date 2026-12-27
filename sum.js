@@ -18,16 +18,19 @@ function sumModel(mask, factors = [1,1]) {
 
 function sumReadout(model) {
   const z=model.at(selected), r=chosen();
+  const weights=model.trees.map(t=>t.enabled ? t.weights[t.side(selected)] : 0);
+  // Chỉ dùng dấu bằng khi các số đã làm tròn cộng lại đúng bằng tổng hiển thị.
+  const micros=w=>Math.round(w*1e6);
+  const relation=micros(weights[0])+micros(weights[1])===micros(z) ? "=" : "≈";
   const terms=model.trees.map((t,k)=>{
-    const w=t.weights[t.side(selected)];
-    const term=t.enabled ? fmt(w,6) : "0";
-    return `<span><small>f${k?"₂":"₁"}(${r.id})${t.enabled?"":" · tắt"}</small>${k && t.enabled && w<0 ? `(${term})`:term}</span>`;
+    const w=weights[k], term=fmt(w,6);
+    return `<span><small>f${k?"₂":"₁"}(${r.id})${t.enabled?"":" · tắt"}</small>${k && w<0 ? `(${term})`:term}</span>`;
   });
-  return `<div class="sumCalc" aria-live="polite">
-    ${terms[0]}<b>+</b>${terms[1]}<b>≈</b>
+  return `<div class="sumReadout" aria-live="polite"><div class="sumCalc">
+    ${terms[0]}<b>+</b>${terms[1]}<b>${relation}</b>
     <span class="total"><small>Tổng điểm z</small>${fmt(z,6)}</span>
     <span class="prob"><small>Xác suất thuê</small>${fmt(100*sigmoid(z),2)}%</span>
-  </div>`;
+  </div></div>`;
 }
 
 function sumTrees(model) {
