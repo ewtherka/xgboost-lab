@@ -1,0 +1,549 @@
+#body.flow {
+  --ink: #11294f;
+  --mint: #d9f6ef;
+  --sea: #006455;
+  font-size: clamp(14px, 1.63cqi, 19px);
+  color: var(--ink);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+#scope,
+#steps,
+.epsilon,
+.switches,
+.how,
+.how > span,
+.explain,
+#bottom,
+.facts,
+.buckets,
+.gapList,
+.rooms,
+.scanRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55em;
+}
+#scope {
+  margin: 0.6em 0 0.9em;
+}
+#body.flow h1 {
+  font-size: 1.45em;
+  margin: 0;
+  letter-spacing: -0.04em;
+}
+.flow button {
+  padding: 0.45em 0.8em;
+  min-block-size: 0;
+  font-size: 1em;
+  line-height: 1.35;
+  border-radius: 0.45em;
+  white-space: nowrap;
+}
+.flow button:hover:enabled {
+  box-shadow: 0 0 0 2px #6997f6;
+}
+.flow button:focus-visible {
+  outline: 3px solid #b14707;
+  outline-offset: 2px;
+  z-index: 2;
+}
+.epsilon {
+  font-size: 1.05em;
+  font-weight: 700;
+  gap: 0.35em;
+}
+.switches {
+  background: #ebf1fc;
+  border-radius: 0.6em;
+  padding: 0.2em;
+  gap: 0.2em;
+  font-size: 0.93em;
+}
+.switches button {
+  background: none;
+  border: 0;
+  color: #385681;
+}
+.flow [aria-pressed="true"],
+.flow .primary {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+#steps {
+  gap: 0.4em;
+}
+#steps button {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 0.5em;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 0.55em;
+  padding: 0.62em 0.6em;
+  color: #425879;
+  font-size: 0.95em;
+}
+#steps button span {
+  display: grid;
+  place-items: center;
+  background: #eaf0fc;
+  border-radius: 50%;
+  height: 1.7em;
+  aspect-ratio: 1;
+  color: #425a83;
+}
+#steps .done span {
+  background: var(--mint);
+  color: var(--sea);
+}
+#steps button[aria-pressed="true"] {
+  background: #163eaa;
+  color: white;
+  border-color: #163eaa;
+}
+#steps button[aria-pressed="true"] span {
+  color: #123886;
+  background: white;
+}
+#stage {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 0.9em;
+  margin: 0.78em 0;
+  padding: 1em;
+  min-height: 21.3em;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75em;
+}
+.how h2 {
+  font-size: 1.24em;
+  letter-spacing: -0.024em;
+}
+.how > span {
+  font-size: 0.96em;
+  color: #395175;
+}
+.how .switches {
+  font-size: 1em;
+}
+.dataRow {
+  display: grid;
+  grid-template-columns: 7.3em;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  text-align: center;
+  gap: 0.24em;
+}
+.dataRow > * {
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  min-height: 1.88em;
+  padding: 0.12em 0.05em;
+  border-bottom: 1px solid #e6ebf3;
+}
+.dataRow > b {
+  text-align: left;
+  justify-content: start;
+  padding-left: 0.45em;
+}
+.dataRow button {
+  width: 3.25em;
+  padding: 0.2em 0.3em;
+}
+.numbers .dataRow.green > *,
+.numbers .dataRow.blue > * {
+  background: var(--mint);
+  color: var(--sea);
+  font-weight: 700;
+  border-radius: 0.32em;
+  border: 0;
+}
+.numbers .dataRow.blue > * {
+  color: #173fa5;
+  background: #e7efff;
+}
+.numbers .dataRow.green,
+.numbers .dataRow.blue {
+  margin-top: 0.25em;
+}
+.numbers .keys > * {
+  font-weight: 700;
+  color: #183f9f;
+}
+.mergeGrid .dataRow > * {
+  min-height: 2.3em;
+}
+.explain {
+  background: #f2f6fc;
+  padding: 0.7em 1em;
+  border-radius: 0.55em;
+  font-size: 0.96em;
+}
+.explain > b {
+  white-space: nowrap;
+  color: #1a438e;
+}
+.explain > span {
+  display: grid;
+  gap: 0.22em;
+  text-align: right;
+}
+#bottom {
+  background: var(--ink);
+  color: white;
+  border-radius: 0.76em;
+  line-height: 1.45;
+  padding: 0.85em;
+}
+#bottom div {
+  flex: 1;
+  text-align: center;
+  display: grid;
+  gap: 0.1em;
+}
+#bottom b {
+  font-size: 1.15em;
+  color: #8bf4d9;
+}
+#bottom span {
+  font-size: 0.94em;
+}
+#bottom button {
+  background: transparent;
+  border-color: #8ea9ce;
+  min-width: 7em;
+  color: white;
+}
+#bottom .primary {
+  color: var(--ink);
+  background: white;
+  border-color: white;
+}
+#bottom button:after,
+#bottom button:before {
+  font-size: 1.15em;
+}
+#bottom [data-act="prev"]:before {
+  content: "‹";
+}
+#bottom [data-act="next"]:after {
+  content: "›";
+}
+#logic {
+  padding: 0 1.2em 1em;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+#logic p + p {
+  margin-top: 0.8em;
+}
+.gapList button,
+.buckets button,
+.scanRow button {
+  display: grid;
+  min-width: 0;
+  gap: 0.32em;
+  flex: 1;
+  justify-content: stretch;
+  background: #edf3ff;
+  border-color: transparent;
+  color: #1b4389;
+  padding: 0.65em 0.45em;
+}
+.flow :is(.gapList, .buckets, .scanRow) [aria-pressed="true"] {
+  border-color: #2152d5;
+  background: #e1ecff;
+  color: #143d95;
+  box-shadow: inset 0 0 0 1px #2152d5;
+}
+.gapList small,
+.scanRow small {
+  font-size: 0.95em;
+  font-weight: 500;
+}
+.gapList b {
+  font-size: 1.15em;
+}
+.buckets button {
+  font-weight: 500;
+  font-size: 0.99em;
+  gap: 0.4em;
+}
+.buckets .rooms {
+  gap: 0.28em;
+}
+.rooms > span {
+  display: grid;
+  flex: 1;
+  background: white;
+  padding: 0.44em 0;
+  font-weight: 700;
+  border-radius: 0.34em;
+  font-size: 1.18em;
+}
+.rooms small {
+  font-size: 0.82em;
+  font-weight: 400;
+}
+[aria-pressed="true"] .rooms > span {
+  background: #214fce;
+  color: white;
+}
+.facts {
+  background: #f2f6fc;
+  border-radius: 0.5em;
+  padding: 0.55em 0;
+  text-align: center;
+}
+.facts > div {
+  flex: 1;
+  display: grid;
+  gap: 0.22em;
+}
+.facts small {
+  font-size: 0.95em;
+}
+.facts b {
+  font-size: 1.1em;
+  color: #153e95;
+}
+.facts > div + div {
+  border-left: 1px solid #bdcde9;
+}
+.scanRow {
+  gap: 0.42em;
+}
+.scanRow > b {
+  width: 7em;
+}
+.scanRow + .scanRow {
+  margin-top: 0.42em;
+}
+.scanRow button {
+  padding: 0.45em;
+  gap: 0.18em;
+}
+.scanRow .bar {
+  height: 0.46em;
+  background: #ccd9f3;
+  border-radius: 0.2em;
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  background: #5176e2;
+  width: 100%;
+  height: 100%;
+  transform-origin: left;
+}
+[aria-pressed="true"] .bar i {
+  background: #006b60;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flow button {
+    transition:
+      scale 0.15s,
+      box-shadow 0.18s,
+      background 0.2s,
+      color 0.2s;
+  }
+  .flow button:active {
+    scale: 0.97;
+  }
+  .scanRow button[aria-pressed="true"] .bar i {
+    animation: measure 0.4s;
+  }
+  @keyframes measure {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+body.embedded:has(.flow) {
+  inline-size: min(100%, 223vh);
+}
+.embedded .workspace main:has(.flow) {
+  padding: 0.75vh 1.15vw;
+}
+.embedded:not([data-lab="0"]) #body.flow {
+  display: block;
+  font-size: min(1.61vw, 3.1vh);
+}
+.embedded .flow #scope {
+  margin: 0 0 0.59em;
+}
+.embedded .flow #stage {
+  padding: 0.75em;
+  margin: 0.65em 0;
+  min-height: 18.45em;
+  gap: 0.45em;
+}
+.embedded .flow #steps button {
+  padding: 0.4em 0.65em;
+}
+.embedded .flow #bottom {
+  padding: 0.55em 0.8em;
+}
+.embedded .dataRow > * {
+  min-height: 1.68em;
+}
+.embedded .mergeGrid .dataRow > * {
+  min-height: 2.1em;
+}
+.embedded .explain {
+  padding: 0.58em 0.82em;
+}
+@media (min-aspect-ratio: 7/3) {
+  body.embedded:has(.flow) {
+    inline-size: min(100%, 321vh);
+  }
+  .embedded:not([data-lab="0"]) #body.flow {
+    display: grid;
+    grid-template-columns: 14.5em 1fr;
+    gap: 0.65em 1em;
+    font-size: min(1.42vw, 4.24vh);
+  }
+  .embedded #body.flow #scope {
+    grid-column: 1;
+    display: grid;
+    justify-content: stretch;
+    margin: 0;
+    gap: 0.6em;
+  }
+  .embedded #body.flow #steps {
+    grid-column: 1;
+    display: grid;
+    gap: 0.25em;
+    justify-content: stretch;
+  }
+  .embedded #body.flow #stage {
+    grid-column: 2;
+    grid-row: 1/3;
+    margin: 0;
+    min-height: 0;
+    padding: 0.55em;
+  }
+  .embedded #body.flow #bottom {
+    grid-column: 1/-1;
+  }
+  .embedded .switches button {
+    flex: 1;
+  }
+  .embedded .epsilon .switches {
+    flex: 1;
+  }
+  .embedded #body.flow h1 {
+    font-size: 1.22em;
+  }
+  .embedded .flow #steps button {
+    padding: 0.18em 0.6em;
+  }
+  .embedded .flow #bottom div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.2em;
+  }
+  .embedded .flow #bottom b {
+    font-size: 1.04em;
+  }
+  .embedded .flow #bottom {
+    padding: 0.34em 0.5em;
+  }
+  .embedded .flow #bottom button {
+    padding: 0.32em 0.55em;
+  }
+}
+.scanRow .bar {
+  margin: 0;
+}
+.scanRow .bar.neg i {
+  background: #bd4b12;
+}
+.flow .scanRow button {
+  padding: 0.24em 0.44em;
+}
+.flow .rooms > span {
+  min-width: 0;
+}
+.flow .rooms small {
+  white-space: nowrap;
+}
+.flow .buckets {
+  align-items: stretch;
+  gap: 0.42em;
+}
+.flow .buckets button {
+  padding: 0.56em 0.34em;
+}
+.flow .buckets button:has(.rooms > span:nth-child(4)) {
+  flex: 1.55;
+}
+.gapList button {
+  position: relative;
+  overflow: hidden;
+}
+.gapList button:after {
+  content: "";
+  height: 0.24em;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--delta);
+  background: #3161db;
+}
+#steps button {
+  white-space: normal;
+  text-align: left;
+}
+@media (max-height: 820px) {
+  body:not(.embedded) .workspace main:has(.flow) {
+    padding-block: 1.1rem;
+  }
+}
+@media (min-aspect-ratio: 7/3) {
+  .embedded:not([data-lab="0"]) #body.flow {
+    font-size: min(1.4vw, 4.05vh);
+    gap: 0.38em 1em;
+  }
+  .embedded #body.flow #scope {
+    gap: 0.32em;
+  }
+  .embedded .flow #steps button {
+    padding: 0.12em 0.6em;
+  }
+  .embedded #body.flow #steps {
+    gap: 0.16em;
+  }
+  .embedded .flow #scope button {
+    padding: 0.34em 0.65em;
+  }
+  .embedded #body.flow #stage {
+    gap: 0.32em;
+  }
+  .embedded .flow .explain {
+    padding: 0.4em 0.56em;
+  }
+  .embedded .flow .facts {
+    padding: 0.31em 0;
+  }
+  .embedded .flow .how button {
+    padding: 0.36em 0.65em;
+  }
+}
+.embedded .flow #stage:has(.scans) {
+  gap: 0.28em;
+}
+.embedded .flow .facts {
+  padding: 0.35em 0;
+}
+.embedded .flow .how button[data-act="best"],
+.embedded .flow .how button[data-act="nextCut"] {
+  padding: 0.28em 0.65em;
+}
