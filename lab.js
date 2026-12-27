@@ -280,7 +280,7 @@ function bindRotation() {
   if (!host) return;
   const scene = host.querySelector("svg");
   const key = state.classify ? "planesView" : "surfaceView";
-  const start = state.classify ? planeView : defaultView;
+  const start = state.equation ? sumView : state.classify ? planeView : defaultView;
   const view = () => state[key] ?? start;
   const draw = drawScene;
   drawScene = null;
@@ -402,7 +402,7 @@ function segment(a,b,c,w=1,d="") {
 }
 
 const navy = "#142343", positiveBlue = "#2452d1";
-function tree(question, left, w) {
+function tree(question, left, w, digits=3) {
   const rect = (x, y, width, fill) =>
     `<rect x="${x}" y="${y}" width="${width}" height="39" rx="8" fill="${fill}"/>`;
   let body = rect(43, 6, 254, "#c4dfff") + text(170, 31, question);
@@ -414,7 +414,7 @@ function tree(question, left, w) {
       text(x, 78, i ? "Không" : "Có", active ? positiveBlue : "#404b70");
     body +=
       rect(x - 63, 105, 126, active ? positiveBlue : "#ebf4ff") +
-      text(x, 130, signed(w[i]), active ? "white" : navy, "middle", 17);
+      text(x, 130, (w[i]>0 ? "+" : "")+fmt(w[i],digits), active ? "white" : navy, "middle", 17);
   }
   return `<div class="tree">${svg(340, 155, question, body)}</div>`;
 }
@@ -447,10 +447,13 @@ function lessonControls(stage) {
   const steps = ["Cây 1", "Phần dư", "Cây 2", "Phân loại"];
   const tabs = steps.map((s,i) =>
     `<button data-stage="${i}" aria-pressed="${i===stage}">${s}</button>`).join("");
+  return `<div class="lesson" role="group" aria-label="Các bước boosting">${tabs}</div>` +
+    (stage===1 ? "" : roomStrip());
+}
+function roomStrip() {
   const rooms = homes.map((r,i) =>
     `<button data-pick="${i}" aria-label="${room(r)}" aria-pressed="${i===selected}">${r.id}</button>`).join("");
-  return `<div class="lesson" role="group" aria-label="Các bước boosting">${tabs}</div>` +
-    (stage===1 ? "" : `<div class="roomStrip" role="group" aria-label="Chọn phòng"><span>Chọn phòng</span>${rooms}<strong id="roomInfo"></strong></div>`);
+  return `<div class="roomStrip" role="group" aria-label="Chọn phòng"><span>Chọn phòng</span>${rooms}<strong id="roomInfo"></strong></div>`;
 }
 function updateRooms() {
   $("roomInfo").textContent = room(chosen());
@@ -783,7 +786,7 @@ function stepRoom(direction) {
 function chooseRoom(i) {
 
   selected = i;
-  if (state.classify || state.bridge) render();
+  if (state.equation || state.classify || state.bridge) render();
   else showStep(Math.floor(state.step/homes.length)*homes.length+i);
 }
 function tiles(cut) {
@@ -845,6 +848,7 @@ function prune(vals, w, b) {
 function render() {
   const r = chosen(),
     y = r.y;
+  if (state.equation) return renderSum();
   if (idx === 1) return boost();
   if (idx === 2) {
     const gamma = V("gamma", 1),
@@ -1286,6 +1290,7 @@ if ($("reset")) $("reset").onclick=()=>{
   state={};
   fresh=true;
   selected=0;
+  if (idx===1) return openLesson(true);
   render();
 };
 document.addEventListener("click", (e) => {
@@ -1362,8 +1367,15 @@ const equations = [
     '<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mn mathvariant="bold">1</mn><mo stretchy="false">{</mo><msub><mi>p</mi><mi>i</mi></msub><mo>≥</mo><mn>0.5</mn><mo stretchy="false">}</mo><mo separator="true">,</mo><mspace width="2em"/><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">y</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mn mathvariant="bold">1</mn><mo stretchy="false">{</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\\hat y_i=\\mathbf 1\\{p_i\\ge0.5\\},\\qquad \\mathrm{Accuracy}=\\frac1n\\sum_{i=1}^n\\mathbf 1\\{\\hat y_i=y_i\\}</annotation></semantics></math></span>',
   ],
 ];
-function openLesson() {
+function openLesson(reset=false) {
   const hash=part ? "#"+part : location.hash;
+  const first=state.equation===undefined;
+  state.equation=hash==="#1b" ? "1b" : (!hash || hash==="#1a") ? "1a" : null;
+  if (state.equation && (reset===true || (first && !new URLSearchParams(location.search).has("room"))))
+    selected=homes.findIndex(r=>r.id==="G");
+  $("body").classList.toggle("additive",!!state.equation);
+  if (state.equation==="1b" && state.mask===0) state.mask=3;
+  if (!state.equation) $("body").onclick=null;
   state.bridge=state.space=hash==="#phan-du";
   state.spatial=hash==="#phan-loai-3d";
   state.classify=state.spatial || hash==="#phan-loai";
