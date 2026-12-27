@@ -4,11 +4,11 @@
 *{box-sizing:border-box}
 h1,h2,h3,body,p{margin:0}
 body{background:white;display:grid;place-items:center;min-height:100dvh}
-main{width:1280px;height:720px;display:grid;grid-template-columns: 832px 1fr;grid-template-rows:54px 438px 60px 106px;gap:11px 19px;padding:13px 21px 16px}
+main{width:1280px;height:720px;display:grid;grid-template-columns: 745px 1fr;grid-template-rows:54px 438px 60px 106px;gap:11px 19px;padding:13px 21px 16px}
 header,.bar,.zoom,.select,.select>div,#legend,.pad,button,.row,.pair,.footnote,.adjust,footer,.mname{display:flex;align-items:center}
 header,.bar,.row,.pair,.footnote{justify-content:space-between}
 header,footer,.adjust{grid-column:1/-1}
-h1.ts-title{font-size:29px;font-weight:700;letter-spacing:-.035em}
+h1{font-size:29px;font-weight:700;letter-spacing:0;line-height:1.48}
 h2{font-size:21px}h3{font-size:18px}
 button,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--ink)}
 button{background:transparent;border:1px solid transparent;border-radius:7px;font-weight:700;justify-content:center;min-width:34px;min-height:35px;padding:0 6px;gap:6px}
@@ -18,17 +18,17 @@ button:hover{background:#e7edf4}button:active{transform:scale(.97)}:focus-visibl
 .select>div{background:var(--soft);border-radius:11px;padding:4px;gap:3px}
 .select button{width:43px;height:36px}
 .select button[aria-pressed=true]{background:var(--ink);color:white}
-.chart{display:grid;grid-template-rows:44px 1fr 30px;border:1px solid var(--line);border-radius:15px;padding:8px 10px 6px;min-width:0}
+.chart{display:grid;grid-template-rows:64px 1fr 30px;border:1px solid var(--line);border-radius:15px;padding:8px 10px 6px;min-width:0}
 .bar{padding-inline:3px}
 .zoom{gap:10px}
-.pad,#closer,#reset{border-radius:9px;border:1px solid #b3c0d1;font-size:15px}
+.pad,#closer{border-radius:9px;border:1px solid #b3c0d1;font-size:15px}
 .pad button{font-size:21px;line-height:1}
 #home{font-size:14px;min-width:55px;padding:0}
 #closer{padding:0 11px;min-height:37px}
 #closer[aria-pressed=true]{background:var(--ink);color:white}
 #legend{gap:6px}
 #legend button{font-size:15px;gap:8px}
-#legend button[aria-pressed=false]{color:#607084;text-decoration:line-through}
+#legend button[aria-pressed=false]{color:#607084;background:white;border-color:var(--line)}
 #legend button[aria-pressed=false] .swatch{opacity:.32}
 .swatch{width:26px;border-top:3px solid var(--c)}
 .s1{border-top-style:dashed}.s2{border-top-style:dotted;border-top-width:4px}
@@ -39,54 +39,89 @@ button:hover{background:#e7edf4}button:active{transform:scale(.97)}:focus-visibl
 .footnote{padding:0 12px;font-size:14px;color:var(--mid);gap:8px}
 .footnote i{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--ink);margin-right:7px}
 .footnote span:last-child{font-size:15px;font-weight:bold;color:var(--ink)}
-aside{padding:14px 20px 0;background:var(--soft);border-radius:14px;display:grid;grid-template-rows:38px repeat(3,32px) 1fr 1fr 1fr;min-width:0}
-#truth{font-size:20px}
-.pair{color:var(--mid);font-size:16px}.pair b{color:var(--ink);font-size:17px}
-.deriv,.score{border-top:1px solid #cfd9e5;display:grid;align-content:center;gap:6px;font-size:20px;margin-top:6px}
-strong{font-size:23px;letter-spacing:-.025em}
-.score{background:#e1e8f1;border:0;border-radius:0 0 14px 14px;margin-inline:-20px;padding:0 20px;font-size:18px}
 .adjust{gap:18px;padding:0 14px;border-radius:12px;background:var(--soft)}
-#what{min-width:94px;text-align:center;font-size:21px}
+#what{font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px}
 input{flex:1;min-width:0;height:32px;margin:0}
-#num{width:139px;text-align:center;font-size:21px;font-weight:700}
-#reset{background:white;padding:0 14px;min-height:38px}
-#reset:hover{background:#e4ecf6}
-footer{background:var(--ink);color:white;border-radius:14px;padding:5px 0}
-.metric{flex:1;text-align:center;display:grid;justify-items:center;gap:0}
-.metric+.metric{border-left:1px solid #43536b}
-.mname{font-size:16px;gap:10px;font-weight:bold}
-.metric b{font:650 31px/1.17 Figtree,"Noto Sans",sans-serif;letter-spacing:.012em}
-.metric small{color:#d7e1ed;font-size:15px}
+#num{width:64px;text-align:right;font-size:21px;font-weight:700}
+#presets{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:10px;background:white}
+#presets button{min-width:65px;font-size:16px}
+#presets button[aria-pressed=true]{background:var(--ink);color:white}
+[hidden]{display:none!important}
+.options,.options label{display:flex;align-items:center}
+.options{gap:28px;font-size:17px}
+.options label{gap:8px;cursor:pointer;font-weight:700}
+.options input{height:19px;width:19px;flex:none}
+#legend button{display:grid;align-content:center;min-width:132px;gap:2px;height:60px;background:var(--soft)}
+#legend button[aria-pressed=false]{background:#fff;color:var(--mid)}
+#legend button[aria-pressed=false]:hover,#legend button:hover{background:#e5edf5}
+#legend button[aria-pressed=false] b{display:none}
+#legend button span{display:flex;align-items:center;gap:6px;font-size:14px}
+#legend button b{font-size:18px}
+#legend button[aria-pressed=false] .swatch{opacity:.72}
+#legend button[aria-pressed=false] span::before{content:'+';font-size:17px}
+#legend button[aria-pressed=false] .swatch{display:none}
+aside{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;grid-template-rows:46px 1fr 43px;min-width:0}
+aside .row,#detail{padding:0 16px;display:flex;align-items:center;justify-content:space-between}
+h2{font-size:18px}
+#all{font-size:15px;text-decoration:underline}
+table{border-spacing:0;width:100%;font-size:15px;line-height:1.1;text-align:right}
+th,td{padding:0 7px 0 0}
+tr>:first-child{text-align:center;padding:0 3px}
+tr>:last-child{padding-right:15px}
+thead{background:#eaf0f7}
+thead tr{height:40px}
+thead th{font-size:16px}
+thead th:first-child{font-size:14px}
+tbody tr{cursor:pointer}
+tbody tr:nth-child(even){background:#f5f8fc}
+tbody tr:hover{background:#e5ecf6}
+tbody tr.active{background:#d8e4f3}
+tbody button{min-height:27px;padding:0;font-size:15px;width:100%}
+tbody tr.active button{background:var(--ink);color:white}
+table:not(.linear) tr>:nth-child(5),table:not(.quadratic) tr>:nth-child(6){display:none}
+#detail{background:#eaf0f7;font-weight:700}
+#detail strong{font-size:19px}
+footer{background:var(--ink);color:white;border-radius:14px;padding:5px 16px;justify-content:space-around;gap:12px}
+.metric{flex:1;text-align:center;display:grid;justify-items:center;gap:4px}
+.metric span{font-size:16px;color:#d7e1ed}
+.metric b{font:650 28px/1.22 Figtree,"Noto Sans",sans-serif;font-variant-numeric:tabular-nums}
+.metric.result b{color:#84f0d6}
+.op{font-size:26px;color:#c8daef}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-@media(prefers-reduced-motion:no-preference){button{transition:background-color .17s,color .17s,transform .17s}}
-@media(max-width:740px) and (max-aspect-ratio: 4/3){
+@media(prefers-reduced-motion:no-preference){
+ button{transition:background-color .17s,color .17s,transform .17s}
+ #legend b{transition:opacity .23s}
+ @starting-style{#legend b{opacity:0}}
+}
+@media(max-width:740px) and (max-aspect-ratio:4/3){
  body{display:block}
- main{display:flex;flex-direction:column;width:100%;height:auto;padding:10px;gap:10px}
- header,.bar,.adjust{flex-wrap:wrap;gap:7px}h1.ts-title{font-size:22px}
- .select{gap:6px;font-size:14px}.select button{width:29px;min-width:24px;min-height:32px;height:32px;padding:0}
- .select>div{gap:1px}.select:first-of-type{order:3;width:100%}#rooms{flex:1}#rooms button{flex:1}
+ main{display:flex;flex-direction:column;width:100%;height:auto;padding:9px;gap:10px}
+ header,.bar,.adjust{flex-wrap:wrap;gap:7px}h1{font-size:20px}
+ .select{gap:6px;font-size:13px}.select button{width:29px;min-width:24px;min-height:32px;height:32px;padding:0}
+ .select>div{gap:1px}.options{order:3;width:100%;font-size:13px;justify-content:center;gap:14px}
+ .options label{gap:5px;min-height:32px}.options input{width:16px;height:16px}
  .chart{padding:5px;display:block}.bar{justify-content:center}
- #legend{gap:1px}#legend button{font-size:12px;gap:3px;padding:0 2px}.swatch{width:16px}
+ #legend{gap:4px;width:100%}#legend button{padding:0 2px;min-width:0;flex:1;height:51px}
+ #legend button span{font-size:12px;gap:3px}#legend button b{font-size:15px}
+ .swatch{width:13px}
  #plot{height:auto}#plot text,#plot .tag{font-size:19px}
  .footnote{font-size:12px;flex-wrap:wrap;padding:0 3px}.footnote span:last-child{font-size:12px}#shared{order:3;width:100%;text-align:center}
- .adjust{padding:7px;justify-content:space-around}#what{min-width:60px;font-size:17px}#num{font-size:16px;width:100px}#reset{padding:0 7px;font-size:12px}
- input{order:4;flex-basis:100%}
- aside{order:4;display:block;padding:10px 15px 0}.deriv,.score,.row,.pair{padding-block:4px}.deriv,.score{font-size:17px;gap:0}.score{margin-inline:-15px;padding-inline:15px}
- .mname{font-size:12px;gap:3px}.metric b{font-size:18px}.metric small{font-size:12px}.metric small span{display:block}.metric{gap:4px}footer{padding:10px 0}
-}
-@media(max-width:740px) and (max-aspect-ratio: 4/3){
- .footnote span:first-child[style*="hidden"]{display:none}
- .footnote span:last-child{margin-left:auto}
+ .adjust{padding:7px;justify-content:space-between}#what{font-size:14px;gap:0}#num{font-size:16px;width:45px}#presets{order:4;margin:auto}#presets button{font-size:14px;min-width:74px}
+ #slider{order:3;flex-basis:100%}
+ aside{order:4;grid-template-rows:40px 1fr 38px}
+ table,thead th,thead th:first-child,tbody button{font-size:clamp(11px,3.45vw,15px)}
+ tbody button{min-width:0;min-height:32px}
+ tr>:last-child{padding-right:4px}th,td{padding-right:3px}
+ #detail{font-size:15px}
+ .metric span{font-size:13px}.metric b{font-size:16px}.metric{display:flex;align-items:center;justify-content:space-between;width:100%}
+ footer{padding:10px 12px;display:grid;grid-template-columns:18px 1fr;gap:5px}
+ .op{font-size:16px;line-height:1}.metric:first-child{grid-column:2}
  #shared:empty{display:none}
 }
 @media(max-width:355px) and (orientation:portrait){
- #legend button,.mname{font-size:11px}.swatch{width:12px}
+ #legend button span{font-size:10px}.swatch{width:10px}
  .zoom{gap:6px}#closer{font-size:13px;padding:0 6px}
- .metric b{font-size:16px}
- #num{font-size:14px;width:84px}#reset{padding:0 4px;font-size:11px}
+ #num{font-size:14px}
+ #what{font-size:12px}.adjust{gap:4px}
 }
-@media(max-width:355px) and (orientation:portrait){
-  .select:first-of-type{flex-direction:column;align-items:stretch;gap:2px}
-  #rooms{width:100%;min-width:0}
-  .adjust{gap:4px}
-}
+.metric math{font-size:19px} @media(max-width:740px){.metric math{font-size:15px}}

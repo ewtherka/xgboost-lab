@@ -1,27 +1,30 @@
 <!doctype html>
 <html lang="vi"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3A · Xấp xỉ Taylor bậc hai · XGBoost Lab</title>
+<title>3 · Xấp xỉ Taylor · XGBoost Lab</title>
 <link rel="iframely" type="text/html" href="https://ewtherka.github.io/xgboost-lab/embed/3a.html" media="aspect-ratio: 16/9">
 <link rel="icon" href="../assets/logo.svg">
 <link rel="stylesheet" href="../assets/figtree/font.css">
-<link rel="stylesheet" href="../taylor.css?v=1">
+<link rel="stylesheet" href="../taylor.css?v=3">
 <script defer src="../site.js?v=taylor1"></script>
 <script defer src="../assets/katex/katex.min.js?v=0.19.3"></script>
-<script defer src="../taylor.js?v=1"></script>
+<script defer src="../taylor.js?v=3"></script>
 </head>
 <body data-lab="3" data-part="3a">
 <main>
   <header>
-    <h1 class="ts-title">Xấp xỉ Taylor bậc hai</h1>
-    <div class="select"><span>Phòng</span><div id="rooms" role="group" aria-label="Phòng"></div></div>
+    <h1>Xấp xỉ Taylor</h1>
+    <div class="options">
+      <label><input type="checkbox" id="penalty">Cộng số hạng phạt</label>
+      <label><input type="checkbox" id="drop">Bỏ hằng số</label>
+    </div>
     <div class="select"><span>Vòng học</span><div id="rounds" role="group" aria-label="Vòng học"></div></div>
   </header>
   <section class="chart" aria-label="So sánh ba đường">
     <div class="bar">
       <div id="legend" role="group" aria-label="Hiện đường trên đồ thị"></div>
       <div class="zoom">
-        <button id="closer" class="ts-button" title="Phóng vào điểm dự đoán mới"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg>Soi điểm mới</button>
+        <button id="closer" class="ts-button" title="Phóng vào các giá trị tại mức đóng góp đang chọn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg>Soi điểm</button>
         <div class="pad">
           <button id="minus" aria-label="Thu nhỏ">−</button>
           <button id="home" aria-label="Đặt lại góc nhìn" title="Đặt lại góc nhìn">1×</button>
@@ -29,24 +32,31 @@
         </div>
       </div>
     </div>
-    <svg id="plot" viewBox="0 0 814 365" role="img" tabindex="0" aria-label="Loss theo điểm dự đoán z" aria-describedby="desc values"></svg>
-    <p class="sr" id="desc">Đường đứng nét đứt đi qua điểm dự đoán mới. Dùng phím cộng, trừ để thu phóng, phím mũi tên để di chuyển và Home để đặt lại.</p>
-    <div class="footnote"><span><i></i>Điểm khai triển</span><span id="shared"></span><span>Điểm dự đoán <em>z</em></span></div>
+    <svg id="plot" viewBox="0 0 814 365" role="img" tabindex="0" aria-label="Giá trị theo mức đóng góp của cây mới" aria-describedby="desc values"></svg>
+    <p class="sr" id="desc">Đường đứng nét đứt đánh dấu mức đóng góp của cây mới đang chọn. Dùng phím cộng, trừ để thu phóng, phím mũi tên để di chuyển và Home để đặt lại.</p>
+    <div class="footnote"><span><i></i>Điểm khai triển</span><span id="shared"></span><span>Mức đóng góp</span></div>
   </section>
   <aside>
-    <div class="row"><h2 id="room"></h2><div id="truth"></div></div>
-    <div class="pair"><span>Điểm hiện tại</span><b id="prev"></b></div>
-    <div class="pair"><span>Xác suất thuê</span><b id="prob"></b></div>
-    <div class="pair"><span>Loss hiện tại</span><b id="loss"></b></div>
-    <section class="deriv"><div class="row"><h3>Gradient</h3><strong id="gradient"></strong></div><div id="g"></div></section>
-    <section class="deriv"><div class="row"><h3>Hessian</h3><strong id="hessian"></strong></div><div id="h"></div></section>
-    <section class="score"><div class="row"><h3>Điểm mới</h3><strong id="score"></strong></div><div id="add"></div></section>
+    <div class="row">
+      <h2 id="scope">Tổng 9 phòng</h2>
+      <button id="all">Tất cả</button>
+    </div>
+    <table aria-label="Dữ liệu từng phòng">
+      <thead><tr><th>Phòng</th><th>yᵢ</th><th id="prev"></th><th id="step"></th><th id="grad" title="Gradient">gᵢ</th><th id="hess" title="Hessian">hᵢ</th><th>Loss</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="detail"></div>
   </aside>
   <section class="adjust">
-    <label for="slider" id="what"></label><input id="slider" type="range" min="-2" max="2" step="0.01">
-    <output id="num" for="slider"></output>
-    <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.5 10a8 8 0 1 1 .8 7"/></svg>Giá trị đã học</button>
+    <label for="slider" id="what">Mức đóng góp của cây mới</label>
+    <input id="slider" type="range" min="0" max="200" step="1" value="0">
+    <output id="num" for="slider">0%</output>
+    <div id="presets" role="group" aria-label="Chọn nhanh mức đóng góp">
+      <button value="0">0%</button>
+      <button value="100">100%</button>
+      <button value="200">200%</button>
+    </div>
   </section>
-  <footer id="values" aria-label="Kết quả tại điểm mới"></footer>
+  <footer id="values" aria-label="Phép tính tại mức đóng góp đã chọn"></footer>
 </main>
 </body></html>
