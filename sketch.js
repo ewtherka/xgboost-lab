@@ -31,9 +31,9 @@
   }
 
   const query = new URLSearchParams(location.search);
-  const chapters=[0,3,6];
-  const initial=query.get("view")==="prune"?6:query.get("view")==="merge"?3:0;
-  let step=initial, key=1, budget=3, current=1;
+  const chapters=[0,3,7];
+  const initial=query.get("view")==="prune"?7:query.get("view")==="merge"?3:0;
+  let step=initial, key=1, budget=3, current=null;
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   const scene=$("scene"), options=$("options");
   const ease="cubic-bezier(.22,.76,.28,1)";
@@ -44,177 +44,233 @@
   const html=(items,render)=>items.map(render).join("");
   const shift=(x,y)=>`translate(${x}px,${y}px)`;
   const chip=(name,id,label,active)=>`<button data-${name}="${id}" aria-pressed="${active}">${label}</button>`;
-  const rule=["&lt;","=","≤"];
-  const names=["r⁻","ω","r⁺"];
-  const groupTitle=m=>`Máy ${m+1} · ${m?"E–I":"A–D"}`;
+
+  // Use the same local KaTeX renderer as the objective demo.
+  const formulas=new Map();
+  function math(strings,...args){
+    const tex=String.raw(strings,...args);
+    if(!formulas.has(tex)) formulas.set(tex,katex.renderToString(tex,{output:'mathml'}));
+    return formulas.get(tex);
+  }
+  const decimal=s=>s.replace(',','{,}');
+  const price=x=>decimal(rent(x));
+  const number=x=>decimal(num(x));
+  const summary=math`Q(\mathcal D)`;
+  const shortened=math`Q'(\mathcal D)`;
+  $('qLabel').innerHTML=summary;
+  const symbols=['r^-','\\omega','r^+'];
+  const rules=['<','=','\\le','>'];
+  const machine=m=>math`Q(\mathcal D_{${m+1}})`;
+  function bins(m) {
+    const {below,equal,x}=local[m][key];
+    return [below,equal,[...below,...equal],groups[m].filter(r=>r.rent>x)];
+  }
   function station(m) {
-    const x=prices[key], data=local[m][key], rows=groups[m];
-    const sets=[data.below,data.equal,[...data.below,...data.equal]];
-    const binX=i=>154+i*148;
-    const source=room=>[27,119+rows.indexOf(room)*52];
-    const above=(i,n)=>[binX(i)+20,130-n*(i>=0&&sets[i].length>3?21:32)];
-    const inside=(i,n)=>[binX(i)+20,312-n*32];
+    const x=price(prices[key]), rows=groups[m], sets=bins(m);
+    const source=r=>[27,119+rows.indexOf(r)*52];
+    const binX=i=>i===3?6:154+i*148;
     function block(room,i,n) {
-      const [sx,sy]=source(room), [ax,ay]=above(i,n);
-      const [left,top]=step===2&&i>=0?inside(i,n):step===1&&i>=0?[ax,ay]:[sx,sy];
-      const compact=step===1&&i>=0&&sets[i].length>3;
-      return `<div class="block" data-bin="${i}" data-n="${n}" data-source="${sx},${sy}" data-hover="${ax},${ay}" style="left:${left}px;top:${top}px">
-        <div class="solid" style="${compact?'scale:1 .78':''}"><span class="face">${room.id} · ${num(room.h)}</span></div></div>`;
+      const [sx,sy]=source(room);
+      const compact=i>=0&&sets[i].length>3;
+      const hoverY=130-n*(compact?21:32);
+      const [left,top]=step===0?[sx,sy]:[binX(i)+20,step===2?312-n*32:hoverY];
+      return `<div class="block" data-room="${room.id}" data-bin="${i}" data-n="${n}" data-source="${sx},${sy}" data-hover="${hoverY}" data-compact="${compact}" style="left:${left}px;top:${top}px">
+        <div class="solid" style="${step===1&&compact?'scale:1 .78':''}"><span class="face">${room.id} · ${num(room.h)}</span></div></div>`;
     }
-    const remains=step===0?rows:rows.filter(r=>r.rent>x);
+    const rack=step?"":`<div class="slot"><b>Phòng · ${math`h_i`}</b>Giá thuê</div>
+      ${html(rows,r=>`<div class="slot" style="top:${source(r)[1]+29}px">${r.id} · ${rent(r.rent)} triệu</div>${block(r,-1,0)}`)}`;
     return `<div class="rig ${m?'second':''}">
-      <div class="machine">${groupTitle(m)}<small>${m?'5 phòng có giá':'B thiếu giá · còn 3 phòng'}</small></div>
-      <div class="slot"><b>Phòng · hᵢ</b>Giá thuê</div>
-      ${html(rows,r=>{
-        const [,y]=source(r);
-        return `<div class="slot" style="top:${y+29}px">${r.id} · ${rent(r.rent)} triệu</div>`;
+      <div class="machine">Máy ${m+1} · ${m?'E–I':'A–D'}<small>${m?'':'B thiếu giá'}</small></div>
+      ${rack}
+      ${html(sets,(set,i)=>{
+        const tray=i===3;
+        if(!step&&tray)return '';
+        const cond=math`x_i ${rules[i]} ${x}`;
+        return `<div class="weigh ${tray?'tray':''}" style="left:${binX(i)}px">
+          <div class="well"></div><div class="glass"></div>
+          ${tray?'<div class="exclude">Không tính</div>':`<div class="scale" data-bin="${i}">${num(step===2?sum(set):0)}</div>`}
+          <strong>${tray?'':math`${symbols[i]}\;`} (${cond})</strong></div>`;
       })}
-      ${html(sets,(set,i)=>`<div class="weigh" style="left:${binX(i)}px">
-        <div class="well"></div><div class="glass"></div>
-        <div class="scale" data-count="${set.length}">${num(step===2?sum(set):0)}</div>
-        <strong><i>${names[i]}</i> (x ${rule[i]} ${rent(x)})</strong></div>`)}
-      ${html(remains,r=>block(r,-1,0))}
       ${step?html(sets,(set,i)=>html(set,(r,n)=>block(r,i,n))):''}
-      <div class="rackLabel">${step?`<b>${remains.length} phòng</b>giá &gt; ${rent(x)}`:'Trọng số'}</div>
     </div>`;
   }
-  function animateBlocks() {
-    for(const cube of scene.querySelectorAll('.block')) {
+  function animateBlocks(){
+    for(const cube of scene.querySelectorAll('.block')){
       const {bin,n,source,hover}=cube.dataset;
-      if(+bin<0) continue;
-      const [x,y]=(step===1?source:hover).split(',').map(Number);
-      const dx=x-parseInt(cube.style.left), dy=y-parseInt(cube.style.top);
+      const [x,y]=source.split(',').map(Number);
+      const dx=x-parseInt(cube.style.left),dy=(step===1?y:+hover)-parseInt(cube.style.top);
       if(step===1){
         move(cube,[{transform:shift(dx,dy),opacity:+bin===2?0:1},
-          {transform:shift(dx*.58,dy*.58-40)+' rotate(-4deg)',opacity:1,offset:.45},
-          {transform:'none'}],650,n*65+(+bin===2?260:0));
+          {transform:shift(dx*.58+(+bin===3?32:0),dy*.58-28)+' rotate(-4deg)',opacity:1,offset:.45},
+          {transform:'none'}],650,n*65+(+bin===2?230:0));
       }else{
+        if(cube.dataset.compact==='true'){
+          move(cube.firstElementChild,[{scale:'1 .78'},{scale:'1 1'}],310,n*125);
+        }
         move(cube,[{transform:shift(0,dy),easing:'cubic-bezier(.44,.02,.82,.56)'},
-          {transform:'scale(1.07,.91) translateY(2px)',offset:.69},
-          {transform:'translateY(-7px)',offset:.82},{transform:'none'}],650,n*130);
+          {transform:'scale(1.06,.92) translateY(2px)',offset:.69},
+          {transform:'translateY(-6px)',offset:.82},{transform:'none'}],650,n*125);
       }
     }
-    if(step===2) for(const scale of scene.querySelectorAll('.scale')){
-      if(+scale.dataset.count===0 || motion.matches) continue;
-      const delay=430+(scale.dataset.count-1)*130;
-      move(scale,[{transform:'none'},{transform:'translateY(4px)'},{transform:'none'}],270,delay);
-      const set=local[Number(scale.closest('.second')!==null)][key];
-      const bin=[...scale.closest('.rig').querySelectorAll('.scale')].indexOf(scale);
-      const parts=[set.below,set.equal,[...set.below,...set.equal]][bin];
-      scale.textContent=num(0);
-      parts.forEach((_,i)=>setTimeout(()=>{
-        if(scale.isConnected) scale.textContent=num(sum(parts.slice(0,i+1)));
-      },430+i*130));
-    }
+    if(step===1)scene.querySelectorAll('.tray').forEach(el=>move(el,[{opacity:0},{opacity:1}],280,180));
+    if(step!==2)return;
+    scene.querySelectorAll('.rig').forEach((rig,m)=>{
+      const sets=bins(m);
+      for(const scale of rig.querySelectorAll('.scale')){
+        const parts=sets[scale.dataset.bin];
+        if(!parts.length)continue;
+        scale.textContent=num(0);
+        parts.forEach((_,i)=>{
+          const delay=448+i*125;
+          move(scale,[{transform:'none'},{transform:'translateY(3px)'},{transform:'none'}],120,delay);
+          setTimeout(()=>{
+            if(scale.isConnected) scale.textContent=num(sum(parts.slice(0,i+1)));
+          },delay);
+        });
+      }
+    });
   }
 
-  const labels='<div class="row labels"><span>Giá</span><span>r⁻</span><span>ω</span><span>r⁺</span></div>';
+  const labels=`<div class="row labels">${html(['x',...symbols],s=>`<span>${math`${s}`}</span>`)}</div>`;
   function rowMarkup(row,classes="") {
     return `<div class="row ${classes}" data-price="${row.x}"><b>${rent(row.x)}</b><span>${num(row.low)}</span><span>${num(row.weight)}</span><span>${num(row.high)}</span></div>`;
   }
-  function tables(aligned) {
+  function tables(){
     return html(local,(rows,m)=>`<section class="sheet ${m?'second':''}">
-      <h2>Q(D${m?'₂':'₁'}) · ${groupTitle(m)}<small>W${m?'₂':'₁'} = ${num(sum(groups[m]))}</small></h2>
-      ${labels}${html(rows.filter(r=>aligned||r.weight),r=>rowMarkup(r,!r.weight?'extra':r.x===prices[key]?'focus':''))}
-      ${aligned?'':`<p class="footnote">${m?'G và A cùng giá 3,5 triệu nhưng nằm trên hai máy.':'C và D cùng giá 5 triệu nên cùng góp vào một hàng.'}</p>`}
+      <h2>Máy ${m+1} · ${machine(m)}<small>${math`W_{${m+1}}\approx ${number(sum(groups[m]))}`}</small></h2>
+      ${labels}${html(rows.filter(r=>r.weight),r=>rowMarkup(r,r.x===prices[key]?'focus':''))}
     </section>`);
   }
-  function join() {
-    const a=local[0][key], b=local[1][key], r=merged[key];
-    return `<div class="note"><h2>Giá ${rent(r.x)} triệu</h2>
-      <p>${a.weight&&b.weight?'Cả hai máy đều có phòng ở mức giá này.':'Máy '+(a.weight?'2':'1')+' không có phòng ở mức giá này. Trọng số tại mốc bằng 0.'}</p>
-      <p>Cộng từng cột của hai máy để có một hàng chung.</p></div>
-      <section class="sheet joined"><h2>Q(D) sau khi gộp<small>W = ${num(W)}</small></h2>
-      ${labels}${html(merged,(row,i)=>rowMarkup(row,(i===key?'focus ':'')+
-         (local[0][i].weight?(local[1][i].weight?'shared':''):'onlyB')))}</section>
-      <div class="note right">${html(['low','weight','high'],(name,i)=>`<p><b>${names[i]} ≈ ${num(r[name])}</b>${num(a[name])} + ${num(b[name])}</p>`)}</div>`;
+  function weightRow(r,side){
+    const rooms=input.filter(room=>room.rent===r.x&&(side===2||room.machine===side));
+    const color=side===2?(rooms.some(room=>room.machine!==rooms[0].machine)?'mix':'m'+rooms[0].machine):'m'+side;
+    return `<div class="weight ${color}" data-price="${r.x}"><b>${rent(r.x)}</b><span>${rooms.map(r=>r.id).join(' + ')}</span><b>${num(r.weight)}</b></div>`;
   }
-  function animateTables() {
-    if(step===4) {
-      scene.querySelectorAll('.sheet').forEach((sheet,m)=>{
-        let offset=0;
-        sheet.querySelectorAll('[data-price]').forEach((row,i)=>{
-          if(!local[m][i].weight) {
-            offset+=54;
-            move(row,[{opacity:0,transform:'scaleY(.6)'},{opacity:1,transform:'none'}],440,460+i*55);
-          }else move(row,[{transform:shift(0,-offset)},{transform:'none'}],660,i*40);
-        });
-      });
-    }
-    if(step!==5 || motion.matches || !scene.animate) return;
-    scene.querySelectorAll('.note').forEach(el=>move(el,[{opacity:0},{opacity:1}],400,910));
-    scene.querySelectorAll('.joined [data-price]').forEach((el,i)=>{
-      const delay=i*95;
-      const full=local.every(table=>table[i].weight);
-      move(el,[{opacity:0,transform:'scale(.78,1.14)'},{opacity:1,transform:full?'scale(1.07,.93)':'scale(1.02,1)'},{transform:'none',opacity:1}],430,delay+475);
-      local.forEach((table,m)=>{
-        const ghost=document.createElement("div");
-        ghost.innerHTML=rowMarkup(table[i],`ghost ${m?'second':''} ${table[i].weight?'':'extra'}`);
-        const row=ghost.firstChild;
-        row.style.left=(m?639:17)+'px';
-        row.style.top=(el.offsetTop+1)+'px';
-        scene.append(row);
-        const dir=m?-1:1;
-        for(const cell of row.children){
-          cell.style.opacity='0';
-          move(cell,[{opacity:1},{opacity:0}],180,delay);
-        }
-        move(row,[{transform:'none',opacity:1,borderRadius:'10px'},
-          {transform:shift(dir*196,0)+' scale(.65,.90)',opacity:1,borderRadius:'28px',offset:.53},
-          {transform:shift(dir*311,0)+' scale(.42,1.16)',opacity:1,borderRadius:'32px',offset:.81},
-          {transform:shift(dir*311,0)+' scale(.85,1)',opacity:0,borderRadius:'14px'}],635,delay,'cubic-bezier(.44,0,.42,1)');
-        row.getAnimations()[0].onfinish=()=>row.remove();
-      });
+  function weights(){
+    return html([0,2,1],side=>{
+      const center=side===2;
+      const filled=!center||step===5;
+      return `<section class="lane ${center?"total":step===5?"local source":"local"}" data-side="${side}">
+        <h2>${center?summary:machine(side)}</h2>
+        <div class="weight titles"><span>${math`x`}</span><span>Phòng</span><span>${center?math`\omega`:math`\omega_{${side+1}}`}</span></div>
+        ${html(center?merged:local[side],r=>filled&&r.weight?weightRow(r,side):'<div class="blank"></div>')}
+      </section>`;
     });
   }
-  const fraction=i=>i===0?'0':i===budget?'W':(i===1?'':i)+'W/'+budget;
-  function prune() {
-    const targets=queries(budget), {d,row}=targets[current];
-    const kept=[...new Set(targets.map(t=>t.row))];
-    const cut=step>6, active=step===8, done=step===9;
-    const cuts=targets.slice(1,-1);
-    const explain=active?`${num(row.low)} ≤ ${num(d)} ${current===budget?'≤':'&lt;'} ${num(row.high)}`:'';
-    let message=`<p class="instruction"><strong>Chia W thành ${budget} phần bằng nhau</strong>Thanh dưới biểu diễn các mức giá. Mỗi đoạn có chiều dài bằng tổng trọng số ω của những phòng cùng giá.</p>`;
-    if(step===7) message=`<p class="instruction"><strong>${budget} đoạn có ${budget+1} đầu mút</strong>Mỗi đoạn dài W/${budget} ≈ ${num(W/budget)}. Đếm từ trái sang phải, vị trí thứ j tính từ 0 là dⱼ = j × W/${budget}.</p>`;
-    if(active) message=`<div class="targets">${html(targets,({d,row},i)=>`<button class="target" data-target="${i}" aria-pressed="${i===current}"><span>${fraction(i)}</span><b>${num(d)}</b><span>Giá ${rent(row.x)}</span></button>`)}</div>
-       <p class="check">${explain} &nbsp;→&nbsp; Giữ giá ${rent(row.x)}</p>`;
-    if(done) message=`<div class="result">Giữ ${kept.length} trong ${merged.length} mốc giá<strong>${kept.map(r=>rent(r.x)).join('  ·  ')}</strong>Các phòng vẫn góp đủ trọng số vào W.</div>`;
-    return `<section class="prune">
-      <h2>W = ${num(W)} <small>${active?'Chọn một trong '+targets.length+' vị trí': '8 phòng có giá thuê'}</small></h2>
-      <div class="strips"><div class="split">${cut?html(targets.slice(1),()=>`<div class="piece">W/${budget}<small>≈ ${num(W/budget)}</small></div>`):'<div class="piece">W</div>'}</div>
-      <div class="ruler">${html(merged,r=>`<div class="mass ${active&&r===row||done&&kept.includes(r)?'hit':''}" style="width:${100*r.weight/W}%"><span>${rent(r.x)}</span></div>`)}</div>
-      ${cut?html(cuts,(_,i)=>`<div class="cut" style="left:${(i+1)*100/budget}%"></div>`):''}
-      ${active?`<div class="pin" style="left:${100*current/budget}%"></div>`:''}
-      <div class="ends"><span>0</span><span>Giá thuê · Độ rộng mỗi đoạn bằng ω</span><span>W</span></div></div>
-      ${message}
-      </section>
-      <section class="sheet"><h2>${done?'Q′(D) sau khi tỉa':'Q(D) sau khi gộp'}<small>${done?'Giữ nguyên số liệu từng hàng':'Bản chính xác'}</small></h2>
-      ${labels}${html(done?kept:merged,r=>rowMarkup(r,active&&r===row?'hit':done?'kept':''))}
-      ${done&&kept.length<6?`<p class="footnote">Bỏ mốc ${merged.filter(r=>!kept.includes(r)).map(r=>rent(r.x)).join(' và ')} khỏi bảng tóm tắt.</p>`:''}</section>`;
+  function animateWeights(){
+    if(step===4){
+      scene.querySelectorAll('.local').forEach(lane=>{
+        lane.querySelectorAll('.weight[data-price]').forEach((el,i)=>{
+          const from=i-prices.indexOf(+el.dataset.price);
+          move(el,[{transform:shift(0,54*from)},{transform:'none'}],620,i*65);
+        });
+      });
+      return;
+    }
+    scene.querySelectorAll('.source [data-price]').forEach(el=>{
+      move(el,[{opacity:0},{opacity:1}],350,400+90*prices.indexOf(+el.dataset.price));
+    });
+    scene.querySelectorAll('.total [data-price]').forEach((el,i)=>{
+      const delay=i*90;
+      const distance=410;
+      if(!el.classList.contains('mix')){
+        const origin=el.classList.contains('m0')?-distance:distance;
+        move(el,[{transform:shift(origin,0)},{transform:'none'}],710,delay,'cubic-bezier(.48,0,.23,1)');
+        return;
+      }
+      // Only matching prices coalesce. Other rows travel with their values intact.
+      local.forEach((rows,m)=>{
+        const wrap=document.createElement('div');
+        wrap.innerHTML=weightRow(rows[i],m);
+        const copy=wrap.firstChild;
+        copy.classList.add('fly');
+        el.parentNode.append(copy);
+        copy.style.top=el.offsetTop+'px';
+        const origin=m?distance:-distance;
+        move(copy,[{transform:shift(origin,0),opacity:1},
+          {transform:shift(origin*.28,0)+' scale(.68,.94)',borderRadius:'32px',opacity:1,offset:.6},
+          {transform:'scale(.52,1.1)',opacity:0}],760,delay,'ease-in-out');
+        copy.getAnimations()[0].onfinish=()=>copy.remove();
+        for(const item of copy.children){
+          item.style.opacity=0;
+          move(item,[{opacity:1},{opacity:0}],210,delay+190);
+        }
+      });
+      move(el,[{opacity:0,transform:'scale(.5,1.12)'},{opacity:1,transform:'scale(1.04,.95)'},{opacity:1,transform:'none'}],480,delay+475);
+    });
   }
-  function animatePrune(oldPin) {
-    if(step===7) {
+  function join(){
+    const a=local[0][key],b=local[1][key],r=merged[key];
+    return `<section class="sheet joined"><h2>${summary}<small>${math`W\approx ${number(W)}`}</small></h2>
+      ${labels}${html(merged,(row,i)=>rowMarkup(row,(i===key?'focus ':'')+
+         (local[0][i].weight?(local[1][i].weight?'shared':''):'onlyB')))}</section>
+      <div class="sums"><h2>${math`x=${price(r.x)}`}</h2>
+      ${html(['low','weight','high'],(name,i)=>`<p>${math`${symbols[i]}(x)\approx ${number(a[name])}+${number(b[name])}\approx ${number(r[name])}`}</p>`)}</div>`;
+  }
+
+
+  function prune(){
+    const targets=queries(budget);
+    const kept=[...new Set(targets.map(t=>t.row))];
+    const cut=step>=8, active=step===9, done=step===10;
+    const selected=current===null?null:targets[current];
+    const mark=r=>step>=9&&kept.includes(r);
+    const values=kept.map(r=>price(r.x)).join(';\\,');
+    const result=math`S'=\{${values}\}`;
+    let message=math`W=\sum_i h_i,\qquad \omega(x)=\sum_{x_i=x} h_i`;
+    if(step===8)message=math`d_j=\frac{jW}{${budget}},\qquad j=0,\ldots,${budget}`;
+    if(active){
+      const check=selected?math`${number(selected.row.low)}\le ${number(selected.d)} ${current===budget?'\\le':'<'} ${number(selected.row.high)}\;\Rightarrow\; x=${price(selected.row.x)}`:result;
+      message=`<div class="targets">${html(targets,({row},i)=>`<button class="target" data-target="${i}" aria-pressed="${current===i}">${math`d_{${i}}`}<b>${math`x=${price(row.x)}`}</b></button>`)}</div>
+        <div class="check">${check}</div>`;
+    }
+    if(done)message=result;
+    return `<section class="prune">
+      <h2>${math`W\approx ${number(W)}`}<small>${cut?math`d_j=jW/b`:math`b=${budget}`}</small></h2>
+      <div class="strips">
+        <div class="split">${cut?html(targets.slice(1),()=>`<div class="piece">${math`W/${budget}`}<small>${math`\approx ${number(W/budget)}`}</small></div>`):`<div class="piece">${math`W`}</div>`}</div>
+        <div class="ruler">${html(merged,r=>`<div class="mass ${mark(r)?'hit':''}" style="width:${100*r.weight/W}%"><span>${rent(r.x)}</span></div>`)}</div>
+        ${cut?html(targets,({d},i)=>{
+          const end=i===0||i===budget;
+          return `<div class="marker ${end?'outer':''} ${end||active||done?'orange':''} ${active&&current===i?'chosen':''}" style="left:${i*100/budget}%">
+            <div class="rank">${math`d_{${i}}`}<b>${num(d)}</b></div></div>`;
+        }):''}
+        <div class="ends"><span>0</span><span>${math`x`} · Giá thuê (triệu đồng/tháng)</span><span>${math`W`}</span></div>
+      </div>
+      <div class="message">${message}</div>
+      </section>
+      <section class="sheet"><h2>${done?shortened:summary}<small>${step>=9?'Giữ '+kept.length+' / '+merged.length:''}</small></h2>
+      ${labels}${html(done?kept:merged,r=>rowMarkup(r,done?'kept':mark(r)?'hit'+(selected?.row===r?' focus':''):''))}</section>`;
+  }
+
+  function animatePrune(){
+    if(step===8){
       const original=document.createElement('div');
       original.className="piece uncut";
-      original.textContent="W";
-      if(!motion.matches && original.animate){
-        scene.querySelector('.split').append(original);
-        move(original,[{opacity:1},{opacity:0}],230,190);
-        original.getAnimations()[0].onfinish=()=>original.remove();
-      }
-      scene.querySelectorAll('.cut').forEach((el,i)=>move(el,[{transform:'translateY(-32px)',opacity:0},{transform:'none',opacity:1}],350,i*110));
-      scene.querySelectorAll('.piece').forEach((el,i)=>{
+      original.innerHTML=math`W`;
+      scene.querySelector('.split').append(original);
+      move(original,[{opacity:1},{opacity:0}],230,190);
+      original.getAnimations()[0].onfinish=()=>original.remove();
+      scene.querySelectorAll('.marker').forEach((el,i)=>move(el,[{transform:'translateY(-15px)',opacity:0},{transform:'none',opacity:1}],350,i*85));
+      scene.querySelectorAll('.piece:not(.uncut)').forEach((el,i)=>{
         const dx=(i-(budget-1)/2)*12;
-        move(el.querySelector('small'),[{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],340,590);
+        move(el.querySelector('small'),[{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],340,490);
         move(el,[{transform:'none'},{transform:shift(dx,5)+' scaleX(.90)'},{transform:'none'}],650,220);
       });
     }
-    if(step===8) {
-      const pin=scene.querySelector('.pin');
-      move(pin,[{transform:shift((oldPin??0)-pin.offsetLeft-2,0)},{transform:'translateX(-2px)'}],520);
-      if(oldPin==null) scene.querySelectorAll('.target').forEach((el,i)=>move(el,[{opacity:0,transform:shift(0,12)},{opacity:1,transform:'none'}],410,i*90));
+    if(step===9){
+      scene.querySelectorAll('.target').forEach((el,i)=>{
+        const delay=i*155;
+        move(el,[{opacity:0,transform:shift(0,10)},{opacity:1,transform:'none'}],340,delay);
+        const marker=scene.querySelectorAll('.marker')[i];
+        move(marker,[{transform:'scaleY(.92)'},{transform:'none'}],330,delay);
+        for(const selector of ['.row.hit','.mass.hit']){
+          const row=scene.querySelectorAll(selector)[i];
+          move(row,[{backgroundColor:'#e6efff',color:'#102443'},{backgroundColor:'#10336f',color:'#fff'}],420,delay);
+        }
+      });
     }
-    if(step===9) {
+    if(step===10){
       const sheet=scene.querySelector('.sheet');
       const rows=[...sheet.querySelectorAll('.kept')];
       const y0=rows[0].offsetTop;
@@ -222,7 +278,7 @@
         const offset=prices.indexOf(+el.dataset.price)-i;
         move(el,[{transform:shift(0,54*offset)},{transform:'none'}],560,290);
       });
-      if(!motion.matches && sheet.animate) merged.forEach((row,i)=>{
+      merged.forEach((row,i)=>{
         if(rows.some(el=>+el.dataset.price===row.x))return;
         const box=document.createElement('div');
         box.innerHTML=rowMarkup(row,'ghost');
@@ -232,55 +288,54 @@
         move(el,[{opacity:1},{transform:'translateX(27px) scale(.97)',opacity:0}],320);
         el.getAnimations()[0].onfinish=()=>el.remove();
       });
-      move(sheet.querySelector('.footnote'),[{opacity:0},{opacity:1}],300,810);
     }
   }
-  function render(animate=false,oldPin=null) {
+  function render(animate=false){
     const chapter=chapters.findLast(s=>s<=step);
-    const x=rent(prices[key]);
-    const a=merged[key];
-    const labels=[
-      'Cân trọng số ở từng máy','Xếp khối lên miệng hộp','Đọc ba chiếc cân',
-      'Hai bản tóm tắt chính xác','Căn hàng theo giá thuê','Cộng các hàng cùng giá',
-      'Từ trọng số đến vị trí cần tìm', 'Chia đều tổng trọng số', 'Vị trí này thuộc mức giá nào?', 'Các mốc giá được giữ lại'
+    const x=price(prices[key]);
+    const titles=[
+      'Trọng số từng phòng','Phân nhóm theo giá','Trọng số tích lũy',
+      'Bản tóm tắt của hai máy','Căn hàng theo giá thuê','Gộp trọng số','Bản tóm tắt chung',
+      'Tổng trọng số','Chia đều trọng số','Các mốc cần giữ','Sau khi tỉa'
     ];
-    const actions=['Xếp khối','Thả khối','Xem hai bảng','Căn theo giá','Gộp hai bảng','Sang bước tỉa','Chia thành '+budget+' đoạn','Tra vị trí','Tỉa bảng','Làm lại từ đầu'];
+    const actions=['Xếp khối','Thả khối','Xem hai bảng','Căn theo giá','Gộp trọng số','Xem bảng chung','Sang bước tỉa','Chia thành '+budget+' đoạn','Đánh dấu các mốc','Tỉa bảng','Làm lại từ đầu'];
     const details=[
-      `Mỗi khối mang trọng số hᵢ của một phòng. So sánh giá thuê x với <b>${x} triệu</b> để xếp khối.`,
-      `Nhóm giá thấp hơn ${x} vào r⁻, nhóm giá bằng ${x} vào ω. Sao chép cả hai nhóm sang r⁺.`,
-      `Trên mỗi máy, <b>r⁺ = r⁻ + ω</b>. Các cân hiển thị kết quả làm tròn đến 4 chữ số thập phân.`,
-      'Mỗi hàng ghi kết quả ba cân tại một mức giá. Mỗi máy chỉ lưu các mức giá của mình.',
-      'Hàng nét đứt có <b>ω = 0</b>. Máy vẫn tính phần trọng số của các phòng có giá thấp hơn.',
-      `Tại giá ${x} triệu, <b>${num(a.low)} + ${num(a.weight)} ≈ ${num(a.high)}</b>. Các số hiển thị đã làm tròn.`,
-      'Chiều dài thanh W bằng tổng hᵢ của 8 phòng có giá. Chọn b để thay đổi số đoạn.',
-      `Đo từ đầu trái, mỗi bước đi thêm <b>${num(W/budget)}</b> đơn vị trọng số. Tính cả đầu 0 và cuối W.`,
-      current*2===budget?'Vạch vừa chạm cuối đoạn giá 4. Theo Thuật toán 4, ta chọn <b>mức giá kế tiếp là 5</b>.':current===budget?'Vị trí cuối cùng <b>d = W</b> luôn giữ mức giá lớn nhất.':'Trong bảng chính xác, tìm hàng đầu tiên có <b>r⁺ &gt; d</b>. Chọn từng vị trí để thử.',
-      'Chỉ bỏ các hàng không được chọn. Trọng số tích lũy ở các hàng còn lại vẫn giữ nguyên.'
+      math`h_i=p_i(1-p_i)`+' · Trước cây thứ hai',
+      math`x_i>${x}`+' · Không tính vào ba cân',
+      math`r^+(${x})=r^-(${x})+\omega(${x})`,
+      math`\mathcal D=\mathcal D_1\cup \mathcal D_2`,
+      math`\omega(x)=\omega_1(x)+\omega_2(x)`,
+      math`\omega(3{,}5)=h_A+h_G\approx ${number(merged[prices.indexOf(3.5)].weight)}`,
+      math`Q(\mathcal D)=\operatorname{Merge}(Q(\mathcal D_1),Q(\mathcal D_2))`,
+      math`W=W_1+W_2\approx ${number(sum(groups[0]))}+${number(sum(groups[1]))}`,
+      math`d_0=0,\qquad d_{${budget}}=W`,
+      math`r^-(x)\le d_j<r^+(x),\qquad d_b=W\Rightarrow x_{\max}`,
+      math`Q'(\mathcal D)=\operatorname{Prune}(Q(\mathcal D),${budget})`
     ];
     document.querySelectorAll('nav button').forEach(btn=>{
       if(+btn.dataset.stage===chapter)btn.setAttribute("aria-current","step");
       else btn.removeAttribute("aria-current");
     });
-    $("heading").textContent=labels[step];
-    $("next").textContent=actions[step]+(step===9?'  ↺':'  →');
+    $("heading").textContent=titles[step];
+    $("next").textContent=actions[step]+(step===10?'  ↺':'  →');
     $("back").disabled=step===0;
     $("detail").innerHTML=details[step];
-    options.innerHTML=chapter===6?'Số đoạn b '+html([2,3,4,5],b=>chip("budget",b,b,b===budget)):
-      (step===3||step===4?'Giá thuê · triệu đồng/tháng':'Giá thuê '+html(prices,(p,i)=>chip("key",i,rent(p),key===i)));
-    scene.innerHTML=step<=2?html(groups,(_,m)=>station(m)):step<=4?tables(step===4):step===5?join():prune();
-    if(!animate)return;
-    if(step===1||step===2) animateBlocks();
-    else if(step===4||step===5)animateTables();
-    else if(step>=7) animatePrune(oldPin);
+    options.innerHTML=chapter===7?'Số đoạn '+math`b`+html([2,3,4,5],b=>chip("budget",b,b,b===budget)):
+      (step>=3&&step<6?'Giá thuê · triệu đồng/tháng':'Giá thuê '+math`x`+html(prices,(p,i)=>chip("key",i,rent(p),key===i)));
+    scene.innerHTML=step<=2?html(groups,(_,m)=>station(m)):step===3?tables():step<=5?weights():step===6?join():prune();
+    if(!animate||motion.matches||!scene.animate)return;
+    if(step===1||step===2)animateBlocks();
+    else if(step===4||step===5)animateWeights();
+    else if(step>=8)animatePrune();
     else move(scene,[{opacity:0,transform:shift(0,9)},{opacity:1,transform:'none'}],350);
   }
   function go(to,animate=true){
     const old=step;
     step=to;
-    if(step===8)current=1;
+    current=null;
     render(animate && (old+1===step || chapters.includes(step)));
   }
-  $("next").onclick=()=>go((step+1)%10);
+  $("next").onclick=()=>go((step+1)%11);
   $("back").onclick=()=>go(Math.max(0,step-1),false);
   $("reset").onclick=()=>go(chapters.findLast(s=>s<=step));
   document.querySelector("nav").onclick=e=>{
@@ -296,7 +351,8 @@
       if(step<3)step=0;
     }else{
       budget=value;
-      current=Math.min(budget,current);
+      current=null;
+      if(step===10)step=9;
     }
     render(false);
     options.querySelector(`[data-${prop}="${value}"]`).focus({preventScroll:true});
@@ -304,9 +360,10 @@
   scene.onclick=e=>{
     const btn=e.target.closest('[data-target]');
     if(!btn)return;
-    current=+btn.dataset.target;
-    render(true,scene.querySelector('.pin').offsetLeft);
-    scene.querySelector(`[data-target="${current}"]`).focus({preventScroll:true});
+    const index=+btn.dataset.target;
+    current=current===index?null:index;
+    render(false);
+    scene.querySelector(`[data-target="${index}"]`).focus({preventScroll:true});
   };
   document.addEventListener('keydown',e=>{
     if(e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
