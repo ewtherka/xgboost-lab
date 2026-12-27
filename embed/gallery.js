@@ -1,7 +1,7 @@
 "use strict";
 const get=id=>document.getElementById(id);
 const base=new URL("../",location.href);
-const slug=opt=>opt.value.split("/").pop().replace(/\.html$/,"");
+const slug=opt=>opt.dataset.key || opt.value.split("/").pop().replace(/\.html$/,"");
 function displayDemo() {
   const opt=get("demo").selectedOptions[0];
   const frame=get("example");
@@ -25,7 +25,7 @@ function displayDemo() {
 }
 function selectFromLink() {
   const hash=location.hash.slice(1);
-  const key=hash==="03" ? "3a" : ["04","05"].includes(hash) ? "4-7" : hash;
+  const key=hash==="09" ? "09a" : hash==="03" ? "3a" : ["04","05"].includes(hash) ? "4-7" : hash;
   const opt=[...get("demo").options].find(option=>slug(option)===key);
   if(opt) get("demo").value=opt.value;
   displayDemo();

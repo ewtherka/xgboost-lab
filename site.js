@@ -6,8 +6,9 @@ const part=document.body.dataset.part;
 const embedded=!!part || (!isHome && new URLSearchParams(location.search).get("embed")==="1");
 const wideFrame=matchMedia("(min-aspect-ratio: 7/3)");
 // Taylor và demo (4)–(7) tự điều chỉnh bố cục trên điện thoại.
-if (embedded && idx!==3 && part!=="4-7") {
-  document.body.classList.add("embedded");
+const useFrame = embedded && idx!==3 && part!=="4-7";
+if (useFrame) document.body.classList.add("embedded");
+if (useFrame && !$("body")?.classList.contains("quantile")) {
   // Dùng chiều cao thật của nội dung khi thanh công cụ thu hẹp vùng Result.
   const main=$("main");
   function fitFrame() {
