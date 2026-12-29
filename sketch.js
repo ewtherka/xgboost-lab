@@ -96,22 +96,15 @@
     for(const jar of scene.querySelectorAll('.weigh'))
       jar.classList.toggle('picked',jar.dataset.members.includes(id));
   }
-  function renderRents(sets){
-    rentTable.hidden=!sets;
+  function renderRents(){
+    rentTable.hidden=step>2;
     if(rentTable.hidden)return;
-    // Read membership from the jars, including the cumulative jar shared by < and =.
-    const destinations=room=>{
-      if(room.rent===null)return '—';
-      const names=symbols.filter((_,i)=>sets.some(station=>station[i].some(r=>r.id===room.id)));
-      return names.length?math`${names.join(',\\,')}`:'Bỏ qua';
-    };
     const cells=(tag,content)=>html(homes,(room,i)=>
       `<${tag} data-pick="${i}">${content(room)}</${tag}>`);
     rentTable.innerHTML=`<thead><tr><th scope="row">Phòng</th>
       ${cells('th',r=>`<button aria-label="Chọn phòng ${r.id}">${r.id}</button>`)}</tr></thead>
       <tbody><tr><th scope="row">Giá ${math`x_i`}</th>
-      ${cells('td',r=>r.rent===null?'Thiếu':rent(r.rent))}</tr>
-      <tr><th scope="row">Lọ nhận</th>${cells('td',destinations)}</tr></tbody>`;
+      ${cells('td',r=>r.rent===null?'Thiếu':rent(r.rent))}</tr></tbody>`;
     showRoom();
   }
   rentTable.onclick=e=>{
@@ -387,7 +380,7 @@
     const rankStep=step===lowerRank||step===upperRank;
     const titles=[
       'Trọng số trước cây thứ hai','Phân nhóm theo giá','Trọng số tích lũy',
-      'Bản tóm tắt của hai máy','Trọng số theo từng máy','Căn hàng theo giá thuê','Gộp trọng số','Cộng trọng số tích lũy r⁻','Cộng trọng số tích lũy r⁺','Bản tóm tắt chung',
+      'Bản tóm tắt của hai máy','Trọng số theo từng máy','Căn hàng theo giá thuê','Gộp trọng số','Tổng r⁻ của hai máy','Cộng trọng số tích lũy r⁺','Bản tóm tắt chung',
       'Tổng trọng số','Chia đều trọng số','Các mốc cần giữ','Sau khi tỉa'
     ];
     const actions=['Xếp khối','Thả khối','Xem hai bảng','Sang bước gộp','Căn theo giá','Gộp trọng số','Cộng r⁻','Cộng r⁺','Xem bảng chung','Sang bước tỉa','Chia thành '+budget+' đoạn','Đánh dấu các mốc','Tỉa bảng','Làm lại từ đầu'];
@@ -396,6 +389,7 @@
       if(+btn.dataset.stage===chapter)btn.setAttribute("aria-current","step");
       else btn.removeAttribute("aria-current");
     });
+    $("heading").hidden=step===lowerRank;
     $("heading").textContent=titles[step];
     $("next").textContent=actions[step]+(step===13?'  ↺':'  →');
     $("back").disabled=step===0;
@@ -405,7 +399,7 @@
     if(rankStep)options.insertAdjacentHTML("afterbegin",`<span class="rankKey">Nét đứt · ${math`\omega_i(y)=0`}</span>`);
     const sets=step<=2?groups.map((_,m)=>bins(m)):null;
     scene.innerHTML=sets?html(sets,station):step===3?tables():step<=6?weights():rankStep?ranks():step===9?join():prune();
-    renderRents(sets);
+    renderRents();
     fit();
     if(!animate||motion.matches||!scene.animate)return;
     if(step===1||step===2)animateBlocks();
