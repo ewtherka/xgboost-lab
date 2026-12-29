@@ -324,7 +324,7 @@
     return `<section class="sheet query-panels">
       <div role="tablist" aria-label="Nội dung truy vấn">
         <button role="tab" id="dataTab" aria-controls="dataPanel" aria-selected="${!showCode}" tabindex="${showCode?-1:0}">Bản tóm tắt ${summary}</button>
-        <button role="tab" id="codeTab" aria-controls="codePanel" aria-selected="${showCode}" tabindex="${showCode?0:-1}">Giả mã &amp; phép tính</button>
+        <button role="tab" id="codeTab" aria-controls="codePanel" aria-selected="${showCode}" tabindex="${showCode?0:-1}">Mã giả &amp; phép tính</button>
       </div>
       <div role="tabpanel" aria-labelledby="dataTab" id="dataPanel" class="query-data" ${showCode?'hidden':''}>${table}</div>
       <div role="tabpanel" aria-labelledby="codeTab" id="codePanel" class="query-code" ${showCode?'':'hidden'}>${queryCode(target)}</div>
