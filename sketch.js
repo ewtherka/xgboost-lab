@@ -28,9 +28,10 @@
     if(d>=midpoint(last))return {d,row:last,branch:'last'};
     const right=rows.findIndex(r=>midpoint(r)>d);
     const a=rows[right-1], b=rows[right];
-    const threshold=a.low+a.weight+b.high-b.weight;
+    const A=a.low+a.weight, B=b.high-b.weight;
+    const threshold=A+B;
     const takeLeft=2*d<threshold;
-    return {d,row:takeLeft?a:b,branch:takeLeft?'left':'right',a,b,threshold,t:right};
+    return {d,row:takeLeft?a:b,branch:takeLeft?'left':'right',a,b,A,B,threshold,t:right};
   }
   function queries(b) {
     return Array.from({length:b+1},(_,index)=>queryRank(merged,index===b?W:index*W/b));
@@ -58,6 +59,8 @@
     history.replaceState(null,"",url);
   }
   let step=initial, key=1, budget=3, current=0;
+  let queryTab='data';
+  const visited=new Set();
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   const scene=$("scene"), options=$("options");
   const ease="cubic-bezier(.22,.76,.28,1)";
@@ -268,29 +271,26 @@
       ${html(['low','weight','high'],(name,i)=>`<p>${math`${symbols[i]}(y)\approx ${number(a[name])}+${number(b[name])}\approx ${number(r[name])}`}</p>`)}</div>`;
   }
 
-  function weightStrip(targets,mark){
+  function weightStrip(targets,mark,target){
     const cut=step>=11, marked=step>=13;
     return `<div class="strips">
         <div class="split">${cut?html(targets.slice(1),()=>`<div class="piece">${math`W/${budget}`}<small>${math`\approx ${number(W/budget)}`}</small></div>`):`<div class="piece">${math`W`}</div>`}</div>
-        <div class="ruler">${html(merged,r=>`<div class="mass ${mark(r)?'hit':''}" style="width:${100*r.weight/W}%"><span>${rent(r.x)}</span></div>`)}</div>
+        <div class="ruler">${html(merged,r=>`<div class="mass ${mark(r)?'hit':''}" style="width:${100*r.weight/W}%"><span>${rent(r.x)}</span></div>`)}
+          ${target?.a?`<span class="cut-line" style="left:${50*target.threshold/W}%"></span>`:''}
+        </div>
         ${cut?html(targets,({d},i)=>{
           const end=i===0||i===budget;
           const active=step===12&&i===current;
           return `<div class="marker ${end?'outer':''} ${end||marked||active?'orange':''}" ${active?'aria-current="step"':''} style="left:${i*100/budget}%">
-            <div class="rank">${math`d_{${i+1}}`}<b>${num(d)}</b></div></div>`;
+            <button class="rank" data-rank="${i}" aria-label="Xét d${i+1}, ${num(d)}" aria-pressed="${active}">${math`d_{${i+1}}`}<b>${num(d)}</b></button></div>`;
         }):''}
         <div class="ends"><span>0</span><span>${math`x`} · Giá thuê (triệu đồng/tháng)</span><span>${math`W`}</span></div>
       </div>`;
   }
 
-  function queryView(targets){
-    const {d,row,branch,a,b,threshold,t}=targets[current];
+  function queryCode(target){
+    const {branch,a,b,A,B,d,threshold,t,row}=target||{};
     const interior=!!a;
-    const rows=merged.map((r,j)=>{
-      const state=r===row?'answer':r===a||r===b?'neighbor':'';
-      return `<tr class="${state}"><td>${j+1}</td><th scope="row">${rent(r.x)}</th>
-        <td>${num(r.low)}</td><td>${num(r.weight)}</td><td>${num(r.high)}</td><td>${num(midpoint(r))}</td></tr>`;
-    }).join('');
     const line=(id,active,body)=>`<li class="${active?'trace ':''}${id===branch?'returns':''}">${body}</li>`;
     const code=`<ol class="algorithm">
       ${line('first',branch==='first',math`\textbf{if }\ d < m_1\quad \textbf{return }\ x_1`)}
@@ -300,9 +300,11 @@
       ${line('left',branch==='left',math`\qquad\textbf{return }\ x_t`)}
       ${line('right',branch==='right',math`\textbf{else }\ \textbf{return }\ x_{t+1}`)}
     </ol>`;
+    const title=`<h2>Thuật toán 4 · ${math`g(Q,d)`}<span>${math`m_t=\tfrac{1}{2}[\tilde r^-(x_t)+\tilde r^+(x_t)]`}</span></h2>`;
+    if(!target)return `${title}${code}<div class="workings">Chọn một mốc ${math`d_i`} trên thanh trọng số.</div>`;
     const steps=interior?[
       math`${number(midpoint(a))} \le ${number(d)} < ${number(midpoint(b))}\quad\Rightarrow\quad t=${t}`,
-      math`${number(a.low)}+${number(a.weight)}+${number(b.high)}-${number(b.weight)}\approx ${number(threshold)}`
+      math`A\approx ${number(a.low)}+${number(a.weight)},\quad B\approx ${number(b.high)}-${number(b.weight)}`
     ]:[
       math`m_{${branch==='first'?1:merged.length}} \approx (${number(row.low)}+${number(row.high)})/2\approx ${number(midpoint(row))}`
     ];
@@ -310,44 +312,91 @@
       ?math`2d\approx ${number(2*d)}\quad ${branch==='left'?'<':'\\ge'}\quad ${number(threshold)}`
       :math`${number(d)}\ ${branch==='first'?'<':'\\ge'}\ ${number(midpoint(row))}`;
     const index=current+1;
-    $('requests').innerHTML=html(targets,({d,row},i)=>`<li${i===current?' aria-current="step"':''}>
-      ${math`d_{${i+1}}\approx ${number(d)}`}
-      <strong>${i<=current?math`x'_{${i+1}}=${price(row.x)}`:'—'}</strong></li>`);
-    return `${weightStrip(targets,r=>r===row)}
-    <section class="query-code">
-      <h2>Thuật toán 4 · ${math`g(Q,d)`}<span>${math`m_t=\tfrac{1}{2}[\tilde r^-(x_t)+\tilde r^+(x_t)]`}</span></h2>
-      ${code}
+    return `${title}${code}
       <div class="workings">
         ${html(steps,value=>`<div>${value}</div>`)}
         <div class="decision">${comparison} ${math`\Rightarrow\quad x'_{${index}}=x_{${merged.indexOf(row)+1}}=${price(row.x)}`}</div>
+      </div>`;
+  }
+
+  function queryPanels(target){
+    const showCode=queryTab==='code';
+    const table=target?queryTable(target):labels('x')+html(merged,r=>rowMarkup(r));
+    return `<section class="sheet query-panels">
+      <div role="tablist" aria-label="Nội dung truy vấn">
+        <button role="tab" id="dataTab" aria-controls="dataPanel" aria-selected="${!showCode}" tabindex="${showCode?-1:0}">Bản tóm tắt ${summary}</button>
+        <button role="tab" id="codeTab" aria-controls="codePanel" aria-selected="${showCode}" tabindex="${showCode?0:-1}">Giả mã &amp; phép tính</button>
       </div>
-    </section>
-    <section class="query-data">
-      <h2>${summary}<small>${math`k=${merged.length}`}</small></h2>
-      <table aria-label="Bản tóm tắt và trung điểm từng mốc">
+      <div role="tabpanel" aria-labelledby="dataTab" id="dataPanel" class="query-data" ${showCode?'hidden':''}>${table}</div>
+      <div role="tabpanel" aria-labelledby="codeTab" id="codePanel" class="query-code" ${showCode?'':'hidden'}>${queryCode(target)}</div>
+    </section>`;
+  }
+
+  function queryTable({row,a,b}){
+    const rows=merged.map((r,j)=>{
+      const state=r===row?'answer':r===a||r===b?'neighbor':'';
+      return `<tr class="${state}"><td>${j+1}</td><th scope="row">${rent(r.x)}</th>
+        <td>${num(r.low)}</td><td>${num(r.weight)}</td><td>${num(r.high)}</td><td>${num(midpoint(r))}</td></tr>`;
+    }).join('');
+    return `<table aria-label="Bản tóm tắt và trung điểm từng mốc">
         <thead><tr>${html([math`t`,math`x_t`,math`\tilde r^-`,math`\tilde\omega`,math`\tilde r^+`,math`m_t`],s=>`<th scope="col">${s}</th>`)}</tr></thead>
         <tbody>${rows}</tbody>
-      </table>
-      <div class="request-value">${math`d_{${index}}=\frac{${index}-1}{${budget}}\,W\approx \frac{${index}-1}{${budget}}\cdot ${number(W)}\approx ${number(d)}`}</div>
+      </table>`;
+  }
+
+  function queryProgress(targets){
+    const index=current+1, d=targets[current].d;
+    $('requests').innerHTML=html(targets,({d,row},i)=>`<li${i===current?' aria-current="step"':''}>
+      <button data-jump="${i}" aria-label="Xét d${i+1}">${math`d_{${i+1}}\approx ${number(d)}`}
+      <strong>${visited.has(i)?math`x'_{${i+1}}=${price(row.x)}`:'—'}</strong></button></li>`);
+    return `<span class="request-value">${math`d_{${index}}=\frac{${index}-1}{${budget}}\,W\approx \frac{${index}-1}{${budget}}\cdot ${number(W)}\approx ${number(d)}`}</span>`;
+  }
+
+  // Zoom in on the two adjacent masses using their true rank coordinates.
+  function boundaryView({a,b,d,threshold,row,branch,t}){
+    const cut=threshold/2;
+    const pos=value=>100*(value-a.low)/(b.high-a.low);
+    const tie=Math.abs(d-cut)<=Number.EPSILON*W;
+    const sign=tie?'=':branch==='left'?'<':'>';
+    const pair=[a,b];
+    // Keep the query line visible even when d is close to a cell midpoint.
+    const labelOffset=r=>Math.abs(d-midpoint(r))<.22*r.weight?(d<midpoint(r)?24:-24):0;
+    return `<section class="boundary" aria-label="Vạch chia giữa hai mức giá">
+      <div class="comparison">
+        <span>${math`d_{${current+1}}\approx ${number(d)}`}</span>
+        ${math`${sign}`}
+        <span>Vạch chia ${math`\frac{A+B}{2}\approx ${number(cut)}`}</span>
+      </div>
+      <div class="detail-track" style="--cut:${pos(cut)}%;--d:${pos(d)}%">
+        ${html(pair,(r,i)=>`<div class="detail-mass ${r===row?'chosen':''}" style="width:${pos(r.high)-pos(r.low)}%">
+          <span style="left:${labelOffset(r)}%">${rent(r.x)} ${math`(x_{${t+i}})`}</span></div>`)}
+        <span class="cut-line"></span><span class="query-line"></span>
+        ${tie?'':'<span class="distance" aria-hidden="true"></span>'}
+        <span class="limit first">${num(a.low)}</span><span class="limit last">${num(b.high)}</span>
+        ${html(pair,(r,i)=>`<span class="mid" style="left:${pos(midpoint(r))}%">${math`m_{${t+i}}`}<b>${num(midpoint(r))}</b></span>`)}
+      </div>
     </section>`;
   }
 
   function prune(){
     const targets=queries(budget);
-    if(step===12)return queryView(targets);
+    const target=step===12?targets[current]:null;
     const kept=[...new Set(targets.map(t=>t.row))];
     const cut=step>=11, marked=step>=13, done=step===14;
-    const mark=r=>marked&&kept.includes(r);
+    const mark=r=>target?r===target.row:marked&&kept.includes(r);
     const values=kept.map(r=>price(r.x)).join(';\\,');
     const message=done?math`S'=\{${values}\}`:marked?
       `<div class="targets">${html(targets,({row},i)=>`<div class="target">${math`x'_{${i+1}}`}<b>${rent(row.x)}</b></div>`)}</div>`:'';
-    return `<section class="prune${!message?' overview':''}">
-      <h2>${math`W\approx ${number(W)}`}${cut?math`d_i=\frac{i-1}{b}\,W,\quad i=1,\ldots,b+1`:''}</h2>
-      ${weightStrip(targets,mark)}
+    const panel=step===11||target?queryPanels(target):`<section class="sheet">
+      <h2>${done?shortened:summary}<small>${marked?'Giữ '+kept.length+' / '+merged.length:''}</small></h2>
+      ${labels('x')}${html(done?kept:merged,r=>rowMarkup(r,done?'kept':mark(r)?'hit':''))}</section>`;
+    return `<section class="prune${!message?' overview':''}${target?' querying':''}">
+      <h2>${math`W\approx ${number(W)}`}${target?queryProgress(targets):cut?math`d_i=\frac{i-1}{b}\,W,\quad i=1,\ldots,b+1`:''}</h2>
+      ${weightStrip(targets,mark,target)}
+      ${target?.a?boundaryView(target):''}
       ${message?`<div class="message">${message}</div>`:''}
       </section>
-      <section class="sheet"><h2>${done?shortened:summary}<small>${marked?'Giữ '+kept.length+' / '+merged.length:''}</small></h2>
-      ${labels('x')}${html(done?kept:merged,r=>rowMarkup(r,done?'kept':mark(r)?'hit':''))}</section>`;
+      ${panel}`;
   }
 
   function animatePrune(){
@@ -368,6 +417,7 @@
     if(step===12){
       const animateIn=[{opacity:0,transform:shift(0,6)},{opacity:1,transform:'none'}];
       move(scene.querySelector('.marker[aria-current] .rank'),[{opacity:.55},{opacity:1}],220);
+      move(scene.querySelector('.boundary'),animateIn,230);
       scene.querySelectorAll('.trace').forEach((line,i)=>move(line,animateIn,230,i*70));
       scene.querySelectorAll('.workings > div').forEach((line,i)=>move(line,animateIn,280,120+i*100));
       return;
@@ -442,6 +492,9 @@
   }
   function go(to,animate=true,index=0){
     const old=step;
+    if(to<=11)visited.clear();
+    if(to<=10)queryTab='data';
+    if(to===12)visited.add(index);
     step=to;
     current=index;
     render(animate && (old+1===step || step===12 || chapters.includes(step)));
@@ -469,14 +522,50 @@
     }else{
       if(budget===value)return;
       budget=value;
+      visited.clear();
       current=0;
       if(step>=12)step=11;
     }
     render(false);
     options.querySelector(`[data-${prop}="${value}"]`).focus({preventScroll:true});
   };
+  function selectTab(tab){
+    const active=tab.getAttribute('aria-controls');
+    queryTab=active==='codePanel'?'code':'data';
+    for(const btn of scene.querySelectorAll('[role=tab]')){
+      btn.setAttribute('aria-selected',btn===tab);
+      btn.tabIndex=btn===tab?0:-1;
+      $(btn.getAttribute('aria-controls')).hidden=btn!==tab;
+    }
+    tab.focus({preventScroll:true});
+    move($(active),[{opacity:.6,transform:shift(0,4)},{opacity:1,transform:'none'}],190);
+  }
+  $('requests').onclick=e=>{
+    const button=e.target.closest('[data-jump]');
+    if(!button)return;
+    const index=Number(button.dataset.jump);
+    go(12,true,index);
+    if(e.detail===0)$('requests').querySelector(`[data-jump="${index}"]`).focus({preventScroll:true});
+  };
+  scene.addEventListener('click',e=>{
+    const tab=e.target.closest('[role=tab]');
+    if(tab)return selectTab(tab);
+    const strips=e.target.closest('.strips');
+    if(!strips||step<11||e.target.closest('.ends'))return;
+    const marker=e.target.closest('.marker');
+    const bounds=strips.getBoundingClientRect();
+    const position=Math.max(0,Math.min(1,(e.clientX-bounds.left)/bounds.width));
+    const index=marker?Number(marker.querySelector('button').dataset.rank):Math.round(position*budget);
+    go(12,true,index);
+    if(e.detail===0)scene.querySelector(`[data-rank="${index}"]`).focus({preventScroll:true});
+  });
   document.addEventListener('keydown',e=>{
     if(e.altKey||e.metaKey||e.ctrlKey||e.repeat||catalog.contains(e.target))return;
+    if(e.target.matches('[role=tab]')&&['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){
+      e.preventDefault();
+      selectTab(e.key==='Home'?$('dataTab'):e.key==='End'?$('codeTab'):scene.querySelector('[role=tab][aria-selected=false]'));
+      return;
+    }
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
       e.preventDefault();
       (e.key==='ArrowRight'?$("next"):$("back")).click();
