@@ -1,126 +1,195 @@
-#main #body{display:block;--penalty:#a13f0d;--ease:cubic-bezier(.2,.75,.25,1)}
-[data-lab="2"] :is(#question,.controls,#result),.embedded #body>h1{display:none}
-[data-lab="2"] #visual{margin:.7rem 0 0;padding:0;background:transparent;border:none;box-shadow:none;overflow:visible;line-height:1.25;--panel:36cqi;--bars:12cqi;font-size:1.68cqi}
-.embedded[data-lab="2"] #main{padding:8px 15px}
-.embedded[data-lab="2"] #visual{margin:0}
+/* Bài 02 dùng hai màu nhất quán cho hai thành phần của hàm mục tiêu. */
+body[data-lab="2"]{
+  --navy:#142f33;--muted:#506769;--line:#d6e2e0;--soft:#f2f7f6;--pale:#dcf6ef;
+  --blue:#006e60;--accent:#008574;--pine:#103737;--mint:#62e1bf;--amber:#ffba70;
+  --penalty:#9c460c;--warm:#fff1df;--paper:#fff;--ease:cubic-bezier(.18,.82,.24,1);
+  background:var(--soft);color:var(--navy)
+}
+@media(min-width:65.01rem){
+  body:not(.embedded) .workspace{background:var(--pine)}
+  body:not(.embedded) #main{background:var(--soft);max-inline-size:none}
+}
+#catalog{background:var(--pine)}
+#catalog a[aria-current]{background:var(--blue)}
+#catalog a:hover{background:#215250}
+#catalog a:not([aria-current]) span,#catalog .group{color:#b8d8d2}
+#catalog .group::before{background:var(--mint)}
+#main #body{display:block}
+[data-lab="2"] :is(#question,.controls,#result,#reset),.embedded #body>h1{display:none}
+.embedded .workspace{background:var(--soft)}
+.embedded #main{padding:12px 16px}
+#main #visual{
+  padding:0;margin:.9rem 0;background:transparent;border:0;box-shadow:none;overflow:visible;
+  font:500 1.56cqi/1.28 "Instrument Sans","Noto Sans",sans-serif;
+  font-variant-numeric:tabular-nums;--gap:1.25cqi;--radius:1.12cqi
+}
+.embedded #main #visual{margin:0}
+#visual ::selection{background:var(--mint);color:var(--pine)}
+#visual button{min-height:0;touch-action:manipulation}
+#visual svg{width:1.16em;height:1.16em;margin:0;flex:none}
 #visual math{font-family:"Latin Modern Math","Cambria Math",math}
-.objCompare{height:var(--bars);background:#11264a;border-radius:.72em;display:grid;grid-template-rows:.85fr 1fr 1fr;align-items:center;color:white;padding:.32em 1.1em .55em}
-.objRow{display:grid;align-items:center;grid-template-columns:10% 1fr 12% 2% 12% 2% 11%;text-align:center;font-size:1.22em;font-weight:700}
+#visual :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.objSr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+
+.objCompare{
+  background:var(--pine);border-radius:var(--radius);color:var(--paper);
+  padding:1.1cqi 2cqi 1.25cqi;display:grid;grid-template-rows:3.45cqi 2.9cqi 3.3cqi 3.3cqi;align-items:center
+}
+.objToolbar,.objLedgerTitle{display:flex;align-items:center;gap:1em}
+.objToolbar h2{font-size:1.48em;letter-spacing:-.025em}
+.objCount{color:#c3ded8;border-left:1px solid #54827d;padding-left:1em;font-size:.96em}
+#objReset{
+  margin-left:auto;border:.07em solid #7ca49d;border-radius:.54em;color:var(--paper);
+  font-size:.93em;line-height:1;padding:.52em .95em;background:transparent
+}
+#objReset:hover{background:#2a5351}
+#objReset:focus-visible{outline-color:var(--mint)}
+.objRow{display:grid;align-items:center;grid-template-columns:10% 1fr 11.5% 2% 11.5% 2% 11.5%;text-align:center;font-size:1.29em;font-weight:650}
 .objRow>:first-child{text-align:left}
-.objHead{font-size:.95em;color:#dfebff;font-weight:500}
-.objHead .katex{font-size:1.2em}
-#objReset{font-size:1em;width:1.9em;height:1.7em;min-height:0;padding:.18em;border-radius:.35em;color:#d8e8ff;background:transparent;border-color:#ffffff40}
-#objReset svg{width:1.12em}
-#objReset:hover{background:#254371}
-.objCompare .objLoss{color:#95ceff}
-.objCompare .objPenalty{color:#ffbb89}
-.objTrack,.objAxis{margin-inline-end:1.6cqi;position:relative}
-.objTrack{height:.82em;background:#344a6c;overflow:hidden;border-radius:.2em}
-.objAxis{display:flex;justify-content:space-between;color:#cad9f3;font-size:.9em}
+.objHead{font-size:.92em;color:#c2d9d6;font-weight:550;align-self:end;padding-bottom:.28em}
+.objRow .objLoss{color:var(--mint)}
+.objRow .objPenalty{color:var(--amber)}
+.objHead :is(.objLoss,.objPenalty)::before{content:"";display:inline-block;width:.64em;height:.64em;margin-right:.4em;border-radius:.18em;background:currentColor}
+.objAxis,.objTrack{margin-right:2.35cqi;position:relative}
+.objAxis{display:flex;justify-content:space-between;font-size:.92em}
 .objAxis span{width:0;display:flex;justify-content:center}
-.objTrack i,.objTrack::after{position:absolute;inset:0;clip-path:inset(0 100% 0 0)}
-.objTrack i:first-child{background:linear-gradient(90deg,#9cdbff,#438aff 48%,#3764ee)}
-.objTrack i:nth-child(2){background:linear-gradient(90deg,#ffd882,#ffac41 48%,#fa7019)}
-.objTrack i:nth-child(3){background:linear-gradient(90deg,#ffb5cb,#fb83a0 48%,#ee426f)}
-.objTrack::after{content:"";clip-path:none;background:linear-gradient(90deg,#fff5 1px,transparent 1px) 0 0/20% 100%}
-.objTotal{border-radius:.3em;padding:.08em}
-.objTotal.best{background:#d8e9ff;color:#102347}
-.objBoard{display:grid;grid-template-columns:57fr 43fr;grid-template-rows:8.2cqi 1fr;column-gap:1.15cqi;height:var(--panel);margin-top:1.1cqi}
+.objTrack{height:.78em;background:#305653;overflow:hidden;border-radius:.22em}
+.objTrack i,.objTrack::after{position:absolute;inset:0;transform-origin:left}
+.objTrack i:first-child{background:var(--mint)}
+.objTrack i:last-child{background:var(--amber)}
+.objTrack::after{content:"";background:linear-gradient(90deg,#10373785 1.5px,transparent 1.5px) 0 0/20% 100%}
+.objTotal{font-size:1.08em;border-radius:.3em;min-width:3.8em;justify-self:center}
+.objTotal.best{background:var(--mint);color:var(--pine)}
+.objBoard{
+  display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);grid-template-rows:9.2cqi 1fr;
+  gap:0 var(--gap);height:38cqi;margin-top:var(--gap)
+}
 .objBoard [role=tabpanel]{display:grid;grid-area:1/1/3/3;grid-template:subgrid/subgrid;--tone:var(--blue)}
 .objBoard #costPanel{--tone:var(--penalty)}
-.objFormula,.objExample,.objTrees,.objRooms{min-width:0;background:white;border:1px solid var(--line);border-radius:.75em}
+.objExample,.objLedger,.objTrees,.objFormula{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}
 .objFormula,.objDefinition,.objGiven,.objCalc,.objSums>div{display:flex;align-items:center;justify-content:space-between;gap:.35em}
-.objFormula{grid-area:1/1;z-index:1;justify-content:center;font-size:1.43em;background:var(--soft);border-radius:.5em .5em 0 0;border-bottom:none}
-.objFormula button{position:relative;font:inherit;min-height:0;border:1px solid #cad7ec;border-radius:.36em;padding:.16em .45em;color:var(--muted)}
-#lossTab{--ink:var(--blue);--light:#deebff}
-#costTab{--ink:var(--penalty);--light:#ffe8d7}
-.objFormula button:is([aria-selected=true],:hover){color:var(--ink);background:var(--light);border-color:transparent}
-.objFormula button[aria-selected=true]::after{content:"";position:absolute;bottom:0;inset-inline:15%;border-bottom:.11em solid currentColor}
-.objExample{grid-area:2/1;display:grid;grid-template-rows:auto 1fr;padding:0 1em;border-radius:0 0 .75em .75em;border-top:none}
-.objDetails{display:grid;grid-template-rows:1fr 1fr}
-.objDefinition{justify-content:center;color:var(--tone);font-size:1.48em;padding:.44em 0}
-.objWork{display:grid;align-content:space-evenly;border-top:1px solid var(--line)}
-.objGiven{color:#283e64;font-size:1.21em}
-.objGiven strong,.objSums strong{font-family:"Instrument Sans",sans-serif;min-width:3em;font-size:1.06em;color:var(--navy)}
-.objCalc{font-size:1.29em}
+.objFormula{grid-area:1/1;z-index:1;padding:0 .8em;font-size:1.46em;border-radius:var(--radius) var(--radius) 0 0;border-bottom:none}
+.objFormula button{font:inherit;font-size:.82em;flex:auto;flex-direction:column;gap:.14em;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:.38em;padding:.16em .4em}
+.objFormula button span:not(.katex){font:650 .76em/1.15 "Instrument Sans","Noto Sans",sans-serif}
+#lossTab{--ink:var(--blue);--light:var(--pale)}
+#costTab{--ink:var(--penalty);--light:var(--warm)}
+.objFormula button:is([aria-selected=true],:hover){color:var(--ink);border-color:var(--ink);background:var(--light)}
+.objFormula button[aria-selected=true]{box-shadow:inset 0 0 0 1px var(--ink)}
+.objExample{grid-area:2/1;display:grid;grid-template-rows:6.3cqi 1fr;border-radius:0 0 var(--radius) var(--radius);border-top:none}
+.objDefinition{color:var(--tone);font-size:1.52em;padding:0 1.35em 0 .8em;background:var(--soft)}
+#roomName{font-size:.82em;letter-spacing:-.025em;white-space:nowrap}
+.objDetails{display:grid;grid-template-rows:1fr 1fr;padding:0 1.28em}
+.objWork{display:grid;align-content:space-evenly}
+.objWork+.objWork{border-top:1px solid var(--line)}
+.objGiven{color:var(--muted);font-size:1.23em}
+.objGiven strong,.objSums strong{min-width:3em;font-size:1.03em;color:var(--navy)}
+.objCalc{font-size:1.34em}
 .objCalc strong{color:var(--tone);white-space:nowrap}
-#costPanel .objCalc{font-size:1.09em;gap:.18em;display:grid;grid-template-columns:auto 4.5em auto 1fr 4.25em;text-align:right}
-#costPanel .objCalc strong{font-size:1.1em}
-#costPanel .objDefinition{padding:.22em 0;color:var(--navy);font-size:1.29em}
-.gamma,label[for=gamma]{--ink:#a44904;--light:#fff0d6;--accent:#d9600c}
-.lambda,label[for=lambda]{--ink:#aa234c;--light:#ffe5ee;--accent:#ce3864}
-.objExample :is(.gamma,.lambda){display:inline-flex;align-items:center;justify-content:center;gap:.08em;color:var(--ink);background:var(--light);padding:.15em .29em;border-radius:.3em}
-.objExample .gamma{min-height:1.7em}
+#costPanel .objCalc{font-size:1.14em;gap:.18em;display:grid;grid-template-columns:auto 4.5em auto 1fr 4.25em;text-align:right}
+#costPanel .objCalc strong{font-size:1.08em}
+#costPanel .objDefinition{justify-content:center;font-size:1.35em;background:var(--warm)}
+.objExample :is(.gamma,.lambda){display:inline-flex;align-items:center;justify-content:center;gap:.08em;color:var(--penalty);padding:.15em .25em;border-radius:.35em}
 .objCalc .gamma{min-width:4.5em}
-.objCalc .lambda>span{min-width:2.12em;text-align:center}
-.objBoard:has(#gamma:is(:focus,:active)) .gamma,.objBoard:has(#lambda:is(:focus,:active)) .lambda{box-shadow:inset 0 0 0 .09em var(--accent)}
-.objBoard table{border-collapse:separate;table-layout:fixed;border-spacing:0;margin:0;font-size:1em;overflow:hidden}
-.objBoard :is(td,th){padding:0 .12em;background:none;font-weight:500;white-space:nowrap}
-.objBoard tr>*+*{border-left:1px solid #c9d6e9}
-.objBoard th,.objBoard .objValue{font-weight:700}
-.objBoard thead th{background:var(--soft)}
-.objBoard thead math{font-size:1.23em}
-.objBoard .objValue{color:var(--tone)}
-.objRooms,.objTrees{grid-area:1/2/3/3}
-.objRooms{height:100%;line-height:1.13}
-.objRooms thead tr{height:3.6cqi}
-.objRooms thead th:first-child{width:20%}
-.objRooms thead th:nth-child(2){width:14%}
-.objRooms tr :is(td,th){position:relative}
-.objRooms tbody tr{cursor:pointer}
-.objRooms tbody tr:hover{background:#f1f6ff}
-.objRooms tbody tr.active{background:#deebff;color:var(--blue)}
-.objRooms tbody tr.active th{box-shadow:inset .25em 0 var(--blue)}
-.objRooms tbody button{font:inherit;padding:0;min-height:0;line-height:1;background:none;border:none;position:static}
-.objRooms tbody th{position:static}
-.objRooms tbody tr{position:relative}
+.objCalc .lambda>span{min-width:2em;text-align:center}
+.objBoard:has(#gamma:is(:focus,:active)) .gamma,.objBoard:has(#lambda:is(:focus,:active)) .lambda{box-shadow:inset 0 0 0 .09em var(--penalty)}
+
+.objLedger,.objTrees{grid-area:1/2/3/3;display:grid;overflow:hidden}
+.objLedger{grid-template-rows:4.4cqi 1fr}
+.objLedgerTitle{padding:0 1.1em;justify-content:space-between}
+.objLedgerTitle h2,.objSums h2{font-size:1.17em}
+.objLedgerTitle span{font-size:.91em;color:var(--muted)}
+.objBoard table{border-collapse:separate;table-layout:fixed;border-spacing:0;margin:0;font-size:1.06em;line-height:1.15;height:100%}
+.objBoard :is(td,th){padding:0 .15em;background:none;font-weight:550;white-space:nowrap}
+.objBoard thead th{background:var(--soft);font-size:.93em;color:var(--muted);font-weight:650}
+.objBoard thead math{font-size:1.22em}
+.objBoard thead tr{height:3.1cqi}
+.objRooms thead th:first-child{width:23%}
+.objRooms thead th:nth-child(2){width:13%}
+.objRooms tbody tr{position:relative;cursor:pointer}
+.objRooms tbody tr:hover{background:var(--soft)}
+.objRooms tbody tr.known{color:var(--blue)}
+.objRooms tbody tr.active{background:var(--pale);color:var(--blue)}
+.objRooms tbody tr.active>*{font-weight:700}
+.objRooms tbody button{font:inherit;gap:.72em;padding:0;background:none;border:none;color:inherit}
 .objRooms tbody button::after{content:"";position:absolute;inset:0;z-index:1}
-.objRooms tbody tr:focus-within{outline:2px solid var(--blue);outline-offset:-2px}
-.objRooms .objValue span{display:inline-block}
-#visual:not(.summed) .objRooms :is(tbody tr:not(.known),tfoot tr) .objValue span{display:none}
-#visual:not(.summed) .objRooms :is(tbody tr:not(.known),tfoot tr) .objValue::after{content:"—";color:#879ab7;font-weight:400}
-.objRooms tfoot{background:var(--pale);font-size:1.12em}
-.objRooms tfoot tr{height:4cqi;position:relative}
-.objRooms tfoot tr>*{border-bottom:0}
-.objRooms tfoot th{padding:0;position:static}
-#sumLoss{font-size:1.08em;min-height:0;padding:0;width:100%;height:100%;display:flex;background:var(--blue);color:white;border:0;border-radius:0}
-#sumLoss:hover{background:#183daf}
-#sumLoss:focus-visible{outline:2px solid white;outline-offset:-4px}
-.sumRule{display:none;position:absolute;z-index:2;top:-1px;left:0;width:100%;height:.16em;transform-origin:left;background:#214fce;pointer-events:none}
-.summed .sumRule{display:block}
-.objTrees{display:grid;grid-template-rows:32% 34% 34%;overflow:hidden}
-.objTrees table{font-size:1.03em}
+.objRooms tbody tr:has(:focus-visible){outline:2px solid var(--accent);outline-offset:-2px}
+#visual .objRooms tbody button:focus-visible{outline:none}
+.objMark{display:grid;place-items:center;background:var(--paper);border:1px solid #75918d;color:var(--blue);border-radius:50%;width:1.05em;height:1.05em;font-size:.95em}
+#visual .objMark svg{width:.78em;height:.78em;stroke-width:2.6}
+.known .objMark{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.known .objMark svg:first-child,tr:not(.known) .objMark svg:last-child{display:none!important}
+.objRooms tfoot{background:var(--pale);color:var(--blue)}
+.objRooms tfoot tr{height:4.35cqi}
+.objRooms tfoot tr>*{font-weight:700;border:0;font-size:1.1em}
+#sumLoss{font-size:.82em;padding:.45em .75em;gap:.4em;background:var(--blue);color:var(--paper);border:0;border-radius:.5em}
+#sumLoss:hover:enabled{background:var(--pine)}
+#sumLoss:disabled{opacity:1;background:none;color:var(--blue)}
+.objTrees{grid-template-rows:32% 34% 34%}
 .objTrees th:first-child{width:16%}
-.objSettings,.objSums{display:grid;align-content:space-evenly;padding:0 1em}
-.objSettings label{display:grid;grid-template-columns:11.5em 1fr 3.3em;gap:.5em;font-weight:700;font-size:.95em;color:var(--ink)}
-.objSettings input[type=range]{min-width:0;width:100%;height:1.6em;accent-color:var(--accent)}
-.objSettings output{color:var(--ink);background:var(--light);padding:.18em}
-.objSums{background:#fff5ed;color:var(--penalty)}
-.objSums h2{font-size:1em}
-.objSums math{font-size:1.18em}
+.objTrees .objValue{color:var(--penalty);font-weight:700}
+.objSettings,.objSums{display:grid;align-content:space-evenly;padding:0 1.2em}
+.objSettings label{display:grid;grid-template-columns:11.5em 1fr 3.3em;gap:.5em;font-weight:650;font-size:1em}
+.objSettings input[type=range]{min-width:0;width:100%;height:1.9em;accent-color:var(--penalty)}
+.objSettings output{color:var(--penalty);background:var(--warm);padding:.22em;min-width:0}
+.objSums{background:var(--warm);color:var(--penalty)}
+.objSums math{font-size:1.19em}
 @media(prefers-reduced-motion:no-preference){
- .objFormula button,.objRooms tbody tr,.objTotal{transition:background-color .22s,color .22s}
- .onCost .objTrack i{transition:clip-path .23s var(--ease)}
- .objBoard [role=tabpanel]{transition:opacity .25s,translate .32s var(--ease)}
- @starting-style{.objBoard [role=tabpanel]{opacity:0;translate:0 .4em}}
- #roomDetails .objWork{animation:objEnter .3s var(--ease)}
- .objExample :is(.gamma,.lambda){transition:box-shadow .2s}
+  .objTrack i{transition:transform .46s var(--ease)}
+  .known.active .objMark{animation:objEnter .24s var(--ease)}
+  .onCost .objTrack i{transition-duration:.13s}
+  .objFormula button,.objRooms tbody tr,#objReset,#sumLoss{transition:background-color .16s,color .16s}
+  #roomDetails .objWork{animation:objEnter .24s var(--ease)}
 }
-@keyframes objEnter{from{opacity:0;transform:translateY(.3em)}}
-@media(min-aspect-ratio:19/10){
- .embedded[data-lab="2"] #visual{--panel:32.3cqi;--bars:11.2cqi}
+@keyframes objEnter{from{opacity:.35;transform:translateY(.18em)}}
+
+/* Giữ khung trình chiếu theo chiều ngang. Khi đọc dọc, cho phép cuộn như bản đầy đủ. */
+@media(max-aspect-ratio:1/1){
+  body.embedded{zoom:1!important;inline-size:100%}
 }
-@media(min-aspect-ratio:7/3){
- .embedded[data-lab="2"] #visual{--panel:31.5cqi;--bars:10.6cqi;font-size:1.59cqi}
+@container(max-width: 48rem){
+  #main #visual{font-size:clamp(14px,3.45cqi,18px);--radius:12px;--gap:12px}
+  .objCompare{grid-template-rows:auto auto auto auto;padding:.7em 1em 1em;gap:.6em}
+  .objToolbar{display:grid;grid-template-columns:1fr auto;gap:.14em}
+  .objToolbar h2{font-size:1.32em}
+  .objCount{grid-row:2;padding:0;border:none;font-size:.92em}
+  #objReset{grid-area:1/2/3/3;min-height:44px}
+  .objRow{grid-template-columns:22% 21% 6% 22% 6% 23%;row-gap:.32em;font-size:1.09em}
+  .objRow .objTrack{grid-area:2/1/3/-1;margin:0;height:.6em}
+  .objAxis,.objHead :is(.objLoss,.objPenalty)::before{display:none}
+  .objHead{font-size:.88em;padding:0}
+  .objBoard{display:block;height:auto}
+  .objBoard [role=tabpanel]{display:block}
+  .objFormula{font-size:min(5.2cqi,1.55em);padding:.6em .5em}
+  .objFormula button{font-size:.89em;padding:.25em .12em}
+  .objExample{grid-template-rows:auto 1fr;font-size:min(2.87cqi,1.12em)}
+  .objDefinition{padding:.6em .85em}
+  .objWork{gap:1em;padding:1.1em 0}
+  .objLedger,.objTrees{margin-top:var(--gap);grid-template-rows:auto}
+  .objLedgerTitle{padding:1em .85em}
+  .objBoard table{height:auto;font-size:1.06em}
+  .objBoard table tr{height:44px}
+  .objRooms tfoot tr{height:58px}
+  .objRooms thead th:first-child{width:25%}
+  .objRooms tbody button{gap:.45em}
+  #sumLoss{min-height:44px;padding:.35em}
+  .objSettings,.objSums{gap:.85em;padding:1em}
+  .objSettings label{grid-template-columns:1fr 3.5em;gap:0}
+  .objSettings input[type=range]{grid-area:2/1/3/3;height:44px}
 }
-@container(width < 43rem){
- [data-lab="2"]:not(.embedded) #visual{--panel:auto;--bars:19cqi;font-size:2.8cqi}
- .objBoard{display:block}
- .objBoard [role=tabpanel]{display:block}
- .objFormula{padding:.25em 0}
- .objExample{min-height:49cqi}
- .objRooms tfoot tr{height:8cqi}
- .objRooms,.objTrees{height:66cqi;margin-top:2cqi!important}
- .objRow{font-size:1.07em}
- .objHead{font-size:.82em}
+@media(min-height:650px){
+  @container(max-width:48rem){
+    .objCompare{position:sticky;top:0;z-index:3}
+    .objRooms tr,.objFormula button,.objSettings input{scroll-margin-top:16em}
+  }
+}
+@container(max-width:22rem){
+  .objCompare{padding-inline:.62em}
+  .objHead{font-size:.84em;white-space:nowrap}
+  .objExample{font-size:3.08cqi}
+  .objDetails{padding-inline:.7em}
+  .objCalc{font-size:1.26em}
+  #costPanel .objCalc{font-size:1.1em}
+  .objLedgerTitle{gap:.3em;font-size:.94em}
+  .objRooms tbody button{gap:.35em}
+  #sumLoss{font-size:.74em}
 }
