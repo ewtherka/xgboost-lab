@@ -35,7 +35,6 @@
 #lossTab{--ink:var(--blue);--light:#deebff}
 #costTab{--ink:var(--penalty);--light:#ffe8d7}
 .objFormula button:is([aria-selected=true],:hover){color:var(--ink);background:var(--light);border-color:transparent}
-.objFormula button[aria-selected=true]::after{content:"";position:absolute;bottom:0;inset-inline:15%;border-bottom:.11em solid currentColor}
 .objExample{grid-area:2/1;display:grid;grid-template-rows:auto 1fr;padding:0 1em;border-radius:0 0 .75em .75em;border-top:none}
 .objDetails{display:grid;grid-template-rows:1fr 1fr}
 .objDefinition{justify-content:center;color:var(--tone);font-size:1.48em;padding:.44em 0}
