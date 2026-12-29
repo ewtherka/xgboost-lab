@@ -26,7 +26,7 @@ function objectiveLoss(models) {
     const point = z[selected];
     const relation = point === Number(point.toFixed(4)) ? "=" : "\\approx";
     return `<div class="objWork">
-      <div class="objGiven"><strong>${k ? "f₁ + f₂" : "f₁"}</strong>
+      <div class="objGiven"><strong>${k ? "f₁ + f₂" : "f₁"}</strong><span class="objKnown">Đã có</span>
         ${objMath`y_${i}=${y}`}
         ${objMath`\hat y_${i}${relation}${objNum(point,4)}`}
       </div>
@@ -39,15 +39,15 @@ function objectiveLoss(models) {
 }
 
 function objectiveRooms(models) {
-  return `<table class="objRooms" aria-label="Nhãn thật và lỗi dự đoán theo phòng">
-    <thead><tr><th scope="col">Phòng</th><th scope="col">${objMath`y_i`}</th>
+  return `<table class="objRooms" aria-label="Lỗi dự đoán theo phòng">
+    <thead><tr><th scope="col">Phòng</th>
       <th scope="col">${objMath`\ell_i(f_1)`}</th><th scope="col">${objMath`\ell_i(f_1+f_2)`}</th></tr>
     </thead>
-    <tbody>${homes.map(({id,y}, i) => `
-      <tr><th scope="row"><button data-pick="${i}" aria-label="Xem phép tính phòng ${id}">${id}</button></th><td>${y}</td>
+    <tbody>${homes.map(({id}, i) => `
+      <tr><th scope="row"><button data-pick="${i}" aria-label="Xem phép tính phòng ${id}">${id}</button></th>
       ${models.map(({losses})=>`<td class="objValue"><span>${fmt(losses[i])}</span></td>`).join("")}</tr>`).join("")}
     </tbody>
-    <tfoot><tr><th colspan="2" scope="row"><i class="sumRule" aria-hidden="true"></i>
+    <tfoot><tr><th scope="row"><i class="sumRule" aria-hidden="true"></i>
       <button type="button" id="sumLoss" aria-label="Tính tổng lỗi 9 phòng" title="Tính tổng lỗi 9 phòng">${objMath`\sum_i\ell_i`}</button></th>
       ${models.map(({error})=>`<td class="objValue"><span>${fmt(error)}</span></td>`).join("")}
     </tr></tfoot>
@@ -118,7 +118,7 @@ function objectiveBoard(models) {
         </div>
         <div class="objDetails">
           ${models.map(({weights},k)=>`<div class="objWork">
-            <div class="objGiven"><strong>f${k ? "₂" : "₁"}</strong>
+            <div class="objGiven"><strong>f${k ? "₂" : "₁"}</strong><span class="objKnown">Đã có</span>
               ${objMath`T_${k+1}=${weights.length}`}
               ${objMath`w_${k+1}\approx(${weights.map(w=>objNum(w,4)).join(";\\,")})`}
             </div>
@@ -168,7 +168,7 @@ function updateObjectiveCosts(models,gamma,lambda) {
   $("gammaout").textContent = fmt(gamma);
   $("lambdaout").textContent = fmt(lambda);
   $("feeOne").innerHTML = objMath`\Omega(f_1)\approx${objNum(models[0].omega)}`;
-  $("feeBoth").innerHTML = objMath`${objNum(models[0].omega)}+${objNum(models[1].omega)}\approx${objNum(models[1].penalty)}`;
+  $("feeBoth").innerHTML = objMath`\Omega(f_1)+\Omega(f_2)\approx${objNum(models[1].penalty)}`;
 }
 
 function objectiveTab(cost) {
@@ -187,7 +187,7 @@ function objectiveTab(cost) {
   }
 }
 
-function bindObjective(models) {
+function bindObjective() {
   const visual = $("visual");
   visual.classList.remove("onCost");
   $("objReset").onclick = ()=>{
@@ -212,6 +212,10 @@ function bindObjective(models) {
     };
   }
   $("sumLoss").onclick = ()=>{
+    const pending = visual.querySelectorAll(".objRooms tbody tr:not(.known)");
+    const parts = [...visual.querySelectorAll(".objTrack i")];
+    const before = parts.map(part=>part.style.clipPath);
+    state.visited = new Set(homes.keys());
     state.summed = true;
     renderObjective();
     // Có thể bấm lại để trình diễn phép cộng mà không mất phòng đang chọn.
@@ -223,22 +227,18 @@ function bindObjective(models) {
     const show = (el,delay,duration=300,from={opacity:0,transform:"translateY(.35em)"})=>{
       animate(el,[from,{opacity:1,transform:"none"}],delay,duration);
     };
-    visual.querySelectorAll(".objRooms tbody tr.known:not(.active)").forEach((row,i)=>{
-      row.querySelectorAll(".objValue span").forEach(el=>show(el,55*i));
+    pending.forEach((row,i)=>{
+      row.querySelectorAll(".objValue span").forEach(el=>show(el,75*i,260));
     });
-    show(visual.querySelector(".sumRule"),450,320,{transform:"scaleX(0)"});
-    visual.querySelectorAll("tfoot .objValue span").forEach(el=>show(el,700));
-    visual.querySelectorAll(".objRow:not(.objHead) .objLoss").forEach(el=>show(el,870));
-    if (state.seenCost) visual.querySelectorAll(".objTotal").forEach(el=>show(el,980));
-    visual.querySelectorAll(".objTrack").forEach((track,k)=>{
-      const loss = track.firstElementChild;
-      animate(loss,[{clipPath:"inset(0 100% 0 0)"},{clipPath:loss.style.clipPath}],850,620);
-      if (state.seenCost) {
-        const shift = -10*models[k].error;
-        track.querySelectorAll("i:not(:first-child)").forEach(el=>{
-          animate(el,[{transform:"translateX("+shift+"%)"},{transform:"none"}],850,620);
-        });
-      }
+    const delay = pending.length*75;
+    show(visual.querySelector(".sumRule"),delay,300,{transform:"scaleX(0)"});
+    visual.querySelectorAll("tfoot .objValue span").forEach(el=>show(el,delay+180));
+    visual.querySelectorAll(".objRow:not(.objHead) .objLoss").forEach(el=>show(el,delay+260));
+    if (state.seenCost) visual.querySelectorAll(".objTotal").forEach(el=>show(el,delay+320));
+    // Nối tiếp phần đã cộng, kể cả khi người xem đã mở tab phạt.
+    parts.forEach((part,i)=>{
+      part.getAnimations().filter(a=>a.transitionProperty==="clip-path").forEach(a=>a.cancel());
+      animate(part,[{clipPath:before[i]},{clipPath:part.style.clipPath}],delay+220,480);
     });
   };
   visual.oninput = ({target})=>{
@@ -256,7 +256,7 @@ function renderObjective() {
       <p>Bấm ∑ ℓᵢ dưới bảng để cộng lỗi của cả 9 phòng. Khi thêm cây thứ hai, ta tính lại lỗi từ tổng điểm của cả hai cây.</p>
       <p>Chọn ∑ Ω(fₖ) trong công thức để xem số hạng phạt. Tₖ là số lá của cây thứ k và wₖⱼ là điểm của lá thứ j. Mỗi lá chỉ được tính một lần.</p>
       <p>Hai thanh trượt chỉ thay đổi cách tính phạt. Điểm lá vẫn giữ nguyên như khi huấn luyện với γ = 0 và λ = 0,25. Các tổng dùng số liệu trước khi làm tròn. Giá trị hàm mục tiêu càng nhỏ càng tốt.</p>`);
-    bindObjective(models);
+    bindObjective();
     state.visited = new Set();
   }
   linkRoom();
