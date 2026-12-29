@@ -33,6 +33,7 @@
     const takeLeft=2*d<threshold;
     return {d,row:takeLeft?a:b,branch:takeLeft?'left':'right',a,b,A,B,threshold,t:right};
   }
+  // With zero-based ranks d_i = iW/b, Appendix A.4 gives x'_(i+1) = g(Q, d_i).
   function queries(b) {
     return Array.from({length:b+1},(_,index)=>queryRank(merged,index===b?W:index*W/b));
   }
@@ -282,7 +283,7 @@
           const end=i===0||i===budget;
           const active=step===12&&i===current;
           return `<div class="marker ${end?'outer':''} ${end||marked||active?'orange':''}" ${active?'aria-current="step"':''} style="left:${i*100/budget}%">
-            <button class="rank" data-rank="${i}" aria-label="Xét d${i+1}, ${num(d)}" aria-pressed="${active}">${math`d_{${i+1}}`}<b>${num(d)}</b></button></div>`;
+            <button class="rank" data-rank="${i}" aria-label="Xét d${i}, ${num(d)}" aria-pressed="${active}">${math`d_{${i}}`}<b>${num(d)}</b></button></div>`;
         }):''}
         <div class="ends"><span>0</span><span>${math`x`} · Giá thuê (triệu đồng/tháng)</span><span>${math`W`}</span></div>
       </div>`;
@@ -345,11 +346,11 @@
   }
 
   function queryProgress(targets){
-    const index=current+1, d=targets[current].d;
+    const d=targets[current].d;
     $('requests').innerHTML=html(targets,({d,row},i)=>`<li${i===current?' aria-current="step"':''}>
-      <button data-jump="${i}" aria-label="Xét d${i+1}">${math`d_{${i+1}}\approx ${number(d)}`}
+      <button data-jump="${i}" aria-label="Xét d${i}">${math`d_{${i}}\approx ${number(d)}`}
       <strong>${visited.has(i)?math`x'_{${i+1}}=${price(row.x)}`:'—'}</strong></button></li>`);
-    return `<span class="request-value">${math`d_{${index}}=\frac{${index}-1}{${budget}}\,W\approx \frac{${index}-1}{${budget}}\cdot ${number(W)}\approx ${number(d)}`}</span>`;
+    return `<span class="request-value">${math`d_{${current}}=\frac{${current}}{${budget}}\,W\approx \frac{${current}}{${budget}}\cdot ${number(W)}\approx ${number(d)}`}</span>`;
   }
 
   // Zoom in on the two adjacent masses using their true rank coordinates.
@@ -363,7 +364,7 @@
     const labelOffset=r=>Math.abs(d-midpoint(r))<.22*r.weight?(d<midpoint(r)?24:-24):0;
     return `<section class="boundary" aria-label="Vạch chia giữa hai mức giá">
       <div class="comparison">
-        <span>${math`d_{${current+1}}\approx ${number(d)}`}</span>
+        <span>${math`d_{${current}}\approx ${number(d)}`}</span>
         ${math`${sign}`}
         <span>Vạch chia ${math`\frac{A+B}{2}\approx ${number(cut)}`}</span>
       </div>
@@ -391,7 +392,7 @@
       <h2>${done?shortened:summary}<small>${marked?'Giữ '+kept.length+' / '+merged.length:''}</small></h2>
       ${labels('x')}${html(done?kept:merged,r=>rowMarkup(r,done?'kept':mark(r)?'hit':''))}</section>`;
     return `<section class="prune${!message?' overview':''}${target?' querying':''}">
-      <h2>${math`W\approx ${number(W)}`}${target?queryProgress(targets):cut?math`d_i=\frac{i-1}{b}\,W,\quad i=1,\ldots,b+1`:''}</h2>
+      <h2>${math`W\approx ${number(W)}`}${target?queryProgress(targets):cut?math`d_i=\frac{i}{b}\,W,\quad i=0,\ldots,b`:''}</h2>
       ${weightStrip(targets,mark,target)}
       ${target?.a?boundaryView(target):''}
       ${message?`<div class="message">${message}</div>`:''}
@@ -463,14 +464,14 @@
       'Bản tóm tắt của hai máy','Trọng số theo từng máy','Căn hàng theo giá thuê','Gộp trọng số','Tổng r⁻ của hai máy','Cộng trọng số tích lũy r⁺','Bản tóm tắt chung',
       'Tổng trọng số','Chia đều trọng số','Truy vấn','Các mốc cần giữ','Sau khi tỉa'
     ];
-    const actions=['Xếp khối','Thả khối','Xem hai bảng','Sang bước gộp','Căn theo giá','Gộp trọng số','Cộng r⁻','Cộng r⁺','Xem bảng chung','Sang bước tỉa','Chia thành '+budget+' đoạn','Xét d₁',current<budget?'Xét d'+'₁₂₃₄₅₆'[current+1]:'Xem các mốc giữ lại','Tỉa bảng','Làm lại từ đầu'];
+    const actions=['Xếp khối','Thả khối','Xem hai bảng','Sang bước gộp','Căn theo giá','Gộp trọng số','Cộng r⁻','Cộng r⁺','Xem bảng chung','Sang bước tỉa','Chia thành '+budget+' đoạn','Xét d₀',current<budget?'Xét d'+'₀₁₂₃₄₅'[current+1]:'Xem các mốc giữ lại','Tỉa bảng','Làm lại từ đầu'];
     if(!embedded)syncChapter(chapter);
     document.querySelectorAll('header nav button').forEach(btn=>{
       if(+btn.dataset.stage===chapter)btn.setAttribute("aria-current","step");
       else btn.removeAttribute("aria-current");
     });
     $("heading").hidden=step===lowerRank;
-    if(step===12)$("heading").innerHTML=`Truy vấn ${current+1}/${budget+1} · ${math`x'_{${current+1}}=g(Q,d_{${current+1}})`}`;
+    if(step===12)$("heading").innerHTML=`Truy vấn ${current+1}/${budget+1} · ${math`x'_{${current+1}}=g(Q,d_{${current}})`}`;
     else $("heading").textContent=titles[step];
     $("next").textContent=actions[step]+(step===14?'  ↺':'  →');
     $("back").disabled=step===0;
