@@ -31,7 +31,7 @@
       const boundary = prices[count] ?? Infinity;
       const gain = (score(left)+score(right)-score(total))/2-gamma;
       return {reverse,batch,before,acc,left,right,index,count,gain,j,
-        L:known.filter(r=>r.rent<boundary).concat(reverse?absent:[]),
+        L:(reverse?absent:[]).concat(known.filter(r=>r.rent<boundary)),
         R:known.filter(r=>r.rent>=boundary).concat(reverse?[]:absent)};
     });
   }
@@ -80,8 +80,8 @@
         button.animate([{transform:"translateY(-4px)"},{transform:"none"}],{duration:350});
     }
     if(s){
-      // B has no coordinate on the price axis. The cursor only crosses known rooms.
-      const k=s.L.length-(s.reverse?absent.length:0);
+      // The divider follows every displayed left-branch room, including B on the reverse pass.
+      const k=s.L.length;
       mark.style.left=(100*(1+k)/(rows.length+1))+"%";
       const strip=track.parentElement;
       if(strip.scrollWidth>strip.clientWidth){
