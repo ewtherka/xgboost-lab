@@ -115,6 +115,8 @@
  .embedded[data-lab="2"] #visual{--panel:31.5cqi;--bars:10.6cqi;font-size:1.59cqi}
 }
 @container(width < 43rem){
+ #objReset{width:86%;padding:0}
+ #objReset svg{display:none}
  [data-lab="2"]:not(.embedded) #visual{--panel:auto;--bars:19cqi;font-size:2.8cqi}
  .objBoard{display:block}
  .objBoard [role=tabpanel]{display:block}
