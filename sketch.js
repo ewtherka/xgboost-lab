@@ -83,8 +83,51 @@
     const {below,equal,x}=local[m][key];
     return [below,equal,[...below,...equal],groups[m].filter(r=>r.rent>x)];
   }
-  function station(m) {
-    const x=price(prices[key]), rows=groups[m], sets=bins(m);
+  const rentTable=$('rentTable');
+  function showRoom(){
+    const id=homes[selected].id;
+    for(const cell of rentTable.querySelectorAll('[data-pick]')){
+      const active=+cell.dataset.pick===selected;
+      cell.classList.toggle('picked',active);
+      cell.querySelector('button')?.setAttribute('aria-pressed',active);
+    }
+    for(const block of scene.querySelectorAll('.block'))
+      block.classList.toggle('picked',block.dataset.room===id);
+    for(const jar of scene.querySelectorAll('.weigh'))
+      jar.classList.toggle('picked',jar.dataset.members.includes(id));
+  }
+  function renderRents(sets){
+    rentTable.hidden=!sets;
+    if(rentTable.hidden)return;
+    // Read membership from the jars, including the cumulative jar shared by < and =.
+    const destinations=room=>{
+      if(room.rent===null)return '—';
+      const names=symbols.filter((_,i)=>sets.some(station=>station[i].some(r=>r.id===room.id)));
+      return names.length?math`${names.join(',\\,')}`:'Bỏ qua';
+    };
+    const cells=(tag,content)=>html(homes,(room,i)=>
+      `<${tag} data-pick="${i}">${content(room)}</${tag}>`);
+    rentTable.innerHTML=`<thead><tr><th scope="row">Phòng</th>
+      ${cells('th',r=>`<button aria-label="Chọn phòng ${r.id}">${r.id}</button>`)}</tr></thead>
+      <tbody><tr><th scope="row">Giá ${math`x_i`}</th>
+      ${cells('td',r=>r.rent===null?'Thiếu':rent(r.rent))}</tr>
+      <tr><th scope="row">Lọ nhận</th>${cells('td',destinations)}</tr></tbody>`;
+    showRoom();
+  }
+  rentTable.onclick=e=>{
+    const cell=e.target.closest('[data-pick]');
+    if(!cell)return;
+    selected=+cell.dataset.pick;
+    showRoom();
+    if(!embedded){
+      linkRoom();
+      const url=new URL(location.href);
+      url.searchParams.set('room',homes[selected].id);
+      if(url.protocol.startsWith('http'))history.replaceState(null,'',url);
+    }
+  };
+  function station(sets,m) {
+    const y=price(prices[key]), rows=groups[m];
     const source=r=>[27,119+rows.indexOf(r)*52];
     const binX=i=>i===3?6:154+i*148;
     function block(room,i,n) {
@@ -103,11 +146,11 @@
       ${html(sets,(set,i)=>{
         const tray=i===3;
         if(!step&&tray)return '';
-        const cond=math`x_i ${rules[i]} ${x}`;
-        return `<div class="weigh ${tray?'tray':''}" style="left:${binX(i)}px">
+        const cond=math`x_i ${rules[i]} ${y}`;
+        return `<div class="weigh ${tray?'tray':''}" data-members="${set.map(r=>r.id).join('')}" style="left:${binX(i)}px">
           <div class="well"></div><div class="glass"></div>
-          ${tray?'<div class="exclude">Không tính</div>':`<div class="scale" data-bin="${i}">${num(step===2?sum(set):0)}</div>`}
-          <strong>${tray?'':math`${symbols[i]}\;`} (${cond})</strong></div>`;
+          ${tray?'<div class="exclude">Bỏ qua</div>':`<div class="scale" data-bin="${i}">${num(step===2?sum(set):0)}</div>`}
+          <strong>${tray?'':math`${symbols[i]}(y)`} ${cond}</strong></div>`;
       })}
       ${step?html(sets,(set,i)=>html(set,(r,n)=>block(r,i,n))):''}
     </div>`;
@@ -149,14 +192,14 @@
     });
   }
 
-  const labels=`<div class="row labels">${html(['x',...symbols],s=>`<span>${math`${s}`}</span>`)}</div>`;
+  const labels=(argument='y')=>`<div class="row labels">${html([argument,...symbols.map(s=>s+'('+argument+')')],s=>`<span>${math`${s}`}</span>`)}</div>`;
   function rowMarkup(row,classes="",pendingHigh=false) {
     return `<div class="row ${classes}" data-price="${row.x}"><b>${rent(row.x)}</b><span>${num(row.low)}</span><span>${num(row.weight)}</span><span>${pendingHigh?'—':num(row.high)}</span></div>`;
   }
   function tables(){
     return html(local,(rows,m)=>`<section class="sheet ${m?'second':''}">
       <h2>Máy ${m+1} · ${machine(m)}<small>${math`W_{${m+1}}\approx ${number(sum(groups[m]))}`}</small></h2>
-      ${labels}${html(rows.filter(r=>r.weight),r=>rowMarkup(r,r.x===prices[key]?'focus':''))}
+      ${labels()}${html(rows.filter(r=>r.weight),r=>rowMarkup(r,r.x===prices[key]?'focus':''))}
     </section>`);
   }
   function weightRow(r,side){
@@ -173,7 +216,7 @@
       const blank='<div class="blank"></div>';
       return `<section class="lane ${center?"total":step===6?"local source":"local"}" data-side="${side}">
         <h2>${center?summary:machine(side)}</h2>
-        <div class="weight titles"><span>${math`x`}</span><span>Phòng</span><span>${center?math`\omega`:math`\omega_{${side+1}}`}</span></div>
+        <div class="weight titles"><span>${math`y`}</span><span>Phòng</span><span>${center?math`\omega`:math`\omega_{${side+1}}`}</span></div>
         ${html(shown,r=>filled&&r.weight?weightRow(r,side):blank)}
         ${blank.repeat(prices.length-shown.length)}
       </section>`;
@@ -228,7 +271,7 @@
       const suffix=center?'':'_'+(side+1);
       return `<section class="lane ranks ${center?'total':'local'}" data-side="${side}">
         <h2>${center?summary:machine(side)}</h2>
-        <div class="weight titles">${html(['x','r^-'+suffix,'\\omega'+suffix,'r^+'+suffix],s=>`<span>${math`${s}`}</span>`)}</div>
+        <div class="weight titles">${html(['y','r^-'+suffix,'\\omega'+suffix,'r^+'+suffix],s=>`<span>${math`${s}`}</span>`)}</div>
         ${html(center?merged:local[side],(r,i)=>rowMarkup(r,
           (r.weight?'':'extended ')+(key===i?'focus':''),center&&step===lowerRank))}
       </section>`;
@@ -251,10 +294,10 @@
   function join(){
     const a=local[0][key],b=local[1][key],r=merged[key];
     return `<section class="sheet joined"><h2>${summary}<small>${math`W\approx ${number(W)}`}</small></h2>
-      ${labels}${html(merged,(row,i)=>rowMarkup(row,(i===key?'focus ':'')+
+      ${labels()}${html(merged,(row,i)=>rowMarkup(row,(i===key?'focus ':'')+
          (local[0][i].weight&&local[1][i].weight?'shared':'')))}</section>
-      <div class="sums"><h2>${math`x=${price(r.x)}`}</h2>
-      ${html(['low','weight','high'],(name,i)=>`<p>${math`${symbols[i]}(x)\approx ${number(a[name])}+${number(b[name])}\approx ${number(r[name])}`}</p>`)}</div>`;
+      <div class="sums"><h2>${math`y=${price(r.x)}`}</h2>
+      ${html(['low','weight','high'],(name,i)=>`<p>${math`${symbols[i]}(y)\approx ${number(a[name])}+${number(b[name])}\approx ${number(r[name])}`}</p>`)}</div>`;
   }
 
 
@@ -288,7 +331,7 @@
       ${message?`<div class="message">${message}</div>`:''}
       </section>
       <section class="sheet"><h2>${done?shortened:summary}<small>${step>=12?'Giữ '+kept.length+' / '+merged.length:''}</small></h2>
-      ${labels}${html(done?kept:merged,r=>rowMarkup(r,done?'kept':mark(r)?'hit'+(selected?.row===r?' focus':''):''))}</section>`;
+      ${labels('x')}${html(done?kept:merged,r=>rowMarkup(r,done?'kept':mark(r)?'hit'+(selected?.row===r?' focus':''):''))}</section>`;
   }
 
   function animatePrune(){
@@ -356,10 +399,14 @@
     $("heading").textContent=titles[step];
     $("next").textContent=actions[step]+(step===13?'  ↺':'  →');
     $("back").disabled=step===0;
+    const priceLabel='Mốc giá thuê '+math`y`+(rankStep?'':' (triệu đồng/tháng)');
     options.innerHTML=chapter===chapters[2]?'Số đoạn '+math`b`+html([2,3,4,5],b=>chip("budget",b,b,b===budget)):
-      (step>=3&&step<lowerRank?'Giá thuê · triệu đồng/tháng':'Giá thuê '+math`x`+html(prices,(p,i)=>chip("key",i,rent(p),key===i)));
-    if(rankStep)options.insertAdjacentHTML("afterbegin",`<span class="rankKey">Nét đứt · ${math`\omega_i(x)=0`}</span>`);
-    scene.innerHTML=step<=2?html(groups,(_,m)=>station(m)):step===3?tables():step<=6?weights():rankStep?ranks():step===9?join():prune();
+      (step>=3&&step<lowerRank?'Giá thuê · triệu đồng/tháng':priceLabel+html(prices,(p,i)=>chip("key",i,rent(p),key===i)));
+    if(rankStep)options.insertAdjacentHTML("afterbegin",`<span class="rankKey">Nét đứt · ${math`\omega_i(y)=0`}</span>`);
+    const sets=step<=2?groups.map((_,m)=>bins(m)):null;
+    scene.innerHTML=sets?html(sets,station):step===3?tables():step<=6?weights():rankStep?ranks():step===9?join():prune();
+    renderRents(sets);
+    fit();
     if(!animate||motion.matches||!scene.animate)return;
     if(step===1||step===2)animateBlocks();
     else if(step===5||step===6)animateWeights();
@@ -417,7 +464,6 @@
     frame.style.zoom=Math.min((innerWidth-sidebar-gap)/1280,(innerHeight-gap)/frame.offsetHeight,embedded?3:1.45);
   }
   render();
-  fit();
   document.fonts.ready.then(fit);
   window.addEventListener("resize",fit);
 })();

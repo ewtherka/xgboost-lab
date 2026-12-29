@@ -160,3 +160,25 @@ math{font-family:"Latin Modern Math","Cambria Math",math}
 .ranks.total .focus{color:white;background:#173765;outline:none}
 .ranks.total .focus b{color:white}
 .ranks .row span{border-radius:6px;line-height:1.85}
+
+/* Keep the room prices visible while the blocks leave their starting positions. */
+footer:has(#rentTable:not([hidden])){height:130px}
+#rentTable{margin-right:auto;width:875px;table-layout:fixed;border-spacing:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:center;font-size:18px}
+#rentTable :is(th,td){height:33px;padding:0}
+#rentTable [scope=row]{width:105px;text-align:left;padding-left:12px;font-size:17px;color:var(--dim)}
+#rentTable [data-pick]{border-left:1px solid var(--line);cursor:pointer}
+#rentTable thead{background:#f3f7fe}
+#rentTable tbody :is(td,th){border-top:1px solid var(--line)}
+#rentTable tr:last-child td{font-size:16px;color:var(--dim)}
+#rentTable button{width:100%;height:100%;border-radius:0;outline-offset:-3px}
+#rentTable td:hover,#rentTable button:hover{background:var(--sky)}
+#rentTable .picked button,#rentTable .picked button:hover{background:#9c4006;color:white}
+#rentTable tbody td.picked{background:#fff0df;color:#873703}
+.weigh strong{gap:6px;font-size:18px}
+.weigh:not(.tray) strong .katex:first-child{padding-right:6px;border-right:1px solid #a4b5cd}
+#rentTable tr:last-child .katex{font-size:19px}
+.weigh.picked .glass{border-color:#c4641d;background:#fff1df24}
+.weigh.picked .glass:before{border-color:#c4641d;background:#ffedd9}
+.block.picked .face{background:linear-gradient(110deg,#b95408,#903604)}
+.block.picked .solid:before{background:#ffb16b}
+.block.picked .solid:after{background:#752d07}
