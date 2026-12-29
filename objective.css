@@ -37,17 +37,18 @@
 .objFormula button:is([aria-selected=true],:hover){color:var(--ink);background:var(--light);border-color:transparent}
 .objExample{grid-area:2/1;display:grid;grid-template-rows:auto 1fr;padding:0 1em;border-radius:0 0 .75em .75em;border-top:none}
 .objDetails{display:grid;grid-template-rows:1fr 1fr}
-.objDefinition{justify-content:center;color:var(--tone);font-size:1.48em;padding:.44em 0}
+.objDefinition{justify-content:center;color:var(--navy);font-size:1.48em;padding:.44em 0}
 .objWork{display:grid;grid-template-rows:auto 1fr;align-items:center;border-top:1px solid var(--line)}
 .objKnown{font-size:.72em;font-weight:600;color:var(--muted);white-space:nowrap;border-left:1px solid var(--line);padding-left:.8em}
 .objGiven{display:grid;grid-template-columns:3.55em auto 1fr auto;color:#283e64;font-size:1.21em;background:var(--soft);padding:.29em .82em;margin-inline:-.82em;border-bottom:1px solid var(--line)}
 .objGiven .objKnown+.katex{justify-self:center}
 .objGiven strong,.objSums strong{font-family:"Instrument Sans",sans-serif;min-width:3em;font-size:1.06em;color:var(--navy)}
 .objCalc{font-size:1.29em}
+#lossPanel .objCalc{justify-content:center;align-items:baseline;gap:.28em;white-space:nowrap}
 .objCalc strong{color:var(--tone);white-space:nowrap}
 #costPanel .objCalc{font-size:1.09em;gap:.18em;display:grid;grid-template-columns:auto 4.5em auto 1fr 4.25em;text-align:right}
 #costPanel .objCalc strong{font-size:1.1em}
-#costPanel .objDefinition{padding:.22em 0;color:var(--navy);font-size:1.29em}
+#costPanel .objDefinition{padding:.22em 0;font-size:1.29em}
 .gamma,label[for=gamma]{--ink:#a44904;--light:#fff0d6;--accent:#d9600c}
 .lambda,label[for=lambda]{--ink:#aa234c;--light:#ffe5ee;--accent:#ce3864}
 .objTerm{display:inline-flex;align-items:center;justify-content:center;gap:.14em;white-space:nowrap}
