@@ -268,6 +268,21 @@
       ${html(['low','weight','high'],(name,i)=>`<p>${math`${symbols[i]}(y)\approx ${number(a[name])}+${number(b[name])}\approx ${number(r[name])}`}</p>`)}</div>`;
   }
 
+  function weightStrip(targets,mark){
+    const cut=step>=11, marked=step>=13;
+    return `<div class="strips">
+        <div class="split">${cut?html(targets.slice(1),()=>`<div class="piece">${math`W/${budget}`}<small>${math`\approx ${number(W/budget)}`}</small></div>`):`<div class="piece">${math`W`}</div>`}</div>
+        <div class="ruler">${html(merged,r=>`<div class="mass ${mark(r)?'hit':''}" style="width:${100*r.weight/W}%"><span>${rent(r.x)}</span></div>`)}</div>
+        ${cut?html(targets,({d},i)=>{
+          const end=i===0||i===budget;
+          const active=step===12&&i===current;
+          return `<div class="marker ${end?'outer':''} ${end||marked||active?'orange':''}" ${active?'aria-current="step"':''} style="left:${i*100/budget}%">
+            <div class="rank">${math`d_{${i+1}}`}<b>${num(d)}</b></div></div>`;
+        }):''}
+        <div class="ends"><span>0</span><span>${math`x`} · Giá thuê (triệu đồng/tháng)</span><span>${math`W`}</span></div>
+      </div>`;
+  }
+
   function queryView(targets){
     const {d,row,branch,a,b,threshold,t}=targets[current];
     const interior=!!a;
@@ -298,7 +313,8 @@
     $('requests').innerHTML=html(targets,({d,row},i)=>`<li${i===current?' aria-current="step"':''}>
       ${math`d_{${i+1}}\approx ${number(d)}`}
       <strong>${i<=current?math`x'_{${i+1}}=${price(row.x)}`:'—'}</strong></li>`);
-    return `<section class="query-code">
+    return `${weightStrip(targets,r=>r===row)}
+    <section class="query-code">
       <h2>Thuật toán 4 · ${math`g(Q,d)`}<span>${math`m_t=\tfrac{1}{2}[\tilde r^-(x_t)+\tilde r^+(x_t)]`}</span></h2>
       ${code}
       <div class="workings">
@@ -327,16 +343,7 @@
       `<div class="targets">${html(targets,({row},i)=>`<div class="target">${math`x'_{${i+1}}`}<b>${rent(row.x)}</b></div>`)}</div>`:'';
     return `<section class="prune${!message?' overview':''}">
       <h2>${math`W\approx ${number(W)}`}${cut?math`d_i=\frac{i-1}{b}\,W,\quad i=1,\ldots,b+1`:''}</h2>
-      <div class="strips">
-        <div class="split">${cut?html(targets.slice(1),()=>`<div class="piece">${math`W/${budget}`}<small>${math`\approx ${number(W/budget)}`}</small></div>`):`<div class="piece">${math`W`}</div>`}</div>
-        <div class="ruler">${html(merged,r=>`<div class="mass ${mark(r)?'hit':''}" style="width:${100*r.weight/W}%"><span>${rent(r.x)}</span></div>`)}</div>
-        ${cut?html(targets,({d},i)=>{
-          const end=i===0||i===budget;
-          return `<div class="marker ${end?'outer':''} ${end||marked?'orange':''}" style="left:${i*100/budget}%">
-            <div class="rank">${math`d_{${i+1}}`}<b>${num(d)}</b></div></div>`;
-        }):''}
-        <div class="ends"><span>0</span><span>${math`x`} · Giá thuê (triệu đồng/tháng)</span><span>${math`W`}</span></div>
-      </div>
+      ${weightStrip(targets,mark)}
       ${message?`<div class="message">${message}</div>`:''}
       </section>
       <section class="sheet"><h2>${done?shortened:summary}<small>${marked?'Giữ '+kept.length+' / '+merged.length:''}</small></h2>
@@ -360,6 +367,7 @@
     }
     if(step===12){
       const animateIn=[{opacity:0,transform:shift(0,6)},{opacity:1,transform:'none'}];
+      move(scene.querySelector('.marker[aria-current] .rank'),[{opacity:.55},{opacity:1}],220);
       scene.querySelectorAll('.trace').forEach((line,i)=>move(line,animateIn,230,i*70));
       scene.querySelectorAll('.workings > div').forEach((line,i)=>move(line,animateIn,280,120+i*100));
       return;
