@@ -34,19 +34,15 @@ button:hover{background:#25426a}
 #splits{position:absolute;inset:0;cursor:ew-resize;touch-action:none;border-radius:12px}
 table{border-spacing:0;text-align:center;table-layout:fixed;font-size:16px;width:100%;line-height:1.15}
 th,td{padding:0;height:32px}
-thead{background:#edf2f8}
+thead th{background:#edf2f8}
 thead th:first-child{border-radius:8px 0 0 0}
 thead th:last-child{border-radius:0 8px 0 0}
 th:first-child{width:71px}
 tr>:last-child{width:104px;color:var(--leaf);font-weight:bold;background:var(--wash)}
-tr:last-child>:last-child{border-radius:0 0 8px 8px}
+tbody tr:last-child>:last-child{border-radius:0 0 8px 8px}
 th[scope=col] span{display:inline-block;color:var(--c);font-weight:700}
 tbody th{font-size:19px}
 tbody tr:first-child>*{border-bottom:1px solid #e6edf4}
-.graph text{font-size:14px;fill:var(--muted)}
-.graph .axis{font:italic 17px Georgia,serif;fill:var(--ink)}
-.graph .curve{stroke:var(--leaf);fill:none;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
-.graph .point{fill:var(--leaf);stroke:white;stroke-width:2}
 footer{background:var(--ink);margin-top:14px;height:92px;border-radius:15px;color:white;padding:0 18px;justify-content:space-evenly}
 .metric{flex:1;flex-direction:column;gap:4px}
 .metric span{font-size:16px;color:#d6e1ee}
@@ -102,27 +98,15 @@ button:active{scale:.98}
 .open .limbs path{stroke-width:2}
 #scoreL,.yes,#L{--leaf:var(--emphasis);--wash:#e5f0ff}
 #scoreR,.no,#R{--leaf:var(--violet);--wash:#f2edfd}
-#views{display:flex;align-items:center;padding:4px;background:var(--soft);border-radius:11px;gap:3px}
-#views label{position:relative;cursor:pointer}
-#views input{position:absolute;opacity:0}
-#views span{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;border-radius:8px;padding:10px 13px;color:var(--muted)}
-#views svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-width:1.65}
-#views span:hover{background:#e5ecf5}
-#views input:checked+span{color:white;background:var(--ink)}
-#views input:focus-visible+span{outline:3px solid #3388dc;outline-offset:2px}
 #leaves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;height:333px}
 article{border:1px solid var(--rule);padding:12px 13px 0;border-radius:15px;position:relative}
 tbody tr:not(:last-child)>*{border-bottom:1px solid #e6edf4}
 table tr:not(:last-child)>:last-child{border-bottom:none}
 td,th{height:31px}
-.lower{margin-top:9px;border-top:1px solid var(--rule)}
-.calc{display:grid;grid-template-rows:repeat(2,89px)}
+.calc{margin-top:9px;border-top:1px solid var(--rule);display:grid;grid-template-rows:repeat(2,89px)}
 .formula{font-size:25px;justify-content:center;gap:14px}
 .formula b{font:650 27px Figtree,sans-serif;color:var(--leaf);font-variant-numeric:tabular-nums}
 .formula+.formula{border-top:1px solid #e3eaf2}
-.graph{width:100%;height:180px}
-.graph .value{fill:var(--leaf);font-weight:700;font-size:16px;paint-order:stroke;stroke:white;stroke-width:6px;stroke-linejoin:round}
-main:not(.charts) .graph,main.charts .calc{display:none}
 main:not(.open) .extra{visibility:hidden;opacity:0;pointer-events:none}
 main:not(.open) article{clip-path:inset(0 31% 100% round 22px);opacity:0}
 main:not(.open) footer{translate:0 10px}
@@ -136,8 +120,6 @@ article{clip-path:inset(-5% -5% -5% round 16px)}
  article{transition:clip-path .28s var(--ease),opacity .2s}
  .open article{transition:clip-path .55s var(--ease) .16s,opacity .25s .18s}
  .open footer{transition-delay:.39s}
- @keyframes reveal{from{opacity:0;translate:0 -6px}}
- .switching .lower>:is(.calc,.graph){animation:reveal .23s ease-out}
 }
 #title{font-weight:700}
 .open article{clip-path:none}
@@ -162,12 +144,9 @@ article{clip-path:inset(-5% -5% -5% round 16px)}
  .score svg{right:9px;width:21px}
  header{height:auto;display:grid;grid-template-columns:1fr auto;row-gap:10px;justify-items:start}
  h1{font-size:24px}
- #action{order:3}
- .labelkey{order:2;gap:13px}
- .config{order:4;grid-column:1/-1;justify-self:center;border:0;padding:0;gap:10px;font-size:17px}
- #views{order:1}
- #views,#action{justify-self:end}
- #views span{font-size:17px}
+ #action{justify-self:end}
+ .labelkey{gap:13px}
+ .config{justify-self:start;border:0;padding:0;gap:16px;font-size:17px}
  #ruler{inset:0 28px}
  #km{right:3px;font-size:12px;top:92px}
  #track{left:-14px;right:-14px}
@@ -188,7 +167,6 @@ article{clip-path:inset(-5% -5% -5% round 16px)}
  .calc{grid-template-rows:repeat(2,80px)}
  td,th{font-size:16px}
  th:first-child{width:65px}tr>:last-child{width:94px}
- .graph .value{font-size:18px}
  footer{height:auto;display:grid;grid-template-columns:26px 1fr;gap:7px;padding:14px 24px}
  .metric{flex-direction:row;justify-content:space-between}
  .metric:first-child{grid-column:2}
