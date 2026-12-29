@@ -31,7 +31,8 @@
     const A=a.low+a.weight, B=b.high-b.weight;
     const threshold=A+B;
     const takeLeft=2*d<threshold;
-    return {d,row:takeLeft?a:b,branch:takeLeft?'left':'right',a,b,A,B,threshold,t:right};
+    const sign=Math.abs(d-threshold/2)<=Number.EPSILON*W?'=':takeLeft?'<':'>';
+    return {d,row:takeLeft?a:b,branch:takeLeft?'left':'right',a,b,A,B,threshold,sign,t:right};
   }
   // With zero-based ranks d_i = iW/b, Appendix A.4 gives x'_(i+1) = g(Q, d_i).
   function queries(b) {
@@ -290,7 +291,7 @@
   }
 
   function queryCode(target){
-    const {branch,a,b,A,B,d,threshold,row}=target||{};
+    const {branch,a,b,A,B,d,threshold,sign,row}=target||{};
     const interior=!!a;
     const line=(id,active,body)=>`<li class="${active?'trace ':''}${id===branch?'returns':''}">${body}</li>`;
     const code=`<ol class="algorithm">
@@ -307,13 +308,13 @@
       <div class="workings derivation">
         <div>${math`A=\tilde r^-(x_t)+\tilde\omega(x_t)\approx ${number(a.low)}+${number(a.weight)}\approx ${number(A)}`}</div>
         <div>${math`B=\tilde r^+(x_{t+1})-\tilde\omega(x_{t+1})\approx ${number(b.high)}-${number(b.weight)}\approx ${number(B)}`}</div>
-        <div class="decision">${math`2d=A+B\quad\Longleftrightarrow\quad d=\dfrac{A+B}{2}\approx ${number(threshold/2)}`}</div>
+        <div class="decision">${math`2d_{${current}}${sign}A+B\quad\Longleftrightarrow\quad d_{${current}}${sign==='='?'':'\\approx '+number(d)}${sign}\dfrac{A+B}{2}\approx ${number(threshold/2)}`}</div>
       </div>`;
     const first=branch==='first';
     return `${title}${code}
       <div class="workings">
         <div>${math`m_{${first?1:merged.length}} \approx (${number(row.low)}+${number(row.high)})/2\approx ${number(midpoint(row))}`}</div>
-        <div class="decision">${math`${number(d)}\ ${first?'<':'\\ge'}\ ${number(midpoint(row))}\quad\Rightarrow\quad x'_{${current+1}}=x_{${merged.indexOf(row)+1}}=${price(row.x)}`}</div>
+        <div class="decision">${math`d_{${current}}\approx ${number(d)}\ ${first?'<':'\\ge'}\ ${number(midpoint(row))}\quad\Rightarrow\quad x'_{${current+1}}=x_{${merged.indexOf(row)+1}}=${price(row.x)}`}</div>
       </div>`;
   }
 
@@ -351,11 +352,10 @@
   }
 
   // Zoom in on the two adjacent masses using their true rank coordinates.
-  function boundaryView({a,b,d,threshold,row,branch,t}){
+  function boundaryView({a,b,d,threshold,row,sign,t}){
     const cut=threshold/2;
     const pos=value=>100*(value-a.low)/(b.high-a.low);
-    const tie=Math.abs(d-cut)<=Number.EPSILON*W;
-    const sign=tie?'=':branch==='left'?'<':'>';
+    const tie=sign==='=';
     const pair=[a,b];
     // Keep the query line visible even when d is close to a cell midpoint.
     const labelOffset=r=>Math.abs(d-midpoint(r))<.22*r.weight?(d<midpoint(r)?24:-24):0;
