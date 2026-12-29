@@ -273,7 +273,7 @@
   }
 
   function weightStrip(targets,mark,target){
-    const cut=step>=11, marked=step>=13;
+    const cut=step>=11;
     return `<div class="strips">
         <div class="split">${cut?html(targets.slice(1),()=>`<div class="piece">${math`W/${budget}`}<small>${math`\approx ${number(W/budget)}`}</small></div>`):`<div class="piece">${math`W`}</div>`}</div>
         <div class="ruler">${html(merged,r=>`<div class="mass ${mark(r)?'hit':''}" style="width:${100*r.weight/W}%"><span>${rent(r.x)}</span></div>`)}
@@ -282,15 +282,15 @@
         ${cut?html(targets,({d},i)=>{
           const end=i===0||i===budget;
           const active=step===12&&i===current;
-          return `<div class="marker ${end?'outer':''} ${end||marked||active?'orange':''}" ${active?'aria-current="step"':''} style="left:${i*100/budget}%">
-            <button class="rank" data-rank="${i}" aria-label="Xét d${i}, ${num(d)}" aria-pressed="${active}">${math`d_{${i}}`}<b>${num(d)}</b></button></div>`;
+          return `<div class="marker ${end?'outer':''}" ${active?'aria-current="step"':''} style="left:${i*100/budget}%">
+            <button class="rank" data-rank="${i}" aria-label="Xét d${i}, ${num(d)}" aria-pressed="${active}">${math`d_{${i}}`}<span>${num(d)}</span></button></div>`;
         }):''}
         <div class="ends"><span>0</span><span>${math`x`} · Giá thuê (triệu đồng/tháng)</span><span>${math`W`}</span></div>
       </div>`;
   }
 
   function queryCode(target){
-    const {branch,a,b,A,B,d,threshold,t,row}=target||{};
+    const {branch,a,b,A,B,d,threshold,row}=target||{};
     const interior=!!a;
     const line=(id,active,body)=>`<li class="${active?'trace ':''}${id===branch?'returns':''}">${body}</li>`;
     const code=`<ol class="algorithm">
@@ -303,20 +303,17 @@
     </ol>`;
     const title=`<h2>Thuật toán 4 · ${math`g(Q,d)`}<span>${math`m_t=\tfrac{1}{2}[\tilde r^-(x_t)+\tilde r^+(x_t)]`}</span></h2>`;
     if(!target)return `${title}${code}<div class="workings">Chọn một mốc ${math`d_i`} trên thanh trọng số.</div>`;
-    const steps=interior?[
-      math`${number(midpoint(a))} \le ${number(d)} < ${number(midpoint(b))}\quad\Rightarrow\quad t=${t}`,
-      math`A\approx ${number(a.low)}+${number(a.weight)},\quad B\approx ${number(b.high)}-${number(b.weight)}`
-    ]:[
-      math`m_{${branch==='first'?1:merged.length}} \approx (${number(row.low)}+${number(row.high)})/2\approx ${number(midpoint(row))}`
-    ];
-    const comparison=interior
-      ?math`2d\approx ${number(2*d)}\quad ${branch==='left'?'<':'\\ge'}\quad ${number(threshold)}`
-      :math`${number(d)}\ ${branch==='first'?'<':'\\ge'}\ ${number(midpoint(row))}`;
-    const index=current+1;
+    if(interior)return `${title}${code}
+      <div class="workings derivation">
+        <div>${math`A=\tilde r^-(x_t)+\tilde\omega(x_t)\approx ${number(a.low)}+${number(a.weight)}\approx ${number(A)}`}</div>
+        <div>${math`B=\tilde r^+(x_{t+1})-\tilde\omega(x_{t+1})\approx ${number(b.high)}-${number(b.weight)}\approx ${number(B)}`}</div>
+        <div class="decision">${math`2d_*=A+B\quad\Longleftrightarrow\quad d_*=\dfrac{A+B}{2}\approx ${number(threshold/2)}`}</div>
+      </div>`;
+    const first=branch==='first';
     return `${title}${code}
       <div class="workings">
-        ${html(steps,value=>`<div>${value}</div>`)}
-        <div class="decision">${comparison} ${math`\Rightarrow\quad x'_{${index}}=x_{${merged.indexOf(row)+1}}=${price(row.x)}`}</div>
+        <div>${math`m_{${first?1:merged.length}} \approx (${number(row.low)}+${number(row.high)})/2\approx ${number(midpoint(row))}`}</div>
+        <div class="decision">${math`${number(d)}\ ${first?'<':'\\ge'}\ ${number(midpoint(row))}\quad\Rightarrow\quad x'_{${current+1}}=x_{${merged.indexOf(row)+1}}=${price(row.x)}`}</div>
       </div>`;
   }
 
@@ -362,15 +359,15 @@
     const pair=[a,b];
     // Keep the query line visible even when d is close to a cell midpoint.
     const labelOffset=r=>Math.abs(d-midpoint(r))<.22*r.weight?(d<midpoint(r)?24:-24):0;
-    return `<section class="boundary" aria-label="Vạch chia giữa hai mức giá">
+    return `<section class="boundary" aria-label="So sánh mốc truy vấn với ngưỡng">
       <div class="comparison">
-        <span>${math`d_{${current}}\approx ${number(d)}`}</span>
+        <span>${math`d_{${current}}`}</span>
         ${math`${sign}`}
-        <span>Vạch chia ${math`\frac{A+B}{2}\approx ${number(cut)}`}</span>
+        <span>${math`\dfrac{A+B}{2}`}</span>
       </div>
       <div class="detail-track" style="--cut:${pos(cut)}%;--d:${pos(d)}%">
-        ${html(pair,(r,i)=>`<div class="detail-mass ${r===row?'chosen':''}" style="width:${pos(r.high)-pos(r.low)}%">
-          <span style="left:${labelOffset(r)}%">${rent(r.x)} ${math`(x_{${t+i}})`}</span></div>`)}
+        ${html(pair,r=>`<div class="detail-mass ${r===row?'chosen':''}" style="width:${pos(r.high)-pos(r.low)}%">
+          <span style="left:${labelOffset(r)}%">${rent(r.x)}</span></div>`)}
         <span class="cut-line"></span><span class="query-line"></span>
         ${tie?'':'<span class="distance" aria-hidden="true"></span>'}
         <span class="limit first">${num(a.low)}</span><span class="limit last">${num(b.high)}</span>
