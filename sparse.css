@@ -90,6 +90,8 @@ math{font-family:"Latin Modern Math","Cambria Math",math}
 .board button span{position:absolute;inset:0 auto 0 0;background:#d3e3ff;z-index:-1}
 .board button.leader span{background:#c3eddf}
 .board .at th,.board button.leader{font-weight:bold}
+.board.complete button.leader{background:#006c58;color:white}
+.board.complete button.leader span{background:transparent}
 .board button[aria-pressed=true],.board button:hover{box-shadow:inset 0 0 0 2px var(--blue);color:#0c3590}
 #actions{margin-top:.8em}
 #play{margin-right:auto;color:var(--left)}
@@ -105,6 +107,8 @@ math{font-family:"Latin Modern Math","Cambria Math",math}
  #track button{transition:background .32s}
  .new{animation:arrive .36s ease-out}
  .board button[aria-pressed=true] span{animation:fillScore .38s ease-out;transform-origin:left}
+ .board.complete button.leader{animation:winner .5s 1.2s backwards}
+ @keyframes winner{from{background:#c3eddf;color:var(--ink)} 50%{transform:scale(1.08)}}
  @keyframes arrive{from{transform:translateY(-9px);opacity:.2}}
  @keyframes fillScore{from{transform:scaleX(0)}}
 }

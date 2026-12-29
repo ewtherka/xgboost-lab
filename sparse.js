@@ -37,7 +37,7 @@
   }
   const scans = [...sweep(false),...sweep(true)];
   const best = scans.reduce((a,b)=>a.gain>=b.gain?a:b);
-  const end = scans.length+1;
+  const end = scans.length;
   const byCut = (i,reverse) => scans.find(s=>s.index===i && s.reverse===reverse);
   const num = v => v.toFixed(4).replace(".",",").replace("-","−");
   const arg = v => v<0?"("+num(v)+")":num(v);
@@ -51,10 +51,9 @@
   const track = $("track"), work = $("work"), guide = $("guide");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let step=0, timer=null, reached=0;
-  let inspected=best;
   if (!new URLSearchParams(location.search).has("room")) selected=absent[0].i;
-  const current = () => step===end ? inspected : scans[step-1];
-  const stage = () => step===0?0:step===end?3:step<=n?1:2;
+  const current = () => scans[step-1];
+  const stage = () => step===0?0:step<=n?1:2;
 
   function buildTrack(){
     const label = '<div class="labels"><b>Phòng</b><span>Giá thuê</span><i>g<sub>i</sub></i><i>h<sub>i</sub></i></div>';
@@ -73,10 +72,10 @@
       const left=s && s.L.includes(r);
       button.classList.toggle("is-left",!!left);
       button.classList.toggle("is-right",!!s&&!left);
-      button.classList.toggle("fresh",!!group && step!==end);
+      button.classList.toggle("fresh",!!group);
       button.setAttribute("aria-pressed",s?!!group:selected===r.i);
       button.disabled=!!s && r.rent==null;
-      if(group && step!==end && !motion.matches)
+      if(group && !motion.matches)
         button.animate([{transform:"translateY(-4px)"},{transform:"none"}],{duration:350});
     }
     if(s){
@@ -116,7 +115,7 @@
     </section>`;
   }
 
-  const badges = (list,s) => list.map(r=>`<span data-id="${r.id}" class="${r.rent==null?"missing":s.batch.includes(r)&&step!==end?"new":""}">${r.id}</span>`).join("");
+  const badges = (list,s) => list.map(r=>`<span data-id="${r.id}" class="${r.rent==null?"missing":s.batch.includes(r)?"new":""}">${r.id}</span>`).join("");
   function branch(s,isLeft){
     const id=isLeft?"L":"R", accumulating=s.reverse!==isLeft;
     const value=isLeft?s.left:s.right;
@@ -149,12 +148,12 @@
       }).join("");
       return `<tr class="${i===s.index?"at":""}"><th scope="row">${i===n-1?"Tách B":fmt(cuts[i])}</th>${cells}</tr>`;
     }).join("");
-    return `<section class="board"><h3>Gain theo ngưỡng</h3>
+    return `<section class="board${step===end?" complete":""}"><h3>Gain theo ngưỡng</h3>
       <table aria-label="Chọn ô để xem phép tính Gain"><thead><tr><th>Ngưỡng</th><th>B → phải</th><th>B → trái</th></tr></thead><tbody>${body}</tbody></table></section>`;
   }
   function calculation(s){
     const done=step===end;
-    header.textContent=done?"So sánh hai hướng của B":`${s.reverse?"← Quét giảm":"Quét tăng →"} · Thêm ${names(s.batch)} vào nhánh ${s.reverse?"phải":"trái"}`;
+    header.textContent=`${s.reverse?"← Quét giảm":"Quét tăng →"} · Thêm ${names(s.batch)} vào nhánh ${s.reverse?"phải":"trái"}`;
     const hint=s.j===n-1?"Đã quét hết 8 phòng có giá. B nằm riêng ở nhánh còn lại.":
       s.batch.length>1?`${names(s.batch)} cùng giá ${fmt(s.batch[0].rent)} triệu nên được cộng cùng lúc.`:
       `Ngưỡng ở giữa ${fmt(prices[s.index])} và ${fmt(prices[s.index+1])} triệu. B ở nhánh ${side(s)} trong suốt lượt này.`;
@@ -168,13 +167,12 @@
       ${gainLine(s)}
       </div>${scoreboard(s)}`;
     if(motion.matches)return;
-    if(!done){
-      for(const [selector,delay] of [[".addition .calc",180],[".subtraction .calc",500],[".gainLine",800],[".board [aria-pressed=true]",970]]){
-        for(const el of work.querySelectorAll(selector))
-          el.animate([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],
-            {duration:250,delay,fill:"backwards",easing:"ease-out"});
-      }
+    for(const [selector,delay] of [[".addition .calc",180],[".subtraction .calc",500],[".gainLine",800],[".board [aria-pressed=true]",970]]){
+      for(const el of work.querySelectorAll(selector))
+        el.animate([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],
+          {duration:250,delay,fill:"backwards",easing:"ease-out"});
     }
+    if(done)guide.animate([{opacity:0},{opacity:1}],{duration:260,delay:1200,fill:"backwards"});
     for(const el of work.querySelectorAll("[data-id]")){
       const from=oldPositions.get(el.dataset.id);
       if(!from)continue;
@@ -188,18 +186,19 @@
   function render(){
     const s=current();
     for(const b of $("phases").children)b.setAttribute("aria-pressed",+b.dataset.stage===stage());
-    $("counter").textContent=!s?"Cây 2 · 9 phòng":step===end?scans.length+" lượt tính":`B → ${side(s)} · ${s.j+1}/${n}`;
+    $("counter").textContent=!s?"Cây 2 · 9 phòng":`B → ${side(s)} · ${s.j+1}/${n}`;
     paintTrack(s);
     if(s)calculation(s);else preparation();
     $("prev").disabled=!step;
-    $("next").textContent=!step?"Quét tăng →":step===n?"Quét giảm →":step===end-1?"So sánh Gain →":step===end?"Làm lại ↺":"Bước tiếp →";
-    $("announce").textContent=header.textContent+(s?`. ${split(s)}, B sang ${side(s)}, Gain ${num(s.gain)}.`:"");
+    $("next").textContent=!step?"Quét tăng →":step===n?"Quét giảm →":step===end?"Làm lại ↺":"Bước tiếp →";
+    $("announce").textContent=header.textContent+(s?`. ${split(s)}, B sang ${side(s)}, Gain ${num(s.gain)}.`:"")+
+      (step===end?" "+guide.textContent:"");
     updatePlay();
   }
   function go(to){
     step=to;
-    reached=Math.max(reached,Math.min(step,scans.length));
-    if(step===end){inspected=best;stop();}
+    reached=Math.max(reached,step);
+    if(step===end)stop();
     render();
   }
   function reset(){
@@ -213,8 +212,7 @@
     clearInterval(timer);timer=null;updatePlay();
   }
   function jump(test){
-    if(step===end){inspected=test;render();}
-    else go(scans.indexOf(test)+1);
+    go(scans.indexOf(test)+1);
   }
   $("body").onclick=e=>{
     const b=e.target.closest("button");
@@ -233,7 +231,7 @@
     if(b.id==="next")step===end?reset():go(step+1);
     if(b.id==="restart")reset();
     if(b.id==="formula")explain();
-    if(d.stage!=null)go([0,1,n+1,end][+d.stage]);
+    if(d.stage!=null)go([0,1,n+1][+d.stage]);
     if(d.dir!=null){
       jump(byCut(current().index,d.dir==="1"));
       work.querySelector(`[data-dir="${d.dir}"]`).focus({preventScroll:true});
