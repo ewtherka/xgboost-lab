@@ -307,7 +307,7 @@
       <div class="workings derivation">
         <div>${math`A=\tilde r^-(x_t)+\tilde\omega(x_t)\approx ${number(a.low)}+${number(a.weight)}\approx ${number(A)}`}</div>
         <div>${math`B=\tilde r^+(x_{t+1})-\tilde\omega(x_{t+1})\approx ${number(b.high)}-${number(b.weight)}\approx ${number(B)}`}</div>
-        <div class="decision">${math`2d_*=A+B\quad\Longleftrightarrow\quad d_*=\dfrac{A+B}{2}\approx ${number(threshold/2)}`}</div>
+        <div class="decision">${math`2d=A+B\quad\Longleftrightarrow\quad d=\dfrac{A+B}{2}\approx ${number(threshold/2)}`}</div>
       </div>`;
     const first=branch==='first';
     return `${title}${code}
