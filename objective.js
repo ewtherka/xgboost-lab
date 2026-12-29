@@ -113,8 +113,8 @@ function objectiveBoard(models) {
       <div class="objExample">
         <div class="objDefinition">
           ${objMath`\Omega(f_k)=`}
-          <span class="gamma">${objMath`\gamma T_k`}</span>+
-          <span class="lambda">${objMath`\dfrac{\lambda}{2}\sum_{j=1}^{T_k}w_{kj}^2`}</span>
+          <span class="objTerm"><math><mi class="gamma">γ</mi></math>${objMath`T_k`}</span>+
+          <span class="objTerm"><math displaystyle="true"><mfrac><mi class="lambda">λ</mi><mn>2</mn></mfrac></math>${objMath`\sum_{j=1}^{T_k}w_{kj}^2`}</span>
         </div>
         <div class="objDetails">
           ${models.map(({weights},k)=>`<div class="objWork">
@@ -124,8 +124,8 @@ function objectiveBoard(models) {
             </div>
             <div class="objCalc">
               ${objMath`\Omega(f_${k+1})\approx`}
-              <span class="gamma" id="gamma${k}"></span>+
-              <span class="lambda"><span id="lambda${k}"></span>${objMath`(${weights.map(w=>objFactor(w)+"^2").join("+")})`}</span>
+              <span class="objTerm"><math><mn class="gamma" id="gamma${k}"></mn></math>${objMath`\cdot${weights.length}`}</span>+
+              <span class="objTerm"><math displaystyle="true"><mfrac><mn class="lambda" id="lambda${k}"></mn><mn>2</mn></mfrac></math>${objMath`(${weights.map(w=>objFactor(w)+"^2").join("+")})`}</span>
               <strong id="cost${k}"></strong>
             </div>
           </div>`).join("")}
@@ -159,9 +159,9 @@ function updateObjectiveBars(models,gamma) {
 }
 
 function updateObjectiveCosts(models,gamma,lambda) {
-  models.forEach(({weights,omega},k)=>{
-    $("gamma"+k).innerHTML = objMath`${objNum(gamma)}\cdot${weights.length}`;
-    $("lambda"+k).innerHTML = objMath`\dfrac{${objNum(lambda)}}{2}`;
+  models.forEach(({omega},k)=>{
+    $("gamma"+k).textContent = fmt(gamma);
+    $("lambda"+k).textContent = fmt(lambda);
     $("cost"+k).textContent = "≈ "+fmt(omega);
     $("treeFee"+k).textContent = fmt(omega);
   });
