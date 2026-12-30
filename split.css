@@ -50,7 +50,7 @@ footer{background:var(--ink);margin-top:14px;height:92px;border-radius:15px;colo
 .metric.last{flex:1.25}
 .metric.last strong{font-size:32px;color:#b9dcff}
 .metric.last span{font-size:18px;font-weight:700;color:white}
-.metric.gamma{flex:.58}
+.metric sup{font-size:.78em;line-height:0}
 .sign{color:#b9cbe1;font-size:28px}
 [hidden]{display:none!important}
 #hist{display:grid;grid-template-columns:122px repeat(8,1fr);gap:3px;padding:0 14px 0 0}
@@ -104,7 +104,16 @@ tbody tr:not(:last-child)>*{border-bottom:1px solid #e6edf4}
 table tr:not(:last-child)>:last-child{border-bottom:none}
 td,th{height:31px}
 .calc{margin-top:9px;border-top:1px solid var(--rule);display:grid;grid-template-rows:repeat(2,89px)}
-.formula{font-size:25px;justify-content:center;gap:14px}
+.formula{position:relative;height:100%;width:100%;padding:0;background:transparent;color:var(--ink);font-size:25px;font-weight:400;border-radius:0}
+.formula:hover,.formula:focus-visible{background:var(--soft)}
+.formula:focus-visible{outline-offset:-3px}
+.formula .hint{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:15px;font-weight:600;color:var(--leaf)}
+.formula .numeric{display:flex;align-items:center;gap:12px}
+.formula[aria-pressed=true] .symbolic,.formula[aria-pressed=false] .numeric{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .formula>span{animation:substitute .18s ease-out}
+ @keyframes substitute{from{opacity:0}}
+}
 .formula b{font:650 27px Figtree,sans-serif;color:var(--leaf);font-variant-numeric:tabular-nums}
 .formula+.formula{border-top:1px solid #e3eaf2}
 main:not(.open) .extra{visibility:hidden;opacity:0;pointer-events:none}

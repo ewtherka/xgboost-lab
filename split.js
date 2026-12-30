@@ -6,27 +6,45 @@ const $=id=>document.getElementById(id);
 const fmt=(v,p=6)=>v.toFixed(p).replace('.',',').replace('-','−');
 const short=v=>fmt(v,2).replace(/,00$/,'').replace(/0$/,'')||'0';
 const math=src=>katex.renderToString(src,{output:'mathml',displayMode:true});
-const tex=v=>short(v).replace('−','-').replace(',','{,}');
+const pretty=v=>fmt(v).replace(/0+$/,'').replace(/,$/,'');
+const tex=v=>pretty(v).replace('−','-').replace(',','{,}');
 const motion=matchMedia('(prefers-reduced-motion: no-preference)');
 const lambda=.25,gamma=0;
+$('lambda').textContent='λ = '+pretty(lambda);
+$('gamma').textContent='γ = '+pretty(gamma);
 function stats(data){
  const g=data.reduce((s,r)=>s+.5-r.y,0),h=data.length*.25;
- return {data,g,h,w:-g/(h+lambda),q:-.5*g*g/(h+lambda)};
+ return {data,g,h,w:-g/(h+lambda),obj:-.5*g*g/(h+lambda)+gamma};
 }
-const parentQ=stats(rooms).q;
+// Each optimized leaf objective includes gamma, so splitting costs one extra gamma.
+const parentObj=stats(rooms).obj;
 const choices=rooms.slice(1).map((r,k)=>{
  const cut=(r.x+rooms[k].x)/2;
  const left=stats(rooms.slice(0,k+1)),right=stats(rooms.slice(k+1));
- return {cut,left,right,gain:parentQ-left.q-right.q-gamma};
+ return {cut,left,right,gain:parentObj-left.obj-right.obj};
 });
 const best=choices.reduce((a,b)=>a.gain>b.gain?a:b);
-const pretty=v=>fmt(v).replace(/0+$/,'').replace(/,$/,'');
 const signed=v=>(v>0?'+':'')+pretty(v);
+const exact=v=>Math.abs(v-Number(v.toFixed(6)))<1e-10;
+const substitutions=new Set();
+function formula(key,symbolic,numeric,value){
+ const shown=substitutions.has(key);
+ return '<button type="button" class="formula" data-key="'+key+'" aria-pressed="'+shown+'">'+
+  '<span class="symbolic">'+math(symbolic)+'<span class="hint">Thế số</span></span>'+
+  '<span class="numeric">'+math(numeric)+'<b>'+(exact(value)?'= ':'≈ ')+pretty(value)+'</b></span></button>';
+}
+$('leaves').addEventListener('click',event=>{
+ const button=event.target.closest('button.formula');
+ if(!button)return;
+ const key=button.dataset.key;
+ if(substitutions.has(key))substitutions.delete(key);
+ else substitutions.add(key);
+ button.setAttribute('aria-pressed',substitutions.has(key));
+});
 function leaf(side,data){
- const {g,h,w,q}=data,l=side==='L';
+ const {g,h,w,obj}=data,l=side==='L';
  const cells=fn=>data.data.map(fn).join('');
- const calc=(formula,num)=>'<div class="formula">'+math(formula)+'<b>'+(Math.abs(num-Number(num.toFixed(6)))<1e-10?'= ':'≈ ')+pretty(num)+'</b></div>';
- const a=tex(g),b=tex(h)+'+0{,}25',sq=g<0?'('+a+')^2':a+'^2';
+ const a=tex(g),b=tex(h)+'+'+tex(lambda),sq=g<0?'('+a+')^2':a+'^2';
  const button=$('score'+side);
  button.querySelector('span').textContent=signed(w);
  button.setAttribute('aria-label',(l?'Có':'Không')+', '+signed(w)+', chi tiết hai nhánh');
@@ -37,8 +55,9 @@ function leaf(side,data){
  cells(r=>'<td>'+short(.5-r.y)+'</td>')+'<td>G = '+short(g)+'</td></tr><tr><th scope="row">'+math('h_i')+'</th>'+
  cells(()=>'<td>0,25</td>')+'<td>H = '+short(h)+'</td></tr></tbody></table>'+
  '<div class="calc">'+
- calc('w^* = -\\frac{'+a+'}{'+b+'}',w)+
- calc('Q^* = -\\frac{1}{2}\\cdot\\frac{'+sq+'}{'+b+'}',q)+'</div>';
+ formula(side+'-w','w^*=-\\frac{G}{H+\\lambda}','w^*=-\\frac{'+a+'}{'+b+'}',w)+
+ formula(side+'-obj','\\mathrm{obj}^*=-\\frac{1}{2}\\cdot\\frac{G^2}{H+\\lambda}+\\gamma',
+  '\\mathrm{obj}^*=-\\frac{1}{2}\\cdot\\frac{'+sq+'}{'+b+'}+'+tex(gamma),obj)+'</div>';
 }
 let index=-1,mode='manual',timer;
 const $main=document.querySelector('main');
@@ -80,8 +99,8 @@ function show(k){
   if(Math.abs(dx)>1)e.animate([{transform:'translateX('+dx+'px)'},{transform:'translateX(0)'}],{duration:315,easing:'cubic-bezier(.2,.75,.25,1)'});
  }
  }
- for(const [id,v] of Object.entries({pval:parentQ,lval:left.q,rval:right.q,gain}))$(id).textContent=(id==='lval'||id==='rval')&&v<0?'('+fmt(v)+')':fmt(v);
- $('eq').textContent=[left.q,right.q,gain].every(v=>Math.abs(v-Number(v.toFixed(6)))<1e-10)?'=':'≈';
+ for(const [id,v] of Object.entries({pval:parentObj,lval:left.obj,rval:right.obj,gain}))$(id).textContent=(id==='lval'||id==='rval')&&v<0?'('+fmt(v)+')':fmt(v);
+ $('eq').textContent=[parentObj,left.obj,right.obj,gain].every(exact)?'=':'≈';
  $('gain').style.color=gain>0?'#b9dcff':gain<0?'#ff9f96':'#d6e1ee';
  index=k;
  }
