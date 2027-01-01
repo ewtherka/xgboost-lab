@@ -21,7 +21,7 @@ button:disabled{opacity:.48;cursor:default}
 .skip:focus{inset-block-start:1rem}
 .container{inline-size:min(91%,76rem);margin-inline:auto}
 header{border-block-end:1px solid var(--line);background:white}
-.top,.tools,.brand,.browse,.overview,.filters,footer,footer a{display:flex;align-items:center}
+.top,.tools,.brand,.browse,.overview,footer,footer a{display:flex;align-items:center}
 .top{min-block-size:4.35rem;gap:1.2rem}
 .brand.ts-title{font-size:1.4rem;letter-spacing:-.04em;line-height:1.1;white-space:nowrap}
 .brand img{margin-inline-end:.6rem}
@@ -71,11 +71,8 @@ button.pin[aria-pressed="true"],button.pin:hover:enabled{background:var(--navy);
 .overview{justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-block-end:1.15rem}
 .overview h2{font-size:1.65rem;display:flex;align-items:baseline;gap:.45rem}
 .overview h2 span{font-size:1.05rem;color:var(--muted);font-weight:400}
-.filters{gap:.25rem;flex-wrap:wrap}
-.filters button{border:1px solid transparent;background:transparent;min-block-size:2.55rem;color:var(--muted);font-size:.9rem;font-weight:400}
-.filters button:hover:enabled{color:var(--blue);background:var(--pale)}
-.filters button[aria-pressed=true]{background:white;color:var(--blue);border-color:#bfceef;box-shadow:0 2px 3px #09297509;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid .preview:first-child{grid-column:1/-1}
 .preview{display:grid;grid-template-columns:5rem 1fr;align-items:center;gap:1.2rem;
   padding:1.15rem 1.4rem 1.15rem 1.15rem;border-radius:1rem;border:1px solid var(--line);background:white}
 .art{display:grid;place-items:center;border-radius:.7rem;aspect-ratio:1;color:var(--blue);background:#ebf1ff}
@@ -345,8 +342,6 @@ summary:hover{color:var(--blue)}
   .grid{grid-template-columns:1fr;gap:.75rem}
 }
 @media(max-width:37rem){
-  .filters{display:grid;grid-template-columns:1fr 1fr;inline-size:100%;gap:.35rem}
-  .filters button{border:1px solid var(--line);font-size:.83rem;padding:.35rem .15rem}
   .data{font-size:.8rem}
   .data td,.data th{padding:.35rem .1rem}
   .data button{font-size:.8rem}
@@ -407,9 +402,9 @@ summary:hover{color:var(--blue)}
 .top,.tools,.location{flex-wrap:wrap}
 main.container{container-type:inline-size}
 @container(max-width:17.5rem){
+  .controls .lesson{grid-template-columns:1fr}
   .preview{display:block;overflow-wrap:anywhere;padding:.65rem}
   .art{display:none}
-  .filters,.controls .lesson{grid-template-columns:1fr}
   .roomStrip{grid-template-columns:repeat(5,minmax(0,1fr))}
   .roomStrip strong{overflow-wrap:anywhere}
   .lead{padding:1rem .6rem}

@@ -160,3 +160,20 @@ math{font-family:"Latin Modern Math","Cambria Math",math}
  #equations .shortGain{display:block;font-size:.9rem}
  #equations .gainLine{flex-wrap:wrap}
 }
+
+#examples{display:flex;gap:.4em;margin-top:.65em}
+#examples button[aria-pressed=true]{background:var(--left);color:white;border-color:var(--left)}
+#encoding{margin-top:.75em;padding:.7em 1em;background:var(--soft);border-radius:.75em}
+#encoding p,.board p{color:var(--muted);font-size:.9em}
+.board p{margin-top:1em}
+.bandRow{display:grid;grid-template-columns:5em repeat(9,1fr);text-align:center;align-items:center;width:100%;font-size:.9em;padding:.25em;gap:0}
+button.bandRow{font-size:.9em;min-height:2em;margin-top:.12em}
+.bandRow span{font-weight:400;color:var(--muted)}
+.bandRow[aria-pressed=true]{background:var(--mist);border-color:var(--blue);color:var(--left)}
+.bandRow[aria-pressed=true] b:not(:first-child){background:var(--left);color:white;border-radius:.3em}
+@container(max-width:35rem){
+ #examples button{flex:1;font-size:.89em;padding:.4em}
+ #encoding{padding:.5em}
+ .bandRow,button.bandRow{font-size:.88em}
+ button.bandRow{min-height:2.65em}
+}

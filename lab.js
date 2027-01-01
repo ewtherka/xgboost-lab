@@ -5,7 +5,7 @@ const modelVersion = "3.4.1";
 const titles = [
   "Bài toán và dữ liệu",
   "Boosting · Cây sau sửa dự đoán thế nào?",
-  "Lỗi và số hạng phạt",
+  "Điều chuẩn",
   "Cộng thêm điểm có giúp dự đoán tốt hơn?",
   "Điểm lá tối ưu",
   "Tìm ngưỡng chia",
@@ -13,7 +13,7 @@ const titles = [
   "Điểm chia xấp xỉ",
   "Phân vị có trọng số",
   "Gộp và rút gọn",
-  "Khi tin đăng thiếu giá",
+  "Dữ liệu thưa",
   "Đọc dữ liệu theo khối",
   "Đánh giá kết quả",
 ];

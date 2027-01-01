@@ -45,15 +45,9 @@
   const views=["","merge","prune"];
   const initial=chapters[views.indexOf(query.get("view"))] ?? 0;
   const catalog=$("catalog");
-  const links=[...catalog.querySelectorAll('a[href^="sketch.html"]')];
-  if(!embedded && query.has("room"))linkRoom();
+  if(!embedded)linkRoom();
   function syncChapter(chapter){
     const view=views[chapters.indexOf(chapter)];
-    for(const link of links){
-      const target=new URL(link.href).searchParams.get("view") || "";
-      if(target===view)link.setAttribute("aria-current","page");
-      else link.removeAttribute("aria-current");
-    }
     const url=new URL(location.href);
     if(!url.protocol.startsWith("http") || (url.searchParams.get("view") || "")===view)return;
     if(view)url.searchParams.set("view",view);
@@ -86,7 +80,6 @@
   const number=x=>decimal(num(x));
   const summary=math`Q(\mathcal D)`;
   const shortened=math`Q'(\mathcal D)`;
-  $('qLabel').innerHTML=summary;
   const symbols=['r^-','\\omega','r^+'];
   const rules=['<','=','\\le','>'];
   const machine=m=>math`Q(\mathcal D_{${m+1}})`;
@@ -573,7 +566,8 @@
     const frame=$('body');
     const gap=embedded?0:24;
     const sidebar=embedded || catalog.hasAttribute("popover") ? 0 : catalog.offsetWidth;
-    frame.style.zoom=Math.min((innerWidth-sidebar-gap)/1280,(innerHeight-gap)/frame.offsetHeight,embedded?3:1.45);
+    const navHeight=document.querySelector(".chapters").offsetHeight;
+    frame.style.zoom=Math.min((innerWidth-sidebar-gap)/1280,(innerHeight-gap-navHeight)/frame.offsetHeight,embedded?3:1.45);
   }
   render();
   document.fonts.ready.then(fit);

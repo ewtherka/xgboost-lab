@@ -3,7 +3,8 @@
 *{box-sizing:border-box}
 :root{--ink:#102443;--cut-color:#a33e06;--blue:#184ed2;--line:#d3deec;--dim:#48607e;--sky:#e6efff;}
 body{margin:0;background:#f4f7fc;color:var(--ink);font:19px/1.35 Lab,sans-serif;font-variant-numeric:tabular-nums;min-height:100dvh;display:grid;place-items:center}
-main{width:1280px;padding:0 28px 0;background:white;border-radius:23px;box-shadow:0 15px 50px #1024430b}
+#body{width:1280px;padding:0 28px}
+main{background:white;border-radius:23px;box-shadow:0 15px 50px #1024430b}
 button,a{font:inherit;cursor:pointer;border:0;background:none;text-decoration:none;color:inherit;padding:0}
 button{font-weight:bold;transition:background .16s,color .16s;border-radius:10px}
 button:focus-visible,a:focus-visible{outline:3px solid #bc5000;outline-offset:3px}
@@ -13,7 +14,7 @@ header,footer,header nav,.brand,.scope,#options,.legend,.scope label,.keys{displ
 header,.scope{justify-content:space-between}
 header{height:76px;border-bottom:1px solid var(--line);position:relative}
 header nav{position:absolute;left:50%;transform:translateX(-50%);height:100%;gap:10px;white-space:nowrap}
-header nav button{height:100%;padding:0 18px;border-radius:0;border-bottom:4px solid transparent;border-top:4px solid transparent;color:var(--dim)}
+header nav button{height:100%;padding:0 12px;border-radius:0;border-bottom:4px solid transparent;border-top:4px solid transparent;color:var(--dim)}
 header nav [aria-current=step]{border-bottom-color:var(--blue);color:var(--blue)}
 .brand{gap:9px;font-size:23px;font-weight:bold}
 #reset{padding:10px;color:var(--dim);font-size:18px}
@@ -36,14 +37,18 @@ body:not(.embedded){grid-template-columns:16.4rem minmax(0,1fr)}
 @media(max-width:65rem){
   body:not(.embedded){grid-template-columns:minmax(0,1fr)}
   .brand{display:none}
-  #list{padding:12px}
+  #list{padding:10px;border:1px solid var(--line)}
+  body .chapters{padding:6px 10px;font-size:clamp(13px,3.6vw,16px)}
+  header{justify-content:flex-end}
 }
 body.embedded{background:white}
 .embedded #catalog,.embedded #list{display:none}
 .embedded main{box-shadow:none;padding-bottom:0}
-.embedded .brand{display:none}
+.chapters{display:flex;align-items:center;justify-content:space-between;padding:12px 22px;border-top:1px solid var(--line);font-size:17px;font-weight:700;color:var(--blue)}
+.chapters a:hover{text-decoration:underline}
+.embedded .brand,.embedded .chapters{display:none}
 .embedded header nav{position:static;transform:none}
-.embedded header{height:58px}
+.embedded header{height:58px;justify-content:space-between}
 .embedded .scope,.embedded footer{height:72px}
 .rig,.sheet{position:absolute;top:0;width:602px;height:100%;border-radius:18px;left:0;--accent:var(--blue);--tint:var(--sky)}
 .second{left:622px}

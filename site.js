@@ -23,14 +23,13 @@ const homes = [["A", 1, 3.5, 1], ["B", 2, null, 1], ["C", 3, 5, 1], ["D", 4, 5, 
 const rounds = [{"tree": {"nodeid": 0, "depth": 0, "split": "x", "split_condition": 3.5, "yes": 1, "no": 2, "missing": 1, "children": [{"nodeid": 1, "leaf": 1.5}, {"nodeid": 2, "leaf": -0.571428597}]}, "nodes": [1, 1, 1, 2, 2, 2, 2, 2, 2], "z": [1.5, 1.5, 1.5, -0.5714285969734192, -0.5714285969734192, -0.5714285969734192, -0.5714285969734192, -0.5714285969734192, -0.5714285969734192], "p": [0.8175744414329529, 0.8175744414329529, 0.8175744414329529, 0.36090725660324097, 0.36090725660324097, 0.36090725660324097, 0.36090725660324097, 0.36090725660324097, 0.36090725660324097]}, {"tree": {"nodeid": 0, "depth": 0, "split": "rent", "split_condition": 4.5, "yes": 1, "no": 2, "missing": 1, "children": [{"nodeid": 1, "leaf": 1.03376472}, {"nodeid": 2, "leaf": -0.825122535}]}, "nodes": [1, 1, 2, 2, 1, 2, 1, 1, 2], "z": [2.5337648391723633, 2.5337648391723633, 0.6748774647712708, -1.3965511322021484, 0.46233612298965454, -1.3965511322021484, 0.46233612298965454, 0.46233612298965454, -1.3965511322021484], "p": [0.9264752268791199, 0.9264752268791199, 0.6625944375991821, 0.19836395978927612, 0.6135682463645935, 0.19836395978927612, 0.6135682463645935, 0.6135682463645935, 0.19836395978927612]}];
 const fmt = (n, d = 3) => Number(n.toFixed(d)).toLocaleString("vi-VN", { maximumFractionDigits: d });
 
-let selected = Math.max(0,homes.findIndex(r=>r.id===new URLSearchParams(location.search).get("room")));
-if (part && !new URLSearchParams(location.search).has("room"))
-  selected=homes.findIndex(r=>r.id==="G");
+const roomParam = new URLSearchParams(location.search).get("room") || "G";
+let selected = Math.max(0, homes.findIndex(r=>r.id===roomParam));
 let linkedRoom;
 function linkRoom() {
   if (linkedRoom===selected && (!idx || document.querySelector(".location a")?.search)) return;
   linkedRoom=selected;
-  for (const link of document.querySelectorAll('#catalog a, .workspace footer a, .preview, .location a, .brand, .cta')) {
+  for (const link of document.querySelectorAll('#catalog a, .workspace footer a, .chapters a, .preview, .location a, .brand, .cta')) {
     const url = new URL(link.href);
     url.searchParams.set("room", homes[selected].id);
     link.href = url.href;
@@ -58,31 +57,14 @@ if ($("catalog")) {
   narrow.addEventListener("change",layoutNav);
   if (!("showPopover" in HTMLElement.prototype)) {
     $("list").removeAttribute("popovertarget");
-    $("list").onclick=()=>location.assign("index.html#labs");
+    $("list").onclick=()=>location.assign("index.html?room="+homes[selected].id+"#labs");
   }
 } else if (isHome) {
   $("records").onclick = e => {
     const btn = e.target.closest("[data-pick]");
     if (btn) location.assign("01.html?room="+homes[+btn.dataset.pick].id);
   };
-  const filters=document.querySelectorAll("[data-filter]");
-  const topic = new URLSearchParams(location.search).get("topic");
-  for(const btn of filters) btn.onclick=()=>{
-    for(const item of filters) item.setAttribute("aria-pressed",item===btn);
-    let count=0;
-    for(const card of document.querySelectorAll("[data-topic]")){
-      card.hidden=btn.dataset.filter!=="-1" && btn.dataset.filter!==card.dataset.topic;
-      if(!card.hidden) count++;
-    }
-    document.querySelector("#labs h2 span").textContent="("+count+")";
-    const url=new URL(location.href);
-    if(btn.dataset.filter==="-1") url.searchParams.delete("topic");
-    else url.searchParams.set("topic",btn.dataset.filter);
-    if(location.protocol.startsWith("http")) history.replaceState(null,"",url);
-  };
-  if(topic!==null) {
-    [...filters].find(b=>b.dataset.filter===topic)?.click();
-  }
+
 }
 
 // Bốn mặt tương ứng với bốn cặp lá thực sự có trong tập huấn luyện.
@@ -143,7 +125,7 @@ function showTerrain() {
     linkRoom();
   }
   for (const btn of pinsList) btn.onclick=()=>choose(+btn.dataset.room);
-  choose(new URLSearchParams(location.search).has("room") ? selected : homes.findIndex(h=>h.id==="G"));
+  choose(selected);
 }
 // Khung ngang của CodePen dùng một cột cho mỗi phòng.
 function horizontalTable() {
