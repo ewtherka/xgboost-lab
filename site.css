@@ -72,7 +72,6 @@ button.pin[aria-pressed="true"],button.pin:hover:enabled{background:var(--navy);
 .overview h2{font-size:1.65rem;display:flex;align-items:baseline;gap:.45rem}
 .overview h2 span{font-size:1.05rem;color:var(--muted);font-weight:400}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
-.grid .preview:first-child{grid-column:1/-1}
 .preview{display:grid;grid-template-columns:5rem 1fr;align-items:center;gap:1.2rem;
   padding:1.15rem 1.4rem 1.15rem 1.15rem;border-radius:1rem;border:1px solid var(--line);background:white}
 .art{display:grid;place-items:center;border-radius:.7rem;aspect-ratio:1;color:var(--blue);background:#ebf1ff}

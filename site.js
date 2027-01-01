@@ -31,7 +31,8 @@ function linkRoom() {
   linkedRoom=selected;
   for (const link of document.querySelectorAll('#catalog a, .workspace footer a, .chapters a, .preview, .location a, .brand, .cta')) {
     const url = new URL(link.href);
-    url.searchParams.set("room", homes[selected].id);
+    if (url.pathname.endsWith("/embed/4-7.html") && homes[selected].id==="G") url.searchParams.delete("room");
+    else url.searchParams.set("room", homes[selected].id);
     link.href = url.href;
   }
 }
@@ -57,7 +58,7 @@ if ($("catalog")) {
   narrow.addEventListener("change",layoutNav);
   if (!("showPopover" in HTMLElement.prototype)) {
     $("list").removeAttribute("popovertarget");
-    $("list").onclick=()=>location.assign("index.html?room="+homes[selected].id+"#labs");
+    $("list").onclick=()=>location.assign($("catalog").querySelector(".all").href);
   }
 } else if (isHome) {
   $("records").onclick = e => {

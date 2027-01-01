@@ -62,7 +62,16 @@ function leaf(side,data){
 let index=-1,mode='manual',timer;
 const $main=document.querySelector('main');
 const narrow=matchMedia('(max-width:740px) and (max-aspect-ratio:4/3)');
-function fit(){ $main.style.zoom=narrow.matches?document.documentElement.clientWidth/540:Math.min(document.documentElement.clientWidth/1280,innerHeight/720) }
+// Keep the full canvas when embedded in an iframe.
+if(window.self===window.top && !new URLSearchParams(location.search).has("embed")){
+ document.body.classList.add("standalone");
+ linkRoom();
+}
+function fit(){
+ const width=$('lesson').clientWidth;
+ const height=innerHeight-document.querySelector('.chapters').offsetHeight;
+ $main.style.zoom=narrow.matches?width/540:Math.min(width/1280,height/720);
+}
 fit();
 addEventListener('resize',fit);
 $('points').innerHTML=rooms.map((r,k)=>'<div class="room y'+r.y+'" style="left:'+k*12.5+'%"><b>'+r.id+'</b><i class="dot"></i><span>'+r.x+'</span></div>').join('');
